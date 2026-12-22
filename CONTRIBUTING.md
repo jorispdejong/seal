@@ -5,21 +5,24 @@ Thank you for looking. This project has a few conventions that are unusual enoug
 ## The short version
 
 ```bash
-bun install                 # exactly what the lockfile pins
-cargo test             # the Rust suite
-bun run test               # the interface suite
+bun install                  # exactly what the lockfile pins
+bun run build                # the interface, which the desktop crate embeds
+./scripts/build-sidecar.sh   # the command-line tool, which the desktop crate bundles
+
+cargo test --all-features    # the Rust suite
+bun run test                 # the interface suite
 cargo clippy --all-targets --all-features -- -D warnings
 cargo fmt --all --check
 bun run typecheck
 ```
 
-All of these run in continuous integration and must pass.
+The checks run in continuous integration and must pass. The desktop crate does not compile until the two builds have run once.
 
 ## The plans are the documentation
 
 The founding intent, every design decision, and the current state of all work live in the plan tree at [_rusu/plans/](_rusu/plans/README.md). A finished plan is meant to be a complete enough specification that someone could rebuild the concern from it without reading the code.
 
-Start at [AGENTS.md](AGENTS.md), which points into the operating manual. If you are changing behaviour, the plan that owns it changes in the same commit.
+Start at [AGENTS.md](AGENTS.md), which points into the operating manual. If you are changing behaviour, the plan that owns it changes with it.
 
 ## Code carries no comments
 
@@ -31,11 +34,11 @@ If a comment would explain *what* code does, the fix is clearer code.
 
 The convention that matters most here. **Every load-bearing guard is confirmed non-vacuous**: break it deliberately, watch the matching test fail, restore it, and say so in the commit message.
 
-This is not ceremony. Several tests in this repository once passed with the code they were guarding entirely removed, and each was caught only by trying to break it. A test that passes whether or not the behaviour holds is worse than no test, because it is trusted.
+This is not ceremony. A test can pass with the code it guards entirely removed, and only trying to break it shows that. A test that passes whether or not the behaviour holds is worse than no test, because it is trusted.
 
 ## Record the traps
 
-A decision a later reader would reasonably try to simplify away belongs in the relevant `MEMORY.md`, stated as the mistake it prevents rather than as history. Several entries in this repository exist because a plausible "improvement" would silently reintroduce a security regression or a data-loss bug.
+A decision a later reader would reasonably try to simplify away belongs in the relevant `MEMORY.md`, stated as the mistake it prevents rather than as history. A plausible "improvement" can silently bring in a security regression or a data-loss bug, and the entry is what stops it.
 
 ## Security
 

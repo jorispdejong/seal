@@ -12,8 +12,6 @@ The product is done when every journey in [plans/journeys/](plans/journeys/READM
 
 ## Working a plan
 
-These practices cover how a solution is designed, built and verified.
-
 ### Designing the solution
 
 A plan folder is designed on the premise that the solution is unknown and is revealed through iterative design, implementation and verification. A spine gives the plan something to hold on to. The spine is the set of overarching steps that hold true whatever the solution turns out to be. A spine exists when common sense dictates clear steps in the problem. Otherwise there is none, and the approach and steps build up as information emerges.
@@ -31,7 +29,7 @@ A plan with a `TBD` Approach starts with context gathering, research, brainstorm
 - **Design is expensive, effort is cheap.** Agents execute well-defined tasks at little cost. So a decision rests on scope and complexity, never on effort or the quickest win. Ask whether the thing is worth building, and if so, how to build it to be stable, robust and maintainable.
 - **Each proposition is sanity-tested before it is built.** Gather context, research, and write throwaway scripts, to catch anything that would steer the design.
 - **Each implementation is tested and verified.** When to test is the agent's call. Every implementation tests the happy flow, tests the edge cases and errors, and gets a creative attempt to break it. The checks of the project are under [Checks](#checks).
-- **A guard is proven by breaking it.** A test in this repository once passed with the code it guarded removed. So each load-bearing guard is broken on purpose, its test is seen to fail, and the guard is restored. The commit message says so.
+- **A guard is proven by breaking it.** A test can pass with the code it guards removed, and everyone then trusts it. So each load-bearing guard is broken on purpose, its test is seen to fail, and the guard is restored. A break that does not compile proves nothing, because the test then runs against the old build. The commit message says that the guard was broken.
 - **A bug fix follows one arc:** reproduce, diagnose, fix, confirm the reproduction is gone.
 - **Existing code is a reference, not a template.** Assume it has flaws, and assume it was written that way for a reason. Find out which of the two explains strange code before you copy it or rewrite it.
 
@@ -72,7 +70,7 @@ The checks of an area pass before a session that touched the area ends. All of t
 
 The desktop crate embeds `dist/` and bundles the command-line tool. So the Rust checks need `./scripts/build-sidecar.sh` and `bun run build` to have run once in the clone.
 
-The harness opens a real window that operates itself for minutes. Closing it fails the run.
+The harness opens a real window that operates itself. Touching or closing it fails the run. Only one scenario runs at a time, because two share the machine and the bridge port.
 
 When a check is added or changed, also update [SET_UP_THIS_PROJECT.md](docs/SET_UP_THIS_PROJECT.md) if necessary.
 

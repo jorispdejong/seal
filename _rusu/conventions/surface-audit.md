@@ -1,64 +1,57 @@
 # Auditing a surface that is already built
 
-This pass finds out where a built interface falls short, such as when the user says "the UI looks unfinished" or "tell me what is missing here". It produces a findings document and framed plans, and no fixes.
+A surface can pass every test, satisfy its journeys and still be visibly amateur. Those checks answer whether the code does what the plan says. They cannot answer whether the surface is finished, because a plan that describes only the happy path is satisfied by a build that has only one. A person sees the gap the moment they open the application.
 
-## Why this is its own pass
+An audit finds that gap. It is the pass for "the UI looks unfinished" and "tell me what is missing here". It produces findings and framed plans, and no fixes.
 
-A surface can pass every test, satisfy its journeys, and still be visibly amateur. Those checks answer *does the code do what the plan says* — they cannot answer *is this surface finished*, because a plan that only ever described the happy path is satisfied by a build that only has one.
+## What an audit is
 
-That gap is where interfaces actually fail: the state nobody enumerated, the reference element nobody noticed was dropped, the affordance that exists as an approximation of what was asked for. None of it shows up as a failing test. All of it shows up the moment a person opens the application.
+- **It looks for what is missing.** That is a state nobody designed, an element of the reference that was dropped, or an affordance that only approximates what was asked for.
+- **It fixes nothing.** Fixing while auditing patches the first few findings and stays silent about the rest. The one exception is a change so small and so obviously right that framing it costs more than making it. That change follows [ui-improvements.md](ui-improvements.md).
+- **It judges the running application,** launched as [RUNNING.md](../../docs/RUNNING.md) says. The code, the tests and the plans tell what was intended. Only the application tells what a user meets.
+- **It counts only a state that was seen.** A scratch profile gives the empty state for free. The others are made to happen by adding one item, adding twenty, making a name absurdly long, disconnecting what a call depends on, or triggering the failure. A state that was reasoned about and never seen is not audited.
 
-So this pass is **deliberately adversarial and deliberately non-productive**. You are looking for what is missing, and you are not allowed to fix it as you go — because fixing while auditing is how an audit turns into a shallow patch of the first three things found and silence about the rest.
+How the audit moves through a surface is your call. It is complete when every part below is covered.
 
-## How to run it
+## What is judged
 
-**Drive the real application.** Not the code, not the tests, not the plans — the running product, per [RUNNING.md](../../docs/RUNNING.md). Everything below is judged against what is on screen. Reading the implementation tells you what was intended; only the running app tells you what a user meets.
+### States
 
-**Get into every state, don't just imagine it.** A scratch profile gives you the empty case for free. Then make the others happen: add one item, add twenty, make a name absurdly long, disconnect what a call depends on, trigger the failure. A state you reasoned about but never saw is a state you have not audited.
+Each surface is held against the list of states in [ux-research.md](ux-research.md), under The states of a surface. Each state gets one verdict.
 
-### 1. States — per surface
+- **Designed.** It exists and belongs to the same product.
+- **Absent.** It does not exist, or it falls back to something generic.
+- **Not reachable.** It cannot occur, and the reason is given.
 
-For each surface, walk the list from [ux-research.md](ux-research.md), under Step 5, and record what you actually see:
+Two failures are common. The empty state speaks a different visual language, such as a grid whose empty case is a centered heading and a button. The excessive state was never tried, such as a hundred rows, an unbroken name of two hundred characters or a control that assumed a short label.
 
-**empty · one · populated · excessive · loading · error · degraded/partial · unavailable**
+### Fidelity to the reference
 
-For each, one of three verdicts: **designed** (it exists and belongs to the same product), **absent** (it does not exist, or falls back to something generic), or **not reachable** (with the reason it cannot occur).
+A surface built against a screenshot or a named product is put next to it, element by element. Each element is present, approximated or absent. An approximation is described, because a control in the right corner that opens the wrong thing reads as more unfinished than a missing feature.
 
-Two failures to look for specifically, because they are the common ones:
+A deliberate deviation that was never raised with the user is a finding too.
 
-- **The empty state in a different visual language.** A grid whose empty case is a centered heading and a button; a table whose empty case is a sentence. The empty state of a grid is a grid.
-- **The excessive state nobody tried.** What a hundred rows do to the layout, what an unbroken 200-character name does to a tile, what happens to a control that assumed a short label.
+### Affordances
 
-### 2. Reference fidelity
+A surface is judged on what a user can reasonably want to do there, and on whether they can. The paths into an action count as much as the action. An operation that is missing from the place where a user naturally reaches for it is a hole, even when another screen offers it.
 
-Where the surface was built against a screenshot or a named product, put the two side by side and go element by element. For each element of the reference: **present**, **approximated** (drawn or behaving differently — say how), or **absent**.
+### Consistency between surfaces
 
-Approximations matter as much as absences here. A control in the right corner that opens the wrong thing, or a glyph drawn from ASCII where the reference has an icon, reads as unfinished in a way a missing feature does not.
+Surfaces are compared with each other. The findings are one concept with two names, one control drawn two ways, a search field on one surface and not on its sibling, or spacing and radii that disagree. Each is invisible alone, and together they read as amateur.
 
-Where a deviation was deliberate, find whether the reason was ever surfaced to the requester. A deviation reasoned about in a plan and never raised is still an unannounced deviation.
+### The first screen
 
-### 3. Affordance completeness
+The application is opened from nothing, and its first screen is seen as a stranger sees it. Every user sees that screen, and it is easily the least finished one.
 
-Per surface, ask what a user can reasonably want to do here, and whether they can. Then check the paths *into* actions rather than only the actions: an operation offered on one screen but not from the place a user most naturally reaches for it is a hole, even though it is not missing.
+## What an audit leaves behind
 
-### 4. Consistency across surfaces
-
-Compare surfaces against each other rather than each against itself: the same concept named two ways, the same control drawn two ways, one surface with a search field and its sibling without, spacing and radii that do not agree. Individually invisible, collectively the thing that reads as amateur.
-
-### 5. First-run impression
-
-Finally, open the application from genuinely nothing and look at the first screen as a stranger would. It is the screen most shaped by what the build ran out of time for, and the one every user sees.
-
-## What to produce
-
-**A findings document**, one entry per finding: the surface, what you saw, what it should be, and the severity — *broken* (a user cannot do the thing), *unfinished* (a state or element that was never designed), or *inconsistent* (disagrees with its siblings). Group by surface, not by severity, so each surface's total state is visible in one place.
-
-**Framed plans for the real work.** Findings that amount to design work become framed plans in the tree under the plan that owns the surface, per [INTAKE.md](../docs/recursive-planning/INTAKE.md) — `[ ]` and unsolutioned, so the next agent picks up a stated problem rather than re-deriving it from a list of complaints. Do not fold them into the covering plan's Approach: the Approach describes what *is*, and these are things that are not.
-
-**No fixes.** The one exception is a change so small and so obviously right that framing it costs more than doing it — and even then, it follows [ui-improvements.md](ui-improvements.md), not this pass.
+- **A findings document,** kept in the `_docs/` folder of the plan that owns the surface. It is grouped by surface, so the whole state of a surface stands in one place. A finding names the surface, what was seen, what it should be and its severity.
+    - **Broken.** A user cannot do the thing.
+    - **Unfinished.** A state or an element was never designed.
+    - **Inconsistent.** It disagrees with its siblings.
+- **Framed plans for the design work,** placed with [INTAKE.md](../docs/recursive-planning/INTAKE.md). Each is `[ ]` with a stated problem and a `TBD` Approach. A finding never goes into the Approach of the plan that covers the surface, because an Approach says what is.
 
 ## The bar for the report
 
-Say what is wrong plainly. An audit that softens its findings to sound constructive is worthless — the reader asked precisely because the polite version ("mostly good, a few improvements possible") is what they already have. Name what a user would notice, in the order a user would notice it.
-
-Equally: do not manufacture findings to look thorough. A surface that is genuinely finished is recorded as finished, and an audit that finds four real problems is more useful than one that finds four real problems and eleven invented ones.
+- **A finding is said plainly,** in the order a user would notice it. "Mostly good, a few improvements possible" is what the reader already has.
+- **A finished surface is recorded as finished.** An invented finding hides the real ones.

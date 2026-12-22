@@ -32,9 +32,9 @@
 | [Using Seal from scripts](https://jorispdejong.github.io/seal/guides/scripts/)                  | Resolving a secret at the moment of use, and the exit codes to act on                            |
 | [CLI reference](https://jorispdejong.github.io/seal/reference/cli/)                             | Every command, flag and exit code                                                                |
 
-## Status
+## Platforms
 
-The engine, the registry and the command-line tool are built, tested and working; the command-line tool is usable today. The desktop application is under active development, and all six [journeys](_rusu/plans/journeys/README.md) are satisfied — driven end to end against a release build in continuous integration on every push.
+The command-line tool and the desktop application target macOS and Linux. Continuous integration drives every [journey](_rusu/plans/journeys/README.md) end to end against a release build on macOS, for each push to `main` and each pull request.
 
 ## Install
 
@@ -55,6 +55,7 @@ git clone https://github.com/jorispdejong/seal
 cd seal
 bun install
 bun run build
+./scripts/build-sidecar.sh
 cargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol
 ```
 
@@ -80,19 +81,22 @@ Seal is **not code-signed**, which is why these are the install routes: `curl` a
 | [ui/](ui/)                                     | The React interface the application embeds                                          |
 | [e2e/](e2e/)                                   | The harness that drives the journeys against a real build                           |
 | [site/](site/)                                 | The documentation site                                                              |
-| [scripts/](scripts/)                           | The installer, the brand rendering, and the link and claim checks                   |
+| [scripts/](scripts/)                           | The installer, the build and release scripts, the commit hook, and the site checks  |
 | [docs/](docs/)                                 | Operating procedures for this repository                                            |
 | [_rusu/](_rusu/)                             | The plans, the journeys and the working rules, run by [Rusu](https://rusu.app)       |
 
 ## Build and test
 
-Needs a recent Rust toolchain — the version is pinned in [rust-toolchain.toml](rust-toolchain.toml) — and [Bun](https://bun.com).
+Needs [Rust](https://rustup.rs), at the version [rust-toolchain.toml](rust-toolchain.toml) pins, and [Bun](https://bun.com).
 
 ```bash
-bun install            # exactly what the lockfile pins
-bun run build          # the interface
-cargo build --release  # the engine, the CLI and the application
+bun install                  # exactly what the lockfile pins
+bun run build                # the interface, which the application embeds
+./scripts/build-sidecar.sh   # the command-line tool, which the application bundles
+cargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol
 ```
+
+The desktop crate does not compile until the interface and the command-line tool are built.
 
 ```bash
 cargo test    # the Rust suite
@@ -109,9 +113,9 @@ The desktop application additionally needs `libwebkit2gtk-4.1-dev`, `libgtk-3-de
 </details>
 
 <details>
-<summary><strong>Two tests skip themselves rather than fail</strong></summary>
+<summary><strong>Some tests skip themselves rather than fail</strong></summary>
 
-The suite runs without any external tools. Tests that need something the environment may not provide skip themselves with a message: the reference `age` binary for the interoperability proof (`brew install age`), and a pseudo-terminal for the password-prompt test, which some sandboxes refuse. Continuous integration sets the variables that turn each of those skips into a failure, so a fresh clone is green either way while nothing goes silently unverified.
+The suite runs without any external tools. Tests that need something the environment may not provide skip themselves with a message: the reference `age` binary for the interoperability proof (`brew install age`), and `expect` with a pseudo-terminal for the password-prompt test. macOS includes `expect`, Linux may not, and some sandboxes refuse the pseudo-terminal. Continuous integration sets the variables that turn each of those skips into a failure, so a fresh clone is green either way while nothing goes silently unverified.
 
 </details>
 

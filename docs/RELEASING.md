@@ -11,7 +11,7 @@ git tag v0.2.0
 git push origin v0.2.0
 ```
 
-The version in the tag must match the `version` in the workspace `Cargo.toml`; nothing enforces this yet, so check it before tagging.
+The version in the tag must match the `version` in the workspace `Cargo.toml`. The release refuses to publish a tag that does not.
 
 ## The one-time setup
 
@@ -26,20 +26,20 @@ gh repo create jorispdejong/homebrew-tap --public \
 
 **A token that may write to it.** The release workflow pushes the rendered formula to that repository, which the default `GITHUB_TOKEN` cannot reach because it is scoped to this repository alone. Create a fine-grained personal access token with **contents: write** on `homebrew-tap` only, and add it to this repository as the secret `SEAL_TAP_TOKEN`. Its resource owner must be **`jorispdejong`**, the account that holds the tap; scoped to any other owner it cannot write to the repository.
 
-**`SEAL_TAP_TOKEN` expires on 2027-09-07.** Renewing it is the whole of the maintenance: mint a replacement the same way and `gh secret set SEAL_TAP_TOKEN --repo jorispdejong/seal`. An expired token does not fail the release — the tap step reports that it was not pushed and exits successfully, exactly as it does for a fork — so the symptom is `brew install` serving an old version indefinitely while every release looks green. Check the tap step's output when a release does not reach Homebrew.
+**`SEAL_TAP_TOKEN` expires on 2027-09-07.** Renewing it is the whole of the maintenance: mint a replacement the same way and `gh secret set SEAL_TAP_TOKEN --repo jorispdejong/seal`. An expired token fails the tap job after the release is published, so the release stands while `brew install` keeps serving the old version. Renew the token and run the failed job again.
 
 Without the secret the release still succeeds: the formula is rendered and printed, and the tap step reports that it was not pushed. That is deliberate, so a fork's release does not fail on a secret it was never going to have.
 
-For this project both now exist: the tap is [jorispdejong/homebrew-tap](https://github.com/jorispdejong/homebrew-tap) and the secret is set. A fork needs its own.
+The tap of this project is [jorispdejong/homebrew-tap](https://github.com/jorispdejong/homebrew-tap). A fork needs its own tap and its own secret.
 
-## What the release actually verifies
+## What continuous integration verifies
 
-Continuous integration proves the install route on every change rather than at tag time, because a release is a bad moment to discover the installer is broken. It stands up a real served release, runs the installer against it, asserts the installed binary works, and asserts a **tampered download is refused**. It renders the formula and runs `brew audit` over it.
+Continuous integration proves the install route on every pull request and every push to `main`, rather than at tag time, because a release is a bad moment to discover the installer is broken. It serves a real release locally, runs the installer against it, asserts the installed binary works, and asserts a **tampered download is refused**. It renders the formula and runs `brew audit` over it.
 
 The macOS build additionally asserts that a delivered tarball extracts to an ad-hoc-signed binary carrying no quarantine. That is the property the unsigned distribution depends on: quarantine propagates through `tar` extraction from macOS 26.6, so what the routes rely on is `curl` and Homebrew never marking the download in the first place.
 
 ## Signing
 
-The binaries are **ad-hoc signed** in the release workflow. This satisfies the Apple Silicon requirement that arm64 code carry a signature to execute at all, and costs nothing. It is not notarisation and does not pass Gatekeeper: a browser-downloaded binary is still refused. The install routes avoid that by never setting quarantine in the first place.
+The binaries are **ad-hoc signed** in the release workflow. This satisfies the Apple Silicon requirement that arm64 code carry a signature to execute at all. It is not notarisation and does not pass Gatekeeper: a browser-downloaded binary is still refused. The install routes avoid that by never setting quarantine in the first place.
 
-Taking on a Developer ID later changes this file and the release workflow, not the installer or the formula.
+A Developer ID would change this file and the release workflow, not the installer or the formula.

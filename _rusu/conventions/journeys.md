@@ -36,7 +36,7 @@ The harness is code, so its plan is [journey-harness.md](../plans/desktop/journe
 
 - **It is read whole first.** Reading one step at a time brings back the blind spot the journeys exist to close.
 - **It is driven before anything is changed.** Write down what was confusing and not only what was broken. The bar is a finished product, not the absence of a crash.
-- **A failure is diagnosed to a mechanism before it is written down as a finding.** The harness is part of what ran, so a failed run can be the fault of the harness.
+- **A failure is diagnosed to a mechanism before it is written down as a finding.** The harness is part of what ran, so a failed run can be the fault of the harness. "X is written only at Y, so Z" is a finding. "The screen looked wrong" is not one yet.
 - **Every finding goes to a plan,** placed with [INTAKE.md](../docs/recursive-planning/INTAKE.md). The journey never fixes code itself.
 - **A finding that reveals a missing concern is the most valuable result.** Nobody ever designed that concern, so it usually carries decisions that are the user's. Expect to ask instead of building straight through.
 - **It is driven again after the fixes land,** and the Demonstration is updated. A journey is satisfied only against a build that holds the fixes.

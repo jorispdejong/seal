@@ -25,8 +25,8 @@ Run these in the top folder of the project.
 
 ## 5. Build what the desktop crate embeds
 
-Run `./scripts/build-sidecar.sh`, then `bun run build`. Without them no check of the desktop crate runs, because it refuses to compile.
+Run `./scripts/build-sidecar.sh`, then `bun run build`. Without them no check of the desktop crate runs, because the crate does not compile.
 
-## 6. Optional tools for two tests
+## 6. Optional tools for the tests
 
-Without the reference `age` binary the interoperability tests skip themselves, and on Linux without `expect` the password-prompt test does. Continuous integration runs both, so a clone can do without.
+The interoperability tests need the reference `age` binary, and the password-prompt test needs `expect`, which macOS includes. A test skips itself when its tool is missing. Continuous integration runs all of them, so a clone can do without.
