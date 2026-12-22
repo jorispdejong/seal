@@ -12,6 +12,7 @@ const ARMOR_MARKER: &[u8] = b"-----BEGIN AGE ENCRYPTED FILE-----";
 const BINARY_MARKER: &[u8] = b"age-encryption.org/v1";
 const PROBE_BYTES: usize = 64;
 const COPY_CHUNK: usize = 64 * 1024;
+const HEADER_LINE_LIMIT: usize = 65;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
@@ -160,9 +161,8 @@ fn fill<R: Read>(source: &mut R, buffer: &mut [u8]) -> io::Result<usize> {
     Ok(filled)
 }
 
-fn copy_secret<R: Read, W: Write>(source: &mut R, sink: &mut W) -> Result<u64, FormatError> {
+fn copy_secret<R: Read, W: Write>(source: &mut R, sink: &mut W) -> Result<(), FormatError> {
     let mut buffer = Zeroizing::new(vec![0u8; COPY_CHUNK]);
-    let mut total = 0u64;
 
     loop {
         let read = match source.read(&mut buffer) {
@@ -172,10 +172,9 @@ fn copy_secret<R: Read, W: Write>(source: &mut R, sink: &mut W) -> Result<u64, F
             Err(_) => return Err(FormatError::Damaged),
         };
         sink.write_all(&buffer[..read])?;
-        total += read as u64;
     }
 
-    Ok(total)
+    Ok(())
 }
 
 pub fn classify<R: Read>(source: R) -> io::Result<Classification> {
@@ -200,10 +199,9 @@ pub fn classify_head(head: &[u8]) -> Classification {
 }
 
 pub fn work_factor_of<R: Read>(sealed: R) -> io::Result<Option<u8>> {
-    let mut header = Vec::new();
     let mut reader = BufReader::new(age::armor::ArmoredReader::new(sealed));
 
-    loop {
+    for _ in 0..HEADER_LINE_LIMIT {
         let mut line = String::new();
         if reader.read_line(&mut line)? == 0 {
             break;
@@ -217,11 +215,6 @@ pub fn work_factor_of<R: Read>(sealed: R) -> io::Result<Option<u8>> {
         }
 
         if line.starts_with("--- ") {
-            break;
-        }
-
-        header.push(line);
-        if header.len() > 64 {
             break;
         }
     }

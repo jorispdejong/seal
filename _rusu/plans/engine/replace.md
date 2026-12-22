@@ -1,42 +1,78 @@
-Part of [the engine plan](README.md).
+# Atomic replacement
 
-# Scope
+## What & why
 
-Atomic, identity-preserving replacement of a file's contents in place: the mechanism both sealing and unsealing use to swap a file's bytes at its own path without ever exposing a partial write and without altering the file's identity. Covers the temp-file discipline, metadata capture and restore, durability flushing, the rename, and cleanup on failure. Out of scope: anything cryptographic (the content transform is a caller-supplied streaming write), and deciding *whether* a file should be replaced.
+Sealing and unsealing change a file's bytes at its own path. A write in place that stops halfway leaves neither the old file nor the new one. For a sealed file that is a lost secret.
 
-# What exists
+A rename is atomic and installs a new inode. Everything that belongs to the old inode goes with it, such as its permissions and extended attributes. A private file can then come out readable to everyone.
 
-The replacement sequence and its syscall seam, implemented and verified on Unix.
+This plan holds the replacement of a file's contents, whatever those contents are. Whether the file should be replaced at all is the caller's decision. [operations.md](operations.md) makes it, and [lock.md](lock.md) keeps other writers away.
 
-The seam is a trait covering every step that can fail — metadata capture, temp creation, metadata restore, flush, rename, directory sync, and temp removal — with the captured metadata held as an opaque platform-typed value so a future Windows implementation is a new impl rather than a change to callers. A fault-injecting implementation wraps the real one and fails at any named step, which is what makes the crash contract testable; the content-write step is injected through the caller's closure instead, since that is where it lives.
+## Approach
 
-The caller-facing operation takes a target path, a streaming write, and an explicit durability setting, and returns the observed identity of the resulting file. It runs the sequence the Approach specifies: capture the target's mode and extended attributes; create a dotfile temp sibling opened exclusively at mode `0600`; stream the content; restore the captured metadata onto it; flush according to the durability setting; rename over the target; sync the directory. Durability `Full` prefers the macOS full-flush and falls back to an ordinary sync where unsupported; durability `None` skips both the flush and the directory sync, which is what keeps plaintext from being forced to the medium. A guard removes the temp file on any early return or panic and is released only once the rename has committed.
+The operation takes a target path, a streaming write and a durability setting. It returns the observed identity of the resulting file, which is its device, inode, size and modification time. A consumer that keeps the identity can later tell that something else changed or replaced the file.
 
-A target that is a symbolic link is refused before anything is written, and the refusal is a distinct error rather than a step failure. Errors carry the path alongside the step, and each step names what actually failed — inspecting the target, capturing metadata, creating the temp, writing, restoring metadata, flushing, renaming, syncing the directory, and reading back the identity are all separately identified.
+### The sequence
 
-Verified by sixteen tests: the round-trip and new-identity report; mode preservation across several modes the temp file does not share; extended-attribute preservation; the temp file being a sibling *and sharing the target's device*, since sharing a filesystem is what makes the rename atomic; both durability directions honoured, asserted at the point the durability is requested rather than downstream where it is unobservable; a failure injected at each seam step plus the write step, leaving the target and its permissions wholly intact with no debris; a failure after the rename correctly keeping the new contents; cleanup still attempted when cleanup itself fails; a panicking writer leaving no debris while unwinding; the containing-directory resolution for bare, nested and absolute paths; and a symlinked target refused with both files untouched and no temporary debris.
+1. Refuse the target when it is a symbolic link. The target has to exist, and an absent one fails here.
+2. Capture its mode and extended attributes.
+3. Create a temporary file in the target's own directory, named `.<name>.seal.tmp.<random>`. It is opened exclusively at mode `0600`. Another name is tried when one is taken, up to 64 times.
+4. Stream the content into it.
+5. Restore the captured mode and extended attributes onto it.
+6. Flush it to durable storage.
+7. Rename it over the target.
+8. Sync the containing directory, so the rename itself is durable.
+9. Read back the identity.
 
-Every guard was confirmed non-vacuous by breaking it and observing the matching test fail — the metadata restores, the symlink refusal, and the directory resolution each in turn. This is not ceremony: the first version of the permission test passed with the entire restore deleted, because the temp file's mode happened to match the fixture's.
+A guard removes the temporary file on every early return and while unwinding from a panic. It is released once the rename has committed.
 
-# What is missing
+### The crash contract
 
-The advisory lock, which is deferred to `operations.md` rather than skipped — see the open thread below. Until it exists this sequence is not safe for concurrent use, because metadata is captured by path while content is written to a separate handle. Windows support.
+- **The target holds the complete old file or the complete new one at every instant.** Under full durability the old contents go only after the replacement is on durable storage.
+- **A failure up to and including the rename leaves the target intact.** A failure after the rename keeps the new contents.
+- **A crash leaves at most a temporary file.** It is inert and can be removed.
+- **Unwinding stays enabled in every build profile.** A build that aborts on panic would leave a temporary file with partly written content.
 
-Two known gaps are recorded rather than fixed, both deliberate. Ownership is never restored, since doing so requires elevated privileges for any file the user does not own and a tool that silently needs them is worse than one that does not try. And when the guard's own cleanup fails, the temporary file remains while the reported error names the earlier failure; the operation is still safe (the target is untouched) but the caller is not told debris was left, which matters because that debris can hold partially written content.
+### Durability
 
-# Steps
+Durability is an explicit parameter without a default, so a new caller has to choose. Full durability flushes the file and syncs its directory. It uses the full flush of macOS and falls back to an ordinary sync where that is unsupported. The other setting skips both the flush and the directory sync.
 
-- [x] Define the syscall seam, with the captured metadata as an opaque platform-typed value, alongside its fault-injecting implementation.
-- [x] Define the caller-facing API: target path, streaming write, explicit durability, returning the observed identity.
-- [x] Implement the replace sequence over the seam, with a guard that removes the temp file on early return and on panic.
-- [x] Unit tests: round-trip, mode preservation, xattr preservation, temp-file cleanup on write failure, temp file is a sibling.
-- [x] Failure-injection tests through the seam at every step, asserting the target is left intact and no debris remains.
-- [x] Assert the durability setting is honoured in both directions.
+### Symbolic links
 
-# Open threads
+A symbolic link is refused before anything is written, as an error of its own. Renaming replaces the path, so the link would be destroyed and the real secret left unprotected at its destination. A caller that wants the destination replaced names the destination.
 
-- The advisory lock belongs in `operations.md` rather than here: it must be held across classification *and* replacement, and classification happens before this sequence begins, so wrapping only the replace would leave the very race it exists to close. This plan provides the atomic sequence; the caller owns the span.
-- Windows needs a different mechanism entirely (`ReplaceFileW`/`MoveFileExW`, no directory fsync, no mode or xattrs); it is a second implementation of the seam when Seal first targets Windows, not before. The trait shape already accommodates it.
-- Ownership restoration is not attempted: it requires elevated privileges for any file the user does not own, and a tool that silently needs them is worse than one that does not try. Revisit only if a real case appears.
-- Surfacing leaked debris when the guard's cleanup fails: the error should carry the leaked path so a caller can report or retry it. Needs an error shape that can hold a secondary failure without obscuring the primary one; design it when the operations layer defines how per-file failures are reported.
-- Restoring an extended attribute now fails the replacement when the platform rejects it for any reason other than lacking support. That is the safe default for a security tool, since silently dropping a security-relevant label while reporting success is the worse outcome — but it may prove too strict against real files carrying system-namespace attributes, in which case the fix is to report which attributes were dropped rather than to swallow the failure again.
+### Errors
+
+An error names the step that failed and the path it failed on. The step decides what a caller does next. A rename that never committed and a commit that could not be inspected afterwards call for opposite recoveries.
+
+### The seam
+
+Every step that touches the filesystem goes through one interface. The real implementation sits behind it, and a fault-injecting one wraps the real one and fails at a named step. That makes each part of the crash contract testable. The content write fails through the caller's own closure, and reading back the identity always passes through.
+
+The captured metadata is an opaque value of the platform. An implementation for a platform without modes or extended attributes then changes no caller.
+
+### Limits
+
+- **The sequence alone is not safe for concurrent use.** Metadata is captured by path, and content is written to a separate handle. A target replaced between those moments has the old file's mode applied to the new content. The caller holds [the lock](lock.md) across its own check and this sequence.
+- **Ownership, access control lists and creation time do not survive.** Restoring the ownership of a file the user does not own takes elevated privileges, and Seal runs without them.
+- **An extended attribute the platform rejects fails the replacement.** Dropping a security-relevant label while reporting success would be worse. A filesystem without extended attributes is accepted, on the capture and on the restore.
+- **A failed cleanup is not reported.** The error names the earlier failure, and the temporary file stays behind. The target is untouched.
+- **A process that holds the old file open keeps reading it.** The old inode lives until the last descriptor on it closes. Replacement governs later opens.
+
+### What the tests hold
+
+A failure is injected at every step up to and including the rename. Each case asserts that the target keeps its contents and mode, and that no debris remains. The mode tests use modes the temporary file does not share, because a test on `0600` alone passes with the restore removed. The durability tests assert which flush and sync the replacement requests, because the effect on the medium cannot be observed.
+
+## Steps
+
+- [x] Define the seam with its real and its fault-injecting implementation.
+- [x] Implement the sequence and the guard on the temporary file.
+- [x] Test identity, metadata, the sibling file on the target's filesystem, both durability settings and the refusal of a link.
+- [x] Test a failure at each step, a panicking writer and a cleanup that fails.
+
+## Open threads
+
+- Windows needs a second implementation of the seam. `ReplaceFileW` or `MoveFileExW` does the replacing there, and it has no directory sync, mode or extended attributes.
+- Surfacing a leaked temporary file needs an error that holds a second failure without obscuring the first.
+- Refusing on any rejected extended attribute may prove too strict for files with attributes in the system namespace. The replacement could then go on and report which attributes it dropped.
+- `RENAME_SWAP` on macOS would retain the original inode for a rollback window. The plain rename is correct without it.

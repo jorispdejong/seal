@@ -1,44 +1,82 @@
-Part of [the engine plan](README.md).
+# The sealed-file format
 
-# Scope
+## What & why
 
-The sealed-file format and the binding to the age library: producing an armored age file with a single scrypt passphrase stanza at an explicitly pinned work factor, reading one back, and classifying a path as sealed, plaintext, or absent without a passphrase. Out of scope: writing files to disk (`replace.md`'s job) and the public operations that compose these (`operations.md`).
+A sealed file has to outlive the application that wrote it. A format that only Seal reads makes Seal the single way back to a secret. The file also lives in a repository, where the tools expect text.
 
-# What exists
+A passphrase is weak key material, and the cost of guessing it lies in the file itself. A file sealed cheaply is guessed cheaply. A file that demands extreme work can hang whatever opens it.
 
-The format binding, classification, and the work-factor constants, implemented and verified.
+This plan holds the format, the binding to the age library, and the recognition of a sealed file. It ends at readers and writers. [replace.md](replace.md) puts bytes on disk, and [operations.md](operations.md) composes the two.
 
-**The work factor is measured, not guessed.** A release build on current hardware costs roughly 20 ms at factor 14 and doubles per step: 166 ms at 17, 331 ms at 18, 662 ms at 19. New files are sealed at **18**, landing in the few-hundred-millisecond band the Approach asks for. The accepted floor is **15** (about 41 ms), chosen well below the writing constant so files sealed by an older Seal or by stock tooling on slower hardware still open, while a file sealed far weaker than Seal would ever write is refused rather than silently accepted. The ceiling is **22**, guarding against a file engineered to force an enormous derivation. A compile-time assertion pins the invariant that Seal never writes files its own floor would reject.
+## Approach
 
-Sealing takes a reader, a writer, a passphrase and a work factor, and emits an armored age file with a single scrypt stanza. Unsealing takes an ordered list of candidate passphrases and reports which one opened the file, along with the work factor the file carried.
+### The file
 
-**Unsealing streams, and requires a seekable input to do so.** Trying several candidate passphrases needs more than one pass over the file, because constructing a decryptor consumes both the reader and the decryptor itself. Rather than buffer the file to allow retries, the input is rewound between attempts: each candidate reads only the header, and only the candidate that matches goes on to stream the payload. Plaintext therefore never exists in memory as a whole, and the chunk buffer it passes through is wiped when released. The seekable requirement costs callers nothing, since every real caller is reading a file.
+A sealed file is a standard age v1 file with exactly one scrypt passphrase stanza, written ASCII-armored. Armor keeps it a line-oriented text file, and a person who opens it sees that it is sealed. The extra size is negligible for files of this kind.
 
-Classification reads only the opening bytes and distinguishes armored-sealed, binary-sealed, and plaintext without a passphrase; binary is recognised although Seal never writes it, because stock tooling does. Reading the work factor goes through the armor decoder rather than scanning raw lines, for the reason recorded in `MEMORY.md`.
+The age format allows no other stanza beside a passphrase stanza, and conforming readers reject a file that breaks this. So a file cannot be wrapped to both a passphrase and a recovery key.
 
-Errors distinguish the cases a user experiences differently: no candidate opened it, not a sealed file at all, damaged or truncated, sealed too weakly, sealed too expensively.
+Everything in the file is defined by age, and Seal adds no header, marker or metadata of its own. Compatibility with standard `age` and `rage` is a guarantee of the format.
 
-Verified by twelve behavioural tests and eight vector tests: round-trips across empty, ordinary, multi-chunk and multibyte content; armored framing; the work factor read back from the file; the reported candidate index; wrong passphrase distinguished from a corrupted payload; the floor enforced; plaintext not mistaken for sealed; every classification shape including an empty file and one that merely mentions the marker mid-file; and that a multi-megabyte payload reaches its sink in chunks rather than as one buffer, which is what makes the streaming claim verifiable rather than asserted. The floor and the compile-time invariant were both confirmed non-vacuous by breaking them.
+### The work factor
 
-**Interoperability with the reference implementation is proven in both directions.** A file Seal writes opens with the stock Go `age` binary, a file that binary writes opens with Seal, and the committed corpus is readable by it — which is what turns the corpus from evidence of self-consistency into evidence of interoperability, since the corpus is otherwise generated by the same library the engine uses. This is the guarantee the whole format choice rests on, so it is verified against a genuinely independent implementation rather than a second wrapper over the same crate.
+The caller passes the work factor on every write. A value outside the accepted range is refused before it reaches the age library and before anything is written.
 
-The stock binary refuses to read a passphrase from anything but a terminal, so the tests drive it through a pseudo-terminal. They skip with an explanatory message — rather than failing — when the binary is absent, and equally when the environment allows no pseudo-terminal to be allocated, which a sandbox or container can refuse even with the binary installed. Either way a contributor gets a green suite without installing or configuring anything, while the coverage stays real wherever both are available. The variable that marks a run as requiring interoperability turns **both** skips into loud failures, so the guarantee can never go silently unverified where it is supposed to hold.
+- **New files use 18.** A derivation then takes about 331 ms in a release build on current hardware. The cost doubles per step, from about 20 ms at 14.
+- **The floor is 15,** about 41 ms. It lies below the writing constant, so files from stock tooling on slower hardware still open. A weaker file is refused before any derivation.
+- **The ceiling is 22.** It bounds the work a hostile or corrupt file can demand.
 
-# What is missing
+A compile-time assertion holds that Seal never writes a file its own floor rejects. The factor is recorded only in the stanza of the file, so a file stays readable when the writing constant changes.
 
-Nothing. The remaining engine work sits in `operations.md`.
+### Sealing and unsealing
 
-# Steps
+Sealing takes a reader, a writer, a passphrase and a work factor. It streams the content.
 
-- [x] Measure a derivation in release build on current hardware; pin the work-factor constant and the minimum-accepted floor from the same measurement.
-- [x] Implement the encrypt and decrypt wrappers, with the work factor set explicitly on write and both a maximum and a minimum enforced on read.
-- [x] Implement classification, probing the opening bytes for both the armored framing and the binary version line, and reading a sealed file's work factor.
-- [x] Unit tests: round-trip across sizes, classification of every input shape, and each error variant provoked deliberately.
-- [x] Build the static test-vector corpus covering armored and binary, empty, large, multibyte, and one below the minimum work factor. Commit it and test against it by default.
-- [x] Interoperability tests in both directions against the stock `age` binary, skipping cleanly when it is absent.
-- [x] Restore streaming on the unseal path by requiring a seekable input and rewinding between candidate attempts.
+Unsealing takes an ordered list of candidate passphrases. It reports the index of the one that opened the file, and the work factor the file carried. Every input goes through the armor decoder, which passes a binary file through unchanged, so armored and binary files are read alike.
 
-# Open threads
+Unsealing requires a seekable input. Building a decryptor consumes its reader, so the input is rewound between candidates. Each candidate reads only the header, and the one that matches streams the payload. So a passphrase that does not open the file leaves the sink empty. The plaintext is copied one chunk at a time, through a buffer that is wiped on release.
 
-- The continuous-integration pipeline installs a version-pinned stock `age` binary and sets the variable that turns a skip into a failure, so the guarantee cannot go silently unverified. Revisit the pinned version deliberately rather than floating it, since a floating version turns an upstream change into a mysterious failure.
-- Classification takes a reader, and the operations layer passes it the same open handle it goes on to use, rewinding afterwards — so the Approach's requirement is met at the layer that opens files rather than by the format module holding a handle it does not own.
+A file damaged after its first chunk fails with part of its plaintext already in the sink. Every chunk that reached the sink was authenticated.
+
+### Classification
+
+Classification answers whether content is sealed or plaintext, without a passphrase. It reads the opening 64 bytes and matches the age markers at the very start. That makes it cheap enough to run over every managed file. A file that mentions a marker further on is plaintext, and so is an empty file.
+
+For a sealed file it reports the encoding, armored or binary. Seal always writes armored files. It recognizes binary because stock tooling writes it. A sealed file stays sealed whichever passphrase opens it.
+
+A separate function reads the work factor from the stanza, through the armor decoder. It stops at the end of the header or after 65 lines, whichever comes first.
+
+### Errors
+
+Each condition a user experiences differently is an error of its own.
+
+- No candidate opened the file.
+- The file is not sealed.
+- The file is damaged or truncated.
+- The file is sealed with a work factor below the floor.
+- The file demands a work factor above the ceiling.
+- The work factor to write with is outside the accepted range.
+- Input or output failed.
+
+An age file with no readable scrypt stanza counts as damaged, such as one sealed to a key pair. So does any failure to read the payload. A file that opens with an age marker and has a header the age library rejects as invalid counts as not sealed. The search ends at once when the header cannot be read or the file demands too much work. After any other failure of a candidate, the next one is tried. When none opens the file and one failed for a reason other than a wrong passphrase, the file counts as damaged.
+
+### What the tests hold
+
+- **A committed corpus** holds files sealed under a known passphrase at known work factors. They are armored and binary, empty, large and multibyte, and one lies below the floor. The corpus needs no external binary, so it runs anywhere.
+- **An independent implementation** is the stock Go `age` binary. It opens a file Seal writes, and Seal opens a file it writes. It also opens the armored environment file of the corpus. The corpus comes from the library the engine uses, so alone it proves only self-consistency.
+- **Streaming is observable.** A payload of two megabytes reaches its sink in chunks.
+
+The stock binary reads a passphrase only from a terminal, so the tests drive it through a pseudo-terminal with `expect`. They skip with a message when the binary, `expect` or a pseudo-terminal is unavailable, so a fresh clone is green without installing anything. `SEAL_REQUIRE_INTEROP` turns every skip into a failure. The interoperability job of [ci.md](../publishing/ci.md) sets it and pins the version of the binary. With a floating version, an upstream change would fail the job while Seal itself is unchanged.
+
+## Steps
+
+- [x] Measure a derivation in a release build, and pin the writing constant and the floor from it.
+- [x] Implement sealing and streaming unsealing, with the work factor bounded on both sides.
+- [x] Implement classification and the reading of a sealed file's work factor.
+- [x] Test round trips across sizes, every input shape and each error.
+- [x] Commit the corpus and test against it.
+- [x] Test interoperability in both directions against the stock `age` binary.
+
+## Open threads
+
+No open threads yet.

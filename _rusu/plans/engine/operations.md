@@ -1,59 +1,76 @@
-Part of [the engine plan](README.md).
+# The single-file operations
 
-# Scope
+## What & why
 
-The engine's public API: the classify, seal, unseal-to-a-sink, verify and multi-file re-seal operations; the advisory lock that makes their guard conditions real; the guard conditions themselves; passphrase handling across the boundary; and the error enum consumers match on. No *read* operation writes plaintext to a managed file's path; the one operation that does is named for that alone and is reached only by callers deliberately changing a file's state. Composes `format.md` and `replace.md` into the surface the CLI and the desktop app consume. Out of scope: resolving *which* passphrase applies (the caller supplies it, since the registry owns repo overrides) and anything about how a passphrase is collected from a human.
+The command-line tool and the desktop application act on files whose state can differ from what they believe. A file can be sealed already, be replaced from outside, or sit under another passphrase than expected. An operation that trusts its caller turns each of those surprises into a lost or exposed secret.
 
-# What exists
+This plan holds the public operations on one file, their guards, how passphrases cross the boundary, and the errors a consumer matches on. They compose [format.md](format.md) and [replace.md](replace.md), under the lock of [lock.md](lock.md). [reseal.md](reseal.md) holds the run over many files. The caller collects the passphrase from the user and decides which one applies, because [the registry](../registry.md) owns the overrides.
 
-The advisory lock and the single-file operations, implemented and verified.
+## Approach
 
-**The lock** is a hidden sibling file beside the target, held for the whole operation and **released explicitly when the handle is dropped**, before the descriptor is closed. The kernel does drop an `flock` when the last descriptor referring to it closes, so a process that dies never leaves a stuck lock — but relying on the close alone is not sufficient in-process: the release is observable only after the descriptor is actually reclaimed, and a re-acquisition issued immediately after the drop can still be refused as busy. Unlocking first makes the release ordered with respect to the next acquisition rather than merely eventual. It excludes other processes and this process alike, verified in both directions by driving a second process. Acquiring does not require the target to exist, since sealing may reach a path that is about to be created. The lock file is deliberately never deleted, for the reason recorded in `MEMORY.md`: unlinking it while another holder is active lets that holder lock a fresh inode, which converts mutual exclusion into the appearance of it.
+### Guards hold because the lock spans the operation
 
-**The operations** are classify, seal, unseal-to-a-sink, and verify. Each acquires the lock before opening the file, so the guard conditions are real rather than racing: seal refuses a file that is already sealed, and the unseal operations refuse one that is not sealed. Classification happens on the same open handle the operation goes on to use, and the handle is rewound afterwards, so a file cannot be swapped between the check and the act. Sealing composes the format writer with the atomic replacement, inheriting its identity preservation and crash contract; unsealing streams to a caller-supplied sink and never writes plaintext to the path. Verifying is unsealing to a sink that discards, so it costs a full derivation by construction and produces no plaintext.
+Every operation except classify acquires the lock before it opens the file, and holds it to the end. An operation that reads the file classifies on the same open handle it goes on to read, and rewinds that handle in between. So the check and the write are one act to every other operation of Seal. The lock is advisory, so a program outside Seal can still change the file in that time.
 
-**Writing edited contents back is a small family, and every member is defined by its guard rather than its body.** All of them take bytes held in memory and replace the path through the same lock and atomic replacement; what differs is what each requires of the file it is replacing, so that no caller can produce an outcome it did not name:
+An operation on an absent path takes the lock, reports the path as absent, and leaves the lock file behind.
 
-- **re-seal from memory** refuses a file that is *not* already sealed — this is what stops a save from sealing a file the user deliberately made readable.
-- **seal from memory** carries no such requirement, and is what turns a readable file into a sealed one carrying edits.
-- **write plaintext** refuses a file that *is* sealed, so the one operation that puts readable bytes at a managed path can never overwrite a secret; it is what saves a file the user chose to keep readable.
+### The operations
 
-Each guard is the inverse of a specific accident, and the guards rather than the call sites are what make the accidents unreachable — a caller that reasons wrongly about a file's state gets a refusal instead of a silent state change. Splitting the guard rather than the body is deliberate: a second code path writing the same bytes through a different replacement would be the place the family silently diverges.
+- **Classify** reports a path as sealed or plaintext. It takes no lock and no passphrase.
+- **Seal** refuses a file that is already sealed. It streams the content through the format writer into the atomic replacement. So it keeps the permissions and extended attributes of the file and holds the crash contract of [replace.md](replace.md). It returns the identity of the resulting file.
+- **Unseal to a sink** refuses a file that is not sealed. It streams the plaintext to a sink the caller supplies, and the file at the path stays sealed.
+- **Verify** is an unseal to a sink that discards. It costs a full derivation and tells the caller only which candidate matched.
+- **Release to plaintext** unseals a file into memory and writes the result over the path through the same atomic replacement, under one lock. It refuses a file that is not sealed. A passphrase that does not open the file leaves the file as it is.
+- **Re-seal from memory** seals bytes held in memory over the path. It refuses a file that is not sealed, so a save cannot seal a file the user deliberately made readable.
+- **Write plaintext** writes bytes held in memory over the path. It refuses a file that is sealed, so it can never overwrite a secret. It saves a file the user chose to keep readable.
 
-Errors name the path and the condition a user experiences: already sealed, not sealed, absent, busy, no candidate passphrase opened it, damaged, an unacceptable work factor, or a symbolic link.
+Every operation that writes requests full durability from the replacement.
 
-Verified by eleven operations tests and seven lock tests: a real env file sealed in place and unsealed back with the file left sealed on disk; permissions preserved; no debris beside the file; every guard condition refusing without touching the file; the candidate index reported so an override can be distinguished from the master; a wrong passphrase leaving nothing in the sink; a symlink refused with its destination untouched; and an operation refused while the file is locked, then succeeding once released. The lock and the already-sealed guard were both confirmed non-vacuous by removing them.
+Only release to plaintext and write plaintext put plaintext at a managed path, and their names say so. A user who only looks at a secret leaves it sealed in the repository.
 
-**Multi-file re-sealing** follows the Approach exactly. It refuses to begin unless two things hold: the new passphrase survives a full seal-then-unseal round trip against a scratch value, and every path in the list is present and already sealed. Both guards run before any file is touched, so a mistyped new passphrase or an unreadable file cannot leave a set half-converted.
+Classifying and unsealing to a sink follow a symbolic link, because they replace nothing. Every operation that writes refuses one, as [replace.md](replace.md) says.
 
-Progress is derived rather than recorded. Each file is unsealed with the new passphrase first and the old second: opening under the first candidate means the file is already converted and is skipped, and opening under the second means it converts. Nothing is written down, so re-running is always safe and always finishes exactly the remainder — which makes retrying the recovery mechanism rather than a fallback.
+Re-seal from memory and write plaintext use the same lock and the same replacement. Their guards are opposites. So a caller that is wrong about the state of a file gets a refusal, and the state of the file never changes as a side effect of a save.
 
-The operation reports each file to a caller-supplied observer as it settles, in addition to returning the whole report at the end. The engine still records nothing itself — the observer is how a caller that *does* keep a durable record, such as the desktop's rekey manifest, can persist per file instead of learning the outcome only when the whole list returns. The plain entry point is the same operation with an observer that does nothing, so the derived-progress contract above is unchanged.
+### Candidate passphrases
 
-A file that fails transiently — busy, interrupted, momentarily unreadable — is retried up to a bounded count. A file that fails for a reason retrying cannot fix, such as being sealed under neither passphrase, is reported immediately without burning attempts. The report names every converted file and every unfinished one with its reason and whether it is worth retrying, which is what lets the interface offer a one-click retry rather than a count.
+The operations that open a file take an ordered list of candidates. Unsealing to a sink and verifying report the index of the one that matched. A repository can override the master passphrase, so a user can type a correct passphrase that belongs to another file. The index lets the caller say which one fits, instead of reporting a correct passphrase as wrong. Callers keep the list short, because each candidate costs a full derivation.
 
-Sealing also range-checks the work factor before it reaches the library, which panics rather than erroring on an out-of-range value — see `MEMORY.md`.
+Passphrases cross the boundary as a protected string type that is wiped when dropped. Plaintext reaches the caller only through the sink, and wiping what the sink collected is the caller's part.
 
-Verified by seven re-seal tests: a whole set converted and no longer opening under the old passphrase; a second run recognising the work as done; a partially converted set finishing; both plan guards refusing without touching anything; a locked file reported as retryable and then completing once released; and a file under an unrelated passphrase reported as not worth retrying.
+### Errors
 
-**No error value can carry secret material, and that is enforced at compile time rather than tested.** An in-crate check matches every variant exhaustively and passes each payload through a marker trait implemented only for types that cannot hold a secret — a path and an underlying IO error. Adding a variant whose payload is free-form text fails the build, forcing whoever adds it to justify the payload rather than discovering the leak later. The check lives inside the crate deliberately: the enum is marked non-exhaustive for external consumers, so an equivalent match written in a test crate is forced to carry a wildcard arm and would silently absorb the very variant it exists to catch. A separate behavioural test asserts that real error messages from wrong passphrases, already-sealed files and unsealable plaintext contain neither the passphrase nor any line of the file's content.
+An error names a path and one condition a user experiences.
 
-# What is missing
+- The file is already sealed, or is not sealed.
+- The path is absent.
+- The file is busy. The error names the lock file.
+- No candidate passphrase opened the file.
+- The file is damaged.
+- The file carries an unacceptable work factor.
+- The path is a symbolic link.
+- Input or output failed. The error names the path it failed on.
 
-Nothing in the single-file or multi-file operations. The remaining engine work is the interoperability job in `format.md`, which needs a pinned stock binary in continuous integration.
+A failure of input or output carries the underlying IO error. Its message never repeats the text of that error, and the replacement step it came from is dropped. A work factor that sealing refuses surfaces as this failure too, because the replacement reports every failure of its writer as IO. A failure of the age library is always mapped to one of these conditions.
 
-# Steps
+No error value can carry secret material, and the test build enforces it. A check matches every variant and passes each payload through a marker trait. Only a path and an IO error implement that trait. So a variant that carries free-form text fails to compile, and whoever adds it must justify the payload.
 
-- [x] Define the error enum and the public function signatures: candidate-plural passphrases reporting which one matched, and the observed identity returned from a seal.
-- [x] Implement the advisory sibling lock, acquired before the classifying open, returning a busy result rather than blocking.
-- [x] Implement the single-file operations over `format.md` and `replace.md`, holding that lock so each guard condition actually holds.
-- [x] Implement re-sealing over an explicit list of paths: plan computation, the new-passphrase round-trip guard, derived progress, bounded retry of transient failures, and a per-file result naming what remains and why.
-- [x] Unit tests: every guard condition, the candidate-passphrase resolution reporting the right match, and the lock's exclusion within and across processes.
-- [x] Assert no error value carries plaintext or passphrase material, enforced structurally as well as tested.
-- [ ] Test scripts: exercise the real engine against a realistic tree of env files — happy path, large files, a deliberately corrupted sealed file, a file sealed under a different passphrase than expected, wrong passphrases, and genuinely concurrent operations on the same file from two processes.
+The check lives inside the crate deliberately. The enum is non-exhaustive for external consumers, so a match in a separate test crate needs a wildcard arm. That arm would silently absorb the very variant the check exists to catch.
 
-# Open threads
+The IO error is the one payload that can hold text. It is an error of the operating system, an error of the caller's sink, or a message of the engine that holds neither content nor passphrase. A test asserts that real error messages contain neither the passphrase nor any line of the file's content.
 
-- The retry loop currently makes its attempts back to back. A file held briefly by another process would benefit from a short pause between them; settle the delay when the desktop application drives a real run, since the right value depends on what the interface does while waiting.
-- Transient is currently: busy, interrupted, would-block, timed-out, permission-denied. Permission-denied is the debatable one — it is usually permanent, but it is also what a transiently locked file reports on some systems. Revisit against real failures rather than in the abstract.
+## Steps
 
+- [x] Define the errors and the public signatures, with a list of candidates and the observed identity a seal returns.
+- [x] Implement the operations over the format and the replacement, holding the lock so each guard holds.
+- [x] Test the guards of seal and unseal, the reported candidate, and an operation on a locked file.
+- [x] Assert that no error value carries plaintext or passphrase material, by structure as well as by test.
+- [ ] Test that re-seal from memory refuses a plaintext file.
+- [ ] Wipe the plaintext that releasing holds in memory.
+- [ ] Report a refused work factor on sealing as an unacceptable work factor.
+- [ ] Exercise the real engine against a realistic tree of env files. It covers the happy path, large files, a corrupted sealed file, a file sealed under another passphrase than expected, wrong passphrases, and concurrent operations on one file from two processes.
+
+## Open threads
+
+- Full durability on write plaintext and release to plaintext has a cost. Forcing plaintext to the medium makes a secret harder to erase. Without the flush, a power loss can lose the only copy, because the rename has already replaced the old file. The choice is the user's.
+- Writing plaintext to a path that git tracks puts a secret within reach of the next commit. The engine knows nothing of git, so a warning belongs to [the desktop application](../desktop/lifecycle.md). Whether Seal should look at git at all is the choice of the user.

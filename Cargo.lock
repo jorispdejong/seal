@@ -3792,7 +3792,6 @@ version = "0.1.0"
 dependencies = [
  "age",
  "libc",
- "secrecy",
  "tempfile",
  "thiserror 2.0.19",
  "xattr",

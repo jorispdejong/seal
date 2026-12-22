@@ -83,7 +83,6 @@ fn re_running_is_safe_and_skips_what_is_already_converted() {
 fn a_partially_converted_set_completes_on_a_second_run() {
     let tree = Tree::sealed_under(&[".env.a", ".env.b", ".env.c"], "old");
 
-    operations::unseal_to(&tree.paths[0], &mut Vec::new(), &[pass("old")]).unwrap();
     let mut plaintext = Vec::new();
     operations::unseal_to(&tree.paths[0], &mut plaintext, &[pass("old")]).unwrap();
     operations::reseal_from_memory(&tree.paths[0], &plaintext, &pass("new"), WORK).unwrap();
