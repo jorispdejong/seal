@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <a href="https://7scholar.github.io/seal/"><img alt="Documentation" src="https://img.shields.io/badge/docs-7scholar.github.io%2Fseal-2f6f4e"></a>
-  <a href="https://github.com/7scholar/seal/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/7scholar/seal/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/7scholar/seal/actions/workflows/journeys.yml"><img alt="Journeys" src="https://github.com/7scholar/seal/actions/workflows/journeys.yml/badge.svg"></a>
+  <a href="https://jorispdejong.github.io/seal/"><img alt="Documentation" src="https://img.shields.io/badge/docs-jorispdejong.github.io%2Fseal-2f6f4e"></a>
+  <a href="https://github.com/jorispdejong/seal/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/jorispdejong/seal/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/jorispdejong/seal/actions/workflows/journeys.yml"><img alt="Journeys" src="https://github.com/jorispdejong/seal/actions/workflows/journeys.yml/badge.svg"></a>
   <img alt="Licence: MIT OR Apache-2.0" src="https://img.shields.io/badge/licence-MIT%20OR%20Apache--2.0-blue">
 </p>
 
@@ -20,17 +20,17 @@
 
 ## Documentation
 
-**Everything about using Seal lives at [7scholar.github.io/seal](https://7scholar.github.io/seal/).** This README is about the repository: how to build it, how it is laid out, and how to work on it.
+**Everything about using Seal lives at [jorispdejong.github.io/seal](https://jorispdejong.github.io/seal/).** This README is about the repository: how to build it, how it is laid out, and how to work on it.
 
-| Page                                                                                        | What it answers                                                                                  |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [Install](https://7scholar.github.io/seal/get-started/install/)                             | Every install route, and what being unsigned means for you                                       |
-| [Your first sealed file](https://7scholar.github.io/seal/get-started/first-sealed-file/)    | From nothing to a sealed secret, in one sitting                                                  |
-| [How it works](https://7scholar.github.io/seal/understand/how-it-works/)                    | Why a sealed file is a standard [age](https://age-encryption.org) file, and what that guarantees |
-| [What Seal does not protect](https://7scholar.github.io/seal/understand/limits/)            | The threat model in full, including the two limits that will never have a workaround             |
-| [Managing files in the application](https://7scholar.github.io/seal/guides/managing-files/) | The manage flow, the env-file editor, and files that are not env files                           |
-| [Using Seal from scripts](https://7scholar.github.io/seal/guides/scripts/)                  | Resolving a secret at the moment of use, and the exit codes to act on                            |
-| [CLI reference](https://7scholar.github.io/seal/reference/cli/)                             | Every command, flag and exit code                                                                |
+| Page                                                                                            | What it answers                                                                                  |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [Install](https://jorispdejong.github.io/seal/get-started/install/)                             | Every install route, and what being unsigned means for you                                       |
+| [Your first sealed file](https://jorispdejong.github.io/seal/get-started/first-sealed-file/)    | From nothing to a sealed secret, in one sitting                                                  |
+| [How it works](https://jorispdejong.github.io/seal/understand/how-it-works/)                    | Why a sealed file is a standard [age](https://age-encryption.org) file, and what that guarantees |
+| [What Seal does not protect](https://jorispdejong.github.io/seal/understand/limits/)            | The threat model in full, including the two limits that will never have a workaround             |
+| [Managing files in the application](https://jorispdejong.github.io/seal/guides/managing-files/) | The manage flow, the env-file editor, and files that are not env files                           |
+| [Using Seal from scripts](https://jorispdejong.github.io/seal/guides/scripts/)                  | Resolving a secret at the moment of use, and the exit codes to act on                            |
+| [CLI reference](https://jorispdejong.github.io/seal/reference/cli/)                             | Every command, flag and exit code                                                                |
 
 ## Status
 
@@ -41,31 +41,31 @@ The engine, the registry and the command-line tool are built, tested and working
 The command-line tool, with [Homebrew](https://brew.sh) or without it on macOS and Linux:
 
 ```bash
-brew install 7scholar/tap/seal
+brew install jorispdejong/tap/seal
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/7scholar/seal/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/jorispdejong/seal/main/scripts/install.sh | sh
 ```
 
 The desktop application is built from source, which needs [Rust](https://rustup.rs) and [Bun](https://bun.com):
 
 ```bash
-git clone https://github.com/7scholar/seal
+git clone https://github.com/jorispdejong/seal
 cd seal
 bun install
 bun run build
 cargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol
 ```
 
-Seal is **not code-signed**, which is why these are the install routes: `curl` and Homebrew do not set macOS's quarantine flag, and a browser download does. Seal deliberately does not teach the `xattr` override. [Install](https://7scholar.github.io/seal/get-started/install/) explains the consequence in full, without softening it.
+Seal is **not code-signed**, which is why these are the install routes: `curl` and Homebrew do not set macOS's quarantine flag, and a browser download does. Seal deliberately does not teach the `xattr` override. [Install](https://jorispdejong.github.io/seal/get-started/install/) explains the consequence in full, without softening it.
 
 > [!WARNING]
 > **Sealing protects from that moment on; it cannot reach backwards.** A credential that has already sat unprotected on disk, in a backup, or in a snapshot should be **rotated**, not merely sealed.
 >
 > **A forgotten password means the data is gone.** There is no recovery key, no escrow, no backdoor — any of those would be a copy of the key living on the machine, which is exactly what Seal exists to avoid.
 >
-> [The full threat model](https://7scholar.github.io/seal/understand/limits/) states what Seal defends against and what it does not.
+> [The full threat model](https://jorispdejong.github.io/seal/understand/limits/) states what Seal defends against and what it does not.
 
 ## Repository layout
 

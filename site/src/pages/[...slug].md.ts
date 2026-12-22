@@ -48,7 +48,7 @@ export const GET: APIRoute = async ({ params }) => {
 
   const markdown = [
     "> ## Documentation index",
-    "> Fetch the complete documentation index at: https://7scholar.github.io/seal/llms.txt",
+    "> Fetch the complete documentation index at: https://jorispdejong.github.io/seal/llms.txt",
     "> Use this file to discover all available pages before exploring further.",
     "",
     `# ${title}`,

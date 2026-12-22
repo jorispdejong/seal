@@ -80,7 +80,7 @@ Produced by following [the research procedure](../../../../../docs/UX_RESEARCH.m
 - **AI-powered "ask the docs" search.** Present on Anthropic's and Stripe's sites, requires a hosted service, and the corpus is nine pages — full-text search finds everything in it.
 - **A community or showcase section.** Nothing to show yet, and an empty one is the failure mode named in the frame.
 - **Analytics.** A site for a tool that exists to keep an adversary from reading the machine should not ship third-party tracking to the people evaluating it. Absence is a statement consistent with the product.
-- **A custom domain.** `7scholar.github.io/seal` is sufficient and costs nothing; a domain can be attached later without changing anything the site is.
+- **A custom domain.** `jorispdejong.github.io/seal` is sufficient and costs nothing; a domain can be attached later without changing anything the site is.
 
 # States
 
@@ -161,7 +161,7 @@ The site is several surfaces, each with its own state list. Where a state cannot
 
 ## Hosting
 
-**GitHub Pages**, from a workflow on push to `main`, publishing to `https://7scholar.github.io/seal/`. The owner named it as a candidate and nothing in this research argues against it: the site is static, the traffic is small, the deployment is one workflow file, and it costs nothing. A custom domain attaches later without changing anything.
+**GitHub Pages**, from a workflow on push to `main`, publishing to `https://jorispdejong.github.io/seal/`. The owner named it as a candidate and nothing in this research argues against it: the site is static, the traffic is small, the deployment is one workflow file, and it costs nothing. A custom domain attaches later without changing anything.
 
 ## The page list — nine pages, four groups
 

@@ -120,7 +120,7 @@ fn launch() -> u8 {
         open::Launch::NotFound => {
             report("could not find the Seal application.");
             report("       Build it from a checkout with `cargo build --release`, or see");
-            report("       https://github.com/7scholar/seal for installation instructions.");
+            report("       https://github.com/jorispdejong/seal for installation instructions.");
             exit::NO_APPLICATION
         }
         open::Launch::Failed(reason) => {

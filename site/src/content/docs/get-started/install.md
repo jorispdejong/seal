@@ -8,18 +8,18 @@ description: Install the command-line tool with Homebrew or the installer script
 With [Homebrew](https://brew.sh):
 
 ```bash
-brew install 7scholar/tap/seal
+brew install jorispdejong/tap/seal
 ```
 
 Without it, on macOS or Linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/7scholar/seal/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/jorispdejong/seal/main/scripts/install.sh | sh
 ```
 
 The script picks the right build for your platform, checks it against the published checksum, and refuses to install anything that does not match. It installs to `~/.local/bin` or `/usr/local/bin`, whichever it can write to; set `SEAL_INSTALL_DIR` to choose.
 
-If you would rather read it before running it — reasonable for any install script, more so for one shipping a tool that holds your secrets — it is [`scripts/install.sh`](https://github.com/7scholar/seal/blob/main/scripts/install.sh). Download it, read it, and run it as three steps.
+If you would rather read it before running it — reasonable for any install script, more so for one shipping a tool that holds your secrets — it is [`scripts/install.sh`](https://github.com/jorispdejong/seal/blob/main/scripts/install.sh). Download it, read it, and run it as three steps.
 
 Either way, check what you got:
 
@@ -32,7 +32,7 @@ seal --version
 Built from source, which needs [Rust](https://rustup.rs) and [Bun](https://bun.com):
 
 ```bash
-git clone https://github.com/7scholar/seal
+git clone https://github.com/jorispdejong/seal
 cd seal
 bun install
 bun run build

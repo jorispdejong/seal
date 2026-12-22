@@ -197,7 +197,7 @@ jobs:
             --notes "Install the command-line tool:
 
           \`\`\`bash
-          brew install 7scholar/tap/seal
+          brew install jorispdejong/tap/seal
           \`\`\`
 
           or, without Homebrew:
@@ -244,7 +244,7 @@ jobs:
             echo "The formula above is correct; publish it by hand or set the secret."
             exit 0
           fi
-          git clone "https://x-access-token:$TAP_TOKEN@github.com/7scholar/homebrew-tap.git" tap
+          git clone "https://x-access-token:$TAP_TOKEN@github.com/jorispdejong/homebrew-tap.git" tap
           mkdir -p tap/Formula
           cp seal.rb tap/Formula/seal.rb
           cd tap

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-REPOSITORY="${SEAL_REPOSITORY:-7scholar/seal}"
+REPOSITORY="${SEAL_REPOSITORY:-jorispdejong/seal}"
 VERSION="${SEAL_VERSION:-latest}"
 INSTALL_DIR="${SEAL_INSTALL_DIR:-}"
 

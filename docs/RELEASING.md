@@ -17,20 +17,20 @@ The version in the tag must match the `version` in the workspace `Cargo.toml`; n
 
 Two things live outside this repository and must exist before the first release.
 
-**The tap repository.** Homebrew resolves `brew install 7scholar/tap/seal` to `github.com/7scholar/homebrew-tap` — the `homebrew-` prefix is the convention that makes the short name work, and the repository must be public. It needs a `Formula/` directory; the release fills it in.
+**The tap repository.** Homebrew resolves `brew install jorispdejong/tap/seal` to `github.com/jorispdejong/homebrew-tap` — the `homebrew-` prefix is the convention that makes the short name work, and the repository must be public. It needs a `Formula/` directory; the release fills it in.
 
 ```
-gh repo create 7scholar/homebrew-tap --public \
+gh repo create jorispdejong/homebrew-tap --public \
   --description "Homebrew formulae for Seal"
 ```
 
-**A token that may write to it.** The release workflow pushes the rendered formula to that repository, which the default `GITHUB_TOKEN` cannot reach because it is scoped to this repository alone. Create a fine-grained personal access token with **contents: write** on `homebrew-tap` only, and add it to this repository as the secret `SEAL_TAP_TOKEN`. Its resource owner must be the **organisation** that holds the tap, not a personal account; scoped to a personal account it cannot see the repository at all.
+**A token that may write to it.** The release workflow pushes the rendered formula to that repository, which the default `GITHUB_TOKEN` cannot reach because it is scoped to this repository alone. Create a fine-grained personal access token with **contents: write** on `homebrew-tap` only, and add it to this repository as the secret `SEAL_TAP_TOKEN`. Its resource owner must be **`jorispdejong`**, the account that holds the tap; scoped to any other owner it cannot write to the repository.
 
-**`SEAL_TAP_TOKEN` expires on 2027-09-07.** Renewing it is the whole of the maintenance: mint a replacement the same way and `gh secret set SEAL_TAP_TOKEN --repo 7scholar/seal`. An expired token does not fail the release — the tap step reports that it was not pushed and exits successfully, exactly as it does for a fork — so the symptom is `brew install` serving an old version indefinitely while every release looks green. Check the tap step's output when a release does not reach Homebrew.
+**`SEAL_TAP_TOKEN` expires on 2027-09-07.** Renewing it is the whole of the maintenance: mint a replacement the same way and `gh secret set SEAL_TAP_TOKEN --repo jorispdejong/seal`. An expired token does not fail the release — the tap step reports that it was not pushed and exits successfully, exactly as it does for a fork — so the symptom is `brew install` serving an old version indefinitely while every release looks green. Check the tap step's output when a release does not reach Homebrew.
 
 Without the secret the release still succeeds: the formula is rendered and printed, and the tap step reports that it was not pushed. That is deliberate, so a fork's release does not fail on a secret it was never going to have.
 
-For this project both now exist: the tap is [7Scholar/homebrew-tap](https://github.com/7Scholar/homebrew-tap) and the secret is set. A fork needs its own.
+For this project both now exist: the tap is [jorispdejong/homebrew-tap](https://github.com/jorispdejong/homebrew-tap) and the secret is set. A fork needs its own.
 
 ## What the release actually verifies
 
