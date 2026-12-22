@@ -1,8 +1,8 @@
 # Surface audit — the four navigation surfaces
 
-Produced by following [the surface audit procedure](../../../../../../../docs/plans/SURFACE_AUDIT.md). Its product is findings and framed plans, not fixes.
+Produced by following [the surface audit procedure](../../../../../conventions/surface-audit.md). Its product is findings and framed plans, not fixes.
 
-Everything below was seen in the **real application** — a release binary built per [RUNNING.md](../../../../../../../docs/RUNNING.md), driven against a scratch profile, read through the platform accessibility tree and measured where geometry mattered. Where a finding is a measurement it says so; where it could only be established from source it says that too.
+Everything below was seen in the **real application** — a release binary built per [RUNNING.md](../../../../../../docs/RUNNING.md), driven against a scratch profile, read through the platform accessibility tree and measured where geometry mattered. Where a finding is a measurement it says so; where it could only be established from source it says that too.
 
 The product owner re-supplied the two reference screenshots, which now live beside this document at [reference/projects.png](reference/projects.png) and [reference/breadcrumbs.png](reference/breadcrumbs.png). **The fidelity pass is complete** and is recorded in *Reference fidelity* below.
 
@@ -30,7 +30,7 @@ Going back to the images was not a formality. The transcription in [navigation-r
 
 **R1 — While the repository list loads, and if it ever fails, the user is told Seal manages nothing.** *(broken)*
 
-`repos` initialises to `[]`, and `Repositories` returns the empty state on `repos.length === 0`. `refresh()` sets no loading flag, and the launch call at [App.tsx:76](../../../../../../../ui/App.tsx#L76) is `void refresh()` — the promise is discarded, so a rejection is unhandled and nothing reaches the user. A returning user with twenty repositories sees **"Seal manages nothing yet"** on every launch until the call returns, and *permanently* if it fails. The three states — empty, loading, failed — are one screen, and it is the screen that says the user's data does not exist. This is the most severe finding in the audit and the only one that misreports the product's state.
+`repos` initialises to `[]`, and `Repositories` returns the empty state on `repos.length === 0`. `refresh()` sets no loading flag, and the launch call at [App.tsx:76](../../../../../../ui/App.tsx#L76) is `void refresh()` — the promise is discarded, so a rejection is unhandled and nothing reaches the user. A returning user with twenty repositories sees **"Seal manages nothing yet"** on every launch until the call returns, and *permanently* if it fails. The three states — empty, loading, failed — are one screen, and it is the screen that says the user's data does not exist. This is the most severe finding in the audit and the only one that misreports the product's state.
 
 **R2 — The empty state is a different surface, not the same surface with nothing in it.** *(unfinished)*
 

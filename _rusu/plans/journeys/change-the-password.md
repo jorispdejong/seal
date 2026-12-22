@@ -1,4 +1,4 @@
-Operated per [the journeys manual](../../docs/plans/JOURNEYS.md).
+Operated per [the journeys manual](../../conventions/journeys.md).
 
 # Who and why
 

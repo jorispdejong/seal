@@ -10,7 +10,7 @@ The product owner has decided that three of the interface's stops come out, and 
 
 **The seal-while-editing confirmation is removed.** Sealing a file that changed moments ago currently raises a dialog: a program may be working in the file, and if an editor holds an unsaved buffer its next save overwrites the sealed file with readable text. The owner's argument for removing it is that sealing is reversible and the warning fires on a possibility rather than an event — the broken-seal condition already reports an overwrite when it actually happens, on the row, with a fix action at rest. The warning is being traded for the report.
 
-This is the change that most needs stating at plan altitude. The recency warning is the only thing standing in front of a hazard this tree has reproduced end to end, and [the journeys axis](../../../../../journeys/living-with-it.md) drove a defect where the batch route lacked it — the fix at the time was to make the warning a property of *sealing* rather than of one control. Removing it now reverses that, deliberately, and a later agent reading only that history would read the removal as a regression.
+This is the change that most needs stating at plan altitude. The recency warning is the only thing standing in front of a hazard this tree has reproduced end to end, and [the journeys axis](../../../journeys/living-with-it.md) drove a defect where the batch route lacked it — the fix at the time was to make the warning a property of *sealing* rather than of one control. Removing it now reverses that, deliberately, and a later agent reading only that history would read the removal as a regression.
 
 **The unseal confirmation is removed.** Unsealing makes a file's contents readable on disk, which is a real exposure — but it is one the user asked for explicitly, reversible from the same row, and already visible afterwards in the state language.
 
@@ -18,7 +18,7 @@ This is the change that most needs stating at plan altitude. The recency warning
 
 What remains, and is not in question: the one-time acknowledgement, stopping management, deleting variables on save, and discarding changes.
 
-The concern is one node rather than three because the interesting thing is not any single removal but **the rule** — a confirmation earns its place when the act is irreversible, or destroys data, or is one the user did not ask for. Without that rule stated, the set drifts back the other way the next time something feels risky, and a security tool accretes ceremony until users click through all of it. That failure is already named in [living-with-it](../../../../../journeys/living-with-it.md), whose bad-day step asks that irreversible acts be ceremonious *and that routine reversible ones be free of ceremony*.
+The concern is one node rather than three because the interesting thing is not any single removal but **the rule** — a confirmation earns its place when the act is irreversible, or destroys data, or is one the user did not ask for. Without that rule stated, the set drifts back the other way the next time something feels risky, and a security tool accretes ceremony until users click through all of it. That failure is already named in [living-with-it](../../../journeys/living-with-it.md), whose bad-day step asks that irreversible acts be ceremonious *and that routine reversible ones be free of ceremony*.
 
 **Approved by the product owner** — the removals are decided, not proposed. What this node owes is the rule, the states that replace what the dialogs said, and evidence that the hazard the recency warning covered is genuinely reported elsewhere.
 
@@ -28,7 +28,7 @@ The concern is one node rather than three because the interesting thing is not a
 
 **A confirmation is warranted when the act destroys data, is irreversible, or is not the act the user asked for.** Everything else is performed.
 
-The three tests are deliberately about the *act*, not about how dangerous it feels. Feeling is what accretes ceremony: every individual warning looks prudent, and the sum of them is a product whose users click through all of it — including the one that mattered. [The bad-day step](../../../../../journeys/living-with-it.md) states both halves of the bar this answers to, and the second half is the one this node enforces: routine reversible acts must be **free** of ceremony, not merely light on it.
+The three tests are deliberately about the *act*, not about how dangerous it feels. Feeling is what accretes ceremony: every individual warning looks prudent, and the sum of them is a product whose users click through all of it — including the one that mattered. [The bad-day step](../../../journeys/living-with-it.md) states both halves of the bar this answers to, and the second half is the one this node enforces: routine reversible acts must be **free** of ceremony, not merely light on it.
 
 A **one-time acknowledgement** of the product's terms is not a confirmation and is not governed by this rule. It is shown once in the product's life, before anything is ever encrypted, and it states two facts a user cannot infer. [screens.md](../screens.md) owns it and it is untouched.
 
@@ -48,7 +48,7 @@ A **one-time acknowledgement** of the product's terms is not a confirmation and 
 
 The trade is a warning for a report, and the report is strictly the better half: it never fires falsely, and it fires in the case the warning misses entirely — an editor that opens the file *after* the seal.
 
-**This reverses a fix the journeys axis made**, and that is the reason this node exists rather than a diff. Driving [the bad-day step](../../../../../journeys/living-with-it.md) once found the batch control sealing without the warning the single-file control gave, and the fix was to make the check a property of *sealing* rather than of one control. Removing it now is not that defect returning: the asymmetry is gone because neither route warns, and the report covers both.
+**This reverses a fix the journeys axis made**, and that is the reason this node exists rather than a diff. Driving [the bad-day step](../../../journeys/living-with-it.md) once found the batch control sealing without the warning the single-file control gave, and the fix was to make the check a property of *sealing* rather than of one control. Removing it now is not that defect returning: the asymmetry is gone because neither route warns, and the report covers both.
 
 **The unseal confirmation.** Unsealing is exactly the act the user asked for, from the row that shows the state, and it is reversible from that same row. Its outcome is visible the instant it completes — the row's bar goes faint and its wash disappears. A confirmation that restates what the button says, for an act with an immediately visible and reversible outcome, is the definition of ceremony this rule exists to remove.
 
@@ -64,7 +64,7 @@ All of the Approach. Six confirmations are four: the two removals and the alread
 
 The `seal_warning` command stays on the IPC surface with no caller. It is Rust that answers a real question correctly and cheaply, the removal here is an interface decision rather than a model one, and a later design may want the fact without a dialog in front of it.
 
-Driven in [the bad-day scenario](../../../../../journeys/living-with-it.md), which previously asserted the warning and now asserts its replacement end to end: a just-modified file seals silently, and an editor's overwrite afterwards raises the row with its explanation and its fix, with no user action.
+Driven in [the bad-day scenario](../../../journeys/living-with-it.md), which previously asserted the warning and now asserts its replacement end to end: a just-modified file seals silently, and an editor's overwrite afterwards raises the row with its explanation and its fix, with no user action.
 
 **Building that guard found the gap it exists to find.** The report was live on the repository altitude — the row went to its alert treatment and offered a seal — but it **explained nothing**: the `ⓘ` had been built on the repositories list and not on the file row. A user meeting a broken seal for the first time on the surface they are most likely to be standing on would have got a red row, an action, and no vocabulary. One `BrokenSeal` component now carries that explanation and both surfaces use it, so the two cannot drift apart.
 

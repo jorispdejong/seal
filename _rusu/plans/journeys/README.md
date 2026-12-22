@@ -1,6 +1,6 @@
 # Journeys
 
-The product seen from outside, by someone who does not know how it is built. Operated per [docs/plans/JOURNEYS.md](../../docs/plans/JOURNEYS.md), which is the manual for this axis and should be read before working any journey here.
+The product seen from outside, by someone who does not know how it is built. Operated per [docs/plans/JOURNEYS.md](../../conventions/journeys.md), which is the manual for this axis and should be read before working any journey here.
 
 This folder is **not** part of the implementation tree. It carries no coverage, owns no code, and its files are not plans. It exists because the implementation tree folds the product as code, and a person's path through the product crosses many concerns and therefore belongs to none of them.
 
@@ -10,7 +10,7 @@ This folder is **not** part of the implementation tree. It carries no coverage, 
 
 ## Before any journey can be satisfied
 
-[HARNESS.md](HARNESS.md) — the harness that drives the real application. Every journey is blocked on it, and it is the first thing to build. It is framed in the implementation tree as [journey-harness](../plans/app/desktop/journey-harness.md); the first-run shape this axis surfaced is framed there too, as [first-open](../plans/app/desktop/first-open.md).
+[HARNESS.md](harness.md) — the harness that drives the real application. Every journey is blocked on it, and it is the first thing to build. It is framed in the implementation tree as [journey-harness](../desktop/journey-harness.md); the first-run shape this axis surfaced is framed there too, as [first-open](../desktop/first-open.md).
 
 ## The journeys
 
@@ -27,7 +27,7 @@ Ordered as a person meets them.
 
 **All six journeys are satisfied.** Every step of every journey is driven against a release build, and every finding is closed.
 
-The last three to close were the freshness findings, built as [freshness.md](../plans/app/desktop/ui/navigation/freshness.md): the interface re-observes on window focus and every five seconds while unlocked, re-reading the registry from disk, so a secret exposed while the window sits open is now noticed with no user action; and a revealed value re-masks itself when Seal drops the plaintext behind it. One finding closed **as decided rather than fixed** — asked whether the product should state that everything is protected, the product owner answered *nothing; absence is the answer* — so [living-with-it](living-with-it.md) step 3's request for a one-glance answer is deliberately not met, recorded there as a decision so nobody re-raises it.
+The last three to close were the freshness findings, built as [freshness.md](../desktop/ui/navigation/freshness.md): the interface re-observes on window focus and every five seconds while unlocked, re-reading the registry from disk, so a secret exposed while the window sits open is now noticed with no user action; and a revealed value re-masks itself when Seal drops the plaintext behind it. One finding closed **as decided rather than fixed** — asked whether the product should state that everything is protected, the product owner answered *nothing; absence is the answer* — so [living-with-it](living-with-it.md) step 3's request for a one-glance answer is deliberately not met, recorded there as a decision so nobody re-raises it.
 
 Two limits are stated rather than glossed. [protect-a-repo](protect-a-repo.md) does not cover the folder picker being used a **second** time, because the harness's seam returns a folder fixed at launch. And the title bar's **drag** has no automated coverage at all, because the harness's synthesized press carries no click count — a person confirms it, and the check in place fails whether the drag is broken or merely undrivable.
 

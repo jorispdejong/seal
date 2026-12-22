@@ -1,6 +1,6 @@
 # UX research: a minimal colour palette, and the accent-versus-primary distinction
 
-Produced by following [the research procedure](../../../../../../../docs/UX_RESEARCH.md). This document is the design input for [the palette plan](../palette.md). It consumes the token mechanism [shape.md](../shape.md) built and the two-theme resolution [theme.md](../theme.md) ships; it decides what the tokens are set to and what each one is for, and it re-plumbs nothing.
+Produced by following [the research procedure](../../../../../conventions/ux-research.md). This document is the design input for [the palette plan](../palette.md). It consumes the token mechanism [shape.md](../shape.md) built and the two-theme resolution [theme.md](../theme.md) ships; it decides what the tokens are set to and what each one is for, and it re-plumbs nothing.
 
 # Concern
 

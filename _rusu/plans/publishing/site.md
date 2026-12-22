@@ -20,7 +20,7 @@ There is also a standing gap this plan inherits. [docs.md](docs.md)'s open threa
 
 Built from [_docs/site-research.md](_docs/site-research.md), which studies the four named references and the small open-source projects Seal actually resembles, and surveys the generators realistically available. That document is the design input; this Approach states what follows.
 
-Three constraints bound it. **The named references are specification** — Anthropic, OpenAI, Docker and Stripe — under [UX_RESEARCH.md](../../../../docs/UX_RESEARCH.md)'s reference rules. **Small is the intent**, so the page list below is the deliberate extent rather than a starting point. And **nothing published may soften the threat model**: a marketing-shaped site is the likeliest place that discipline slips, and "elegant" is not a licence to soften *a forgotten password is unrecoverable*.
+Three constraints bound it. **The named references are specification** — Anthropic, OpenAI, Docker and Stripe — under [UX_RESEARCH.md](../../conventions/ux-research.md)'s reference rules. **Small is the intent**, so the page list below is the deliberate extent rather than a starting point. And **nothing published may soften the threat model**: a marketing-shaped site is the likeliest place that discipline slips, and "elegant" is not a licence to soften *a forgotten password is unrecoverable*.
 
 ## Astro Starlight, on GitHub Pages
 
@@ -56,7 +56,7 @@ On *system* the **device decides, and a device with no opinion gets light** — 
 
 The menu is **three items, not Bun's five.** Bun's remaining two install an MCP server, and Seal publishes none; a menu item pointing at a server that does not exist is a claim, which this plan's fourth rule forbids.
 
-**Each menu item's icon is framed, and is the real mark rather than a stand-in.** The reference draws the glyph inside its own bordered, rounded box, which is what stops it reading as a loose mark beside two lines of text; the same treatment the landing tiles already give their icons. The glyphs are the **Markdown badge** and the **Anthropic mark**, not a generic document page and a speech bubble — an approximation of an icon is a different control wearing its place ([UX_RESEARCH.md](../../../../docs/UX_RESEARCH.md), **match the affordance**). Both items open a new tab, so both labels carry an external-link arrow rather than leaving the reader to find out by clicking.
+**Each menu item's icon is framed, and is the real mark rather than a stand-in.** The reference draws the glyph inside its own bordered, rounded box, which is what stops it reading as a loose mark beside two lines of text; the same treatment the landing tiles already give their icons. The glyphs are the **Markdown badge** and the **Anthropic mark**, not a generic document page and a speech bubble — an approximation of an icon is a different control wearing its place ([UX_RESEARCH.md](../../conventions/ux-research.md), **match the affordance**). Both items open a new tab, so both labels carry an external-link arrow rather than leaving the reader to find out by clicking.
 
 **The actions degrade rather than break.** Without JavaScript the split button is not rendered at all: what ships in the HTML is a plain *View as Markdown* anchor, and the copy and Claude controls replace it only once the element upgrades. A reader with JavaScript blocked meets a working link rather than a dead button — which is the degraded state [_docs/site-research.md](_docs/site-research.md) names as a hard requirement rather than a nicety, and the reason the anchor is the markup's default rather than its fallback.
 
@@ -128,7 +128,7 @@ The check fails rather than skips when `site/dist` is absent, exiting non-zero w
 
 # Steps
 
-- [x] Research the named references and how comparable small open-source projects publish, per [docs/UX_RESEARCH.md](../../../../docs/UX_RESEARCH.md).
+- [x] Research the named references and how comparable small open-source projects publish, per [docs/UX_RESEARCH.md](../../conventions/ux-research.md).
 - [x] Settle the content boundary against [docs.md](docs.md) — what the site holds, what it links to, and where each fact lives once.
 - [x] Build the site: the landing page, the nine pages, and the visual identity drawn from the application's palette.
 - [x] The checks that hold the boundary: the build failing on a missing rendered source, and the claim check across all four surfaces.

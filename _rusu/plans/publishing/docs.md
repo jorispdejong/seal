@@ -28,7 +28,7 @@ Its installation section gives the two one-command routes for the command-line t
 
 All four, with the README's instructions verified against a clean clone.
 
-Two operating procedures sit beside the README rather than inside it, because each is a thing you *do* rather than a thing you read once: [docs/RUNNING.md](../../../../docs/RUNNING.md) for launching and driving the application, and [docs/RELEASING.md](../../../../docs/RELEASING.md) for how a tag becomes an installable release — including the tap repository and the token that live outside this repository and cannot be created from within it.
+Two operating procedures sit beside the README rather than inside it, because each is a thing you *do* rather than a thing you read once: [docs/RUNNING.md](../../../docs/RUNNING.md) for launching and driving the application, and [docs/RELEASING.md](../../../docs/RELEASING.md) for how a tag becomes an installable release — including the tap repository and the token that live outside this repository and cannot be created from within it.
 
 # What is missing
 

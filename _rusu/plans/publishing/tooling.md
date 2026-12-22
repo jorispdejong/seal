@@ -4,7 +4,7 @@ Part of [the publishing plan](README.md).
 
 The **developer-facing build tooling**: the scripts a person working on Seal runs to get a change into a real application, as opposed to the automated checks (`ci.md`), the released artefacts (`packaging.md`), or the documents a stranger reads (`docs.md`).
 
-Out of scope: the procedures themselves. The order a build must follow is [docs/RUNNING.md](../../../../docs/RUNNING.md)'s and the launcher search is [the CLI plan](../cli.md)'s; this plan owns the scripts that **encode** those procedures, not the procedures they encode.
+Out of scope: the procedures themselves. The order a build must follow is [docs/RUNNING.md](../../../docs/RUNNING.md)'s and the launcher search is [the CLI plan](../cli.md)'s; this plan owns the scripts that **encode** those procedures, not the procedures they encode.
 
 # What & why
 
@@ -28,7 +28,7 @@ The script is a **recipe rather than a contract**: every rule it follows is spec
 
 # What exists
 
-All of the Approach, as `scripts/update-local.sh`, invoked through the `update-local` entry in the package manifest and documented in [docs/RUNNING.md](../../../../docs/RUNNING.md).
+All of the Approach, as `scripts/update-local.sh`, invoked through the `update-local` entry in the package manifest and documented in [docs/RUNNING.md](../../../docs/RUNNING.md).
 
 # What is missing
 

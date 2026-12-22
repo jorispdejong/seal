@@ -34,7 +34,7 @@
 
 ## Status
 
-The engine, the registry and the command-line tool are built, tested and working; the command-line tool is usable today. The desktop application is under active development, and all six [journeys](context/journeys/README.md) are satisfied — driven end to end against a release build in continuous integration on every push.
+The engine, the registry and the command-line tool are built, tested and working; the command-line tool is usable today. The desktop application is under active development, and all six [journeys](_rusu/plans/journeys/README.md) are satisfied — driven end to end against a release build in continuous integration on every push.
 
 ## Install
 
@@ -117,7 +117,7 @@ The suite runs without any external tools. Tests that need something the environ
 
 ## Working on the code
 
-The project is plan-driven: the founding intent, every design decision, and the current state of all work live in the plan tree at [context/plans/app/](context/plans/app/README.md), operated per [docs/plans/](docs/plans/README.md). Code carries no comments — the explanation lives in the plans, where it can be read as a whole and kept honest.
+The project is plan-driven: the founding intent, every design decision, and the current state of all work live in the plan tree at [context/plans/app/](_rusu/plans/README.md), operated per [docs/plans/](_rusu/docs/recursive-planning/INSTRUCTIONS.md). Code carries no comments — the explanation lives in the plans, where it can be read as a whole and kept honest.
 
 | Read this                              | When                                                            |
 | -------------------------------------- | --------------------------------------------------------------- |

@@ -1,4 +1,4 @@
-Operated per [the journeys manual](../../docs/plans/JOURNEYS.md).
+Operated per [the journeys manual](../../conventions/journeys.md).
 
 # The demonstration harness
 
@@ -6,7 +6,7 @@ Journeys are satisfied by driving the real application. This document states how
 
 # Where this gets built
 
-This document is the **specification**, not the home. The harness is code, so it is built in the implementation tree under [journey-harness](../plans/app/desktop/journey-harness.md), which holds its coverage — `context/journeys/` carries no code and no coverage.
+This document is the **specification**, not the home. The harness is code, so it is built in the implementation tree under [journey-harness](../desktop/journey-harness.md), which holds its coverage — `context/journeys/` carries no code and no coverage.
 
 Its technology — which driver, which client, which runner, and how it hooks into continuous integration — is chosen in that plan, delegated to the implementer within the constraints below.
 

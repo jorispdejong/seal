@@ -12,13 +12,13 @@ So this pass is **deliberately adversarial and deliberately non-productive**. Yo
 
 ## How to run it
 
-**Drive the real application.** Not the code, not the tests, not the plans — the running product, per [docs/RUNNING.md](../RUNNING.md). Everything below is judged against what is on screen. Reading the implementation tells you what was intended; only the running app tells you what a user meets.
+**Drive the real application.** Not the code, not the tests, not the plans — the running product, per [docs/RUNNING.md](../../docs/RUNNING.md). Everything below is judged against what is on screen. Reading the implementation tells you what was intended; only the running app tells you what a user meets.
 
 **Get into every state, don't just imagine it.** A scratch profile gives you the empty case for free. Then make the others happen: add one item, add twenty, make a name absurdly long, disconnect what a call depends on, trigger the failure. A state you reasoned about but never saw is a state you have not audited.
 
 ### 1. States — per surface
 
-For each surface, walk the list from [docs/UX_RESEARCH.md](../UX_RESEARCH.md) (**Step 5**) and record what you actually see:
+For each surface, walk the list from [docs/UX_RESEARCH.md](ux-research.md) (**Step 5**) and record what you actually see:
 
 **empty · one · populated · excessive · loading · error · degraded/partial · unavailable**
 
@@ -53,9 +53,9 @@ Finally, open the application from genuinely nothing and look at the first scree
 
 **A findings document**, one entry per finding: the surface, what you saw, what it should be, and the severity — *broken* (a user cannot do the thing), *unfinished* (a state or element that was never designed), or *inconsistent* (disagrees with its siblings). Group by surface, not by severity, so each surface's total state is visible in one place.
 
-**Framed plans for the real work.** Findings that amount to design work become framed nodes in the tree under the plan that owns the surface, per [INTAKE.md](INTAKE.md) — `[ ]` and unsolutioned, so the next agent picks up a stated problem rather than re-deriving it from a list of complaints. Do not fold them into the covering plan's Approach: the Approach describes what *is*, and these are things that are not.
+**Framed plans for the real work.** Findings that amount to design work become framed nodes in the tree under the plan that owns the surface, per [INTAKE.md](../docs/recursive-planning/INTAKE.md) — `[ ]` and unsolutioned, so the next agent picks up a stated problem rather than re-deriving it from a list of complaints. Do not fold them into the covering plan's Approach: the Approach describes what *is*, and these are things that are not.
 
-**No fixes.** The one exception is a change so small and so obviously right that framing it costs more than doing it — and even then, it rides the ordinary close-out ([UI_IMPROVEMENTS.md](UI_IMPROVEMENTS.md)), not this pass.
+**No fixes.** The one exception is a change so small and so obviously right that framing it costs more than doing it — and even then, it rides the ordinary close-out ([UI_IMPROVEMENTS.md](ui-improvements.md)), not this pass.
 
 ## The bar for the report
 

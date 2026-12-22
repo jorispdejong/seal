@@ -1,0 +1,25 @@
+#!/bin/sh
+hook_marker="seal-pre-commit-hook"
+
+set -u
+
+repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+cd "$repo_root" || exit 0
+
+if ! command -v rustfmt >/dev/null 2>&1; then
+    echo "pre-commit: rustfmt is not on PATH, so Rust files are not formatted." >&2
+    exit 0
+fi
+
+held_back=$(git diff --name-only --diff-filter=ACMRD)
+
+git diff --cached --name-only --diff-filter=ACMR -- '*.rs' | while IFS= read -r path; do
+    if printf '%s\n' "$held_back" | grep -Fxq -- "$path"; then
+        echo "pre-commit: left partially staged file unformatted: $path" >&2
+        continue
+    fi
+    if ! rustfmt --edition 2021 -- "$path" || ! git add -- "$path"; then
+        echo "pre-commit: rustfmt failed on $path; commit aborted." >&2
+        exit 1
+    fi
+done

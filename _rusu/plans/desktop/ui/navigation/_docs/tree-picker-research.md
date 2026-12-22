@@ -1,6 +1,6 @@
 # UX research: a file-tree picker surface with fixed chrome
 
-Produced by following [the research procedure](../../../../../../../docs/UX_RESEARCH.md). This document is the design input for [manage-surface.md](../manage-surface.md). It sits beside [navigation-research.md](navigation-research.md), which holds the prior art behind the breadcrumb model and the repositories grid this surface must look like it belongs to.
+Produced by following [the research procedure](../../../../../conventions/ux-research.md). This document is the design input for [manage-surface.md](../manage-surface.md). It sits beside [navigation-research.md](navigation-research.md), which holds the prior art behind the breadcrumb model and the repositories grid this surface must look like it belongs to.
 
 It works **within** [repo-layer/adopting.md](../../repo-layer/adopting.md), which owns the tree's contract. That contract is settled, implemented, verified, and not reopened here. Where a finding from the prior art would violate it, the finding is refused and the refusal is recorded in Tier 3 with its reason.
 
@@ -33,7 +33,7 @@ A breadcrumb-routed three-altitude navigation model: a **repositories grid** of 
 
 ## What exists today, measured
 
-The surface is [ManageFlow.tsx](../../../../../../../ui/screens/ManageFlow.tsx) over the tree primitive at [FileTree.tsx](../../../../../../../ui/components/FileTree.tsx). `ManageFlow` is now the **sole consumer** of `FileTree` — the steady-state managed view was rebuilt as large rows — so changes to the primitive carry no cross-surface risk.
+The surface is [ManageFlow.tsx](../../../../../../ui/screens/ManageFlow.tsx) over the tree primitive at [FileTree.tsx](../../../../../../ui/components/FileTree.tsx). `ManageFlow` is now the **sole consumer** of `FileTree` — the steady-state managed view was rebuilt as large rows — so changes to the primitive carry no cross-surface risk.
 
 Six structural facts, established from the source and the window configuration, that the design must answer:
 

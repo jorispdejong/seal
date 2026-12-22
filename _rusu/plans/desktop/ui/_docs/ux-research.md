@@ -1,6 +1,6 @@
 # UX research: Seal's interface
 
-Produced by following [the research procedure](../../../../../../docs/UX_RESEARCH.md). This document is the design input for `ui/`: the Approach is built from it rather than re-derived.
+Produced by following [the research procedure](../../../../conventions/ux-research.md). This document is the design input for `ui/`: the Approach is built from it rather than re-derived.
 
 # Concern
 

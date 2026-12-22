@@ -14,11 +14,11 @@ The owner named the standard directly: **a production interface in 2026 shows el
 
 The owner named three faults and stated explicitly that **finding the rest is this plan's job rather than theirs** — the named ones are examples of a class, not the list.
 
-**Fault 1 — the tree does not respond.** *"I can click on a folder and nothing happens."* This is a real defect, not a perception, and it is reproducible from the source: a row's click handler [FileTree.tsx:240-250](../../../../../../ui/components/FileTree.tsx#L240-L250) toggles selection of the candidates beneath a directory, but a directory containing **no** candidates computes `candidates.length === 0`, returns without acting, and is also `selectable: false`, so it draws no checkbox. Clicking such a folder anywhere except its twisty is inert — no expansion, no selection, no feedback. Since the tree draws the *whole* repository and expansion is deliberately narrow, most folders a user sees and clicks are exactly this kind. The user's mental model — *click a folder to open it* — is the one thing the surface refuses.
+**Fault 1 — the tree does not respond.** *"I can click on a folder and nothing happens."* This is a real defect, not a perception, and it is reproducible from the source: a row's click handler [FileTree.tsx:240-250](../../../../../ui/components/FileTree.tsx#L240-L250) toggles selection of the candidates beneath a directory, but a directory containing **no** candidates computes `candidates.length === 0`, returns without acting, and is also `selectable: false`, so it draws no checkbox. Clicking such a folder anywhere except its twisty is inert — no expansion, no selection, no feedback. Since the tree draws the *whole* repository and expansion is deliberately narrow, most folders a user sees and clicks are exactly this kind. The user's mental model — *click a folder to open it* — is the one thing the surface refuses.
 
 Whether the fix is click-to-expand, a hit target that reaches the twisty, or an explicit affordance is a design question this plan answers; that the current behaviour is wrong is not.
 
-**Fault 2 — the surface does not fill the window.** `.manage` is `max-width: 72rem` centred with uniform padding ([styles.css:390](../../../../../../ui/styles.css#L390)), so on a real window the repository tree — the object the user came to work with — sits in a column with dead space beside it. The owner's words: *"things like not filling the screen are making it feel very amateuristic."*
+**Fault 2 — the surface does not fill the window.** `.manage` is `max-width: 72rem` centred with uniform padding ([styles.css:390](../../../../../ui/styles.css#L390)), so on a real window the repository tree — the object the user came to work with — sits in a column with dead space beside it. The owner's words: *"things like not filling the screen are making it feel very amateuristic."*
 
 **Fault 3 — the chrome scrolls away with the content.** The surface is one flowing block: heading, path, tree, then a `<footer>` in normal flow. So **Cancel and the confirm button scroll out of view**, and so does the repository being added. On any repository whose tree is longer than the window — which is every real one — the user loses both the primary action and the statement of what they are acting on. The confirm button carries the selection count, which is the surface's blast-radius statement; scrolling it away is worse than cosmetic. **The repository identity belongs in a fixed header and the two actions in a fixed footer**, with only the tree scrolling between them.
 
@@ -126,7 +126,7 @@ The surface keeps every rule this plan established and restates two of them in t
 
 # What exists
 
-All of the Approach, at [ManageFlow.tsx](../../../../../../ui/screens/ManageFlow.tsx) over the tree primitive at [FileTree.tsx](../../../../../../ui/components/FileTree.tsx). The tree's contract is untouched.
+All of the Approach, at [ManageFlow.tsx](../../../../../ui/screens/ManageFlow.tsx) over the tree primitive at [FileTree.tsx](../../../../../ui/components/FileTree.tsx). The tree's contract is untouched.
 
 The inert-folder guard was confirmed non-vacuous by restoring the defect and watching the covering test fail. That the fixture had to gain a candidate-less folder before the test could catch it at all is why the defect survived a full suite for so long: every directory in the old fixture held a candidate.
 
@@ -169,8 +169,8 @@ What remains are a poisoned session mutex and an unreadable clock. Both are proc
 
 # Steps
 
-- [x] Audit the surface against the running application, per [SURFACE_AUDIT.md](../../../../../../docs/plans/SURFACE_AUDIT.md) — every state, every interaction, the full finding set the owner asked for rather than the three named faults.
-- [x] Research the prior art for a tree-picker surface with fixed chrome, per [docs/UX_RESEARCH.md](../../../../../../docs/UX_RESEARCH.md), and produce the design input.
+- [x] Audit the surface against the running application, per [SURFACE_AUDIT.md](../../../../conventions/surface-audit.md) — every state, every interaction, the full finding set the owner asked for rather than the three named faults.
+- [x] Research the prior art for a tree-picker surface with fixed chrome, per [docs/UX_RESEARCH.md](../../../../conventions/ux-research.md), and produce the design input.
 - [x] The frame: the three-band full-window shape, fixed chrome, and the tree as the only scrolling region.
 - [x] Every row that draws a pointer responds, and rows that cannot act stop claiming they can.
 - [x] The scanning state and the surface's own failure state, which required the overlay to open before the scan.

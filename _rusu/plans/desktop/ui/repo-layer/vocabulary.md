@@ -41,7 +41,7 @@ Nothing on this plan.
 - [x] Retire *import* from the interface copy: the add control, the flow heading, the confirm button, and every accessible name that carries it.
 - [x] Retire it from the boundary: the typed command module, the Tauri command registration, and the lifecycle function behind it.
 - [x] Add the "files stay where they are" assurance beside the existing "encrypts nothing" statement.
-- [x] Sweep the plan prose for the retired vocabulary, per the rename rule in [UI_IMPROVEMENTS.md](../../../../../../docs/plans/UI_IMPROVEMENTS.md) — a rename retires concept words, not only identifiers, so the sweep is case-insensitive and covers plans that describe the flow without naming the function.
+- [x] Sweep the plan prose for the retired vocabulary, per the rename rule in [UI_IMPROVEMENTS.md](../../../../conventions/ui-improvements.md) — a rename retires concept words, not only identifiers, so the sweep is case-insensitive and covers plans that describe the flow without naming the function.
 - [x] Tests: the flow's controls are found by their new names, and the assurance is asserted as present rather than incidental.
 
 # Open threads

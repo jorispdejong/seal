@@ -1,0 +1,46 @@
+# <project name>
+
+<one sentence that says what the project is>. See [plans/README.md](plans/README.md).
+
+When the project is not set up on this machine or in this clone yet, follow [SET_UP_THIS_PROJECT.md](docs/SET_UP_THIS_PROJECT.md).
+
+## Working a plan
+
+These practices cover how a solution is designed, built and verified.
+
+### Designing the solution
+
+A plan folder is designed on the premise that the solution is unknown and is revealed through iterative design, implementation and verification. A spine gives the plan something to hold on to. The spine is the set of overarching steps that hold true whatever the solution turns out to be. A spine exists when common sense dictates clear steps in the problem. Otherwise there is none, and the approach and steps build up as information emerges.
+
+The scope of the design depends on the altitude.
+
+- A high-level or large concern designs the scope split and a robust shape, not the code.
+- A low-level or small concern designs the actual implementation.
+
+A plan with a `TBD` Approach starts with context gathering, research, brainstorming or design.
+
+### Building and verifying
+
+- **Design to production-ready, not minimum-viable.**
+- **Design is expensive, effort is cheap.** Agents execute well-defined tasks at little cost. So a decision rests on scope and complexity, never on effort or the quickest win. Ask whether the thing is worth building, and if so, how to build it to be stable, robust and maintainable.
+- **Each proposition is sanity-tested before it is built.** Gather context, research, and write throwaway scripts, to catch anything that would steer the design.
+- **Each implementation is tested and verified.** When to test is the agent's call. Every implementation tests the happy flow, tests the edge cases and errors, and gets a creative attempt to break it. The checks of the project are under [Checks](#checks).
+- **A bug fix follows one arc:** reproduce, diagnose, fix, confirm the reproduction is gone.
+
+## Checks
+
+The project has no checks. When a check is added or changed, also update [SET_UP_THIS_PROJECT.md](docs/SET_UP_THIS_PROJECT.md) if necessary.
+
+## Conventions
+
+Each line names the moment to read one convention. The project has no conventions.
+
+The conventions follow the stack of the project. Each change below is asked of the user as one yes-or-no question, and is made only on a yes.
+
+- **A language, framework or tool that no line here names.** Before writing code in it, run `rusu library list`. When a template fits, ask whether to take it, with the templates it needs. `rusu library show <name>` prints a template. When no template fits, ask whether a convention is researched and written, and on a yes read [CREATE_NEW_CONVENTIONS.md](docs/CREATE_NEW_CONVENTIONS.md).
+- **A language that has a formatter, and no commit runs it.** Ask whether commits are formatted automatically. On a yes, set it up in the pre-commit hook with a tool that fits the stack and that installs the hook in each clone. The hook formats and stages only the files of that commit, because other agents work in the same tree.
+- **A convention whose part of the stack is gone.** Ask whether to remove it. Its file and its line here go together.
+
+With each of these changes, also update [SET_UP_THIS_PROJECT.md](docs/SET_UP_THIS_PROJECT.md) if necessary.
+
+A convention is one file in `conventions/` with one line here. Read [HOW_TO_WRITE_INSTRUCTIONS.md](docs/HOW_TO_WRITE_INSTRUCTIONS.md) before you write one.

@@ -43,7 +43,7 @@ That same reasoning does **not** extend to the desktop application, which is why
 
 # What is missing
 
-The `homebrew-tap` repository and the `SEAL_TAP_TOKEN` secret that lets the release push to it both live outside this repository, and both now exist; [docs/RELEASING.md](../../../../docs/RELEASING.md) records how they are set up. Where they are absent — a fork, most obviously — a tagged release publishes correctly and reports that the tap was not updated.
+The `homebrew-tap` repository and the `SEAL_TAP_TOKEN` secret that lets the release push to it both live outside this repository, and both now exist; [docs/RELEASING.md](../../../docs/RELEASING.md) records how they are set up. Where they are absent — a fork, most obviously — a tagged release publishes correctly and reports that the tap was not updated.
 
 Windows is unaddressed: no target is built and no install route exists.
 

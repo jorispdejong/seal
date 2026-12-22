@@ -1,6 +1,6 @@
 # UX research: breadcrumb navigation, a project grid, and an environment-variables surface
 
-Produced by following [the research procedure](../../../../../../../docs/UX_RESEARCH.md). This document is the design input for [the navigation plan](../README.md). It sits beside [shell-research.md](../../_docs/shell-research.md), which researched the sidebar shell this one replaces; where the two disagree, this one governs the navigation model and that one still governs the disclosure architecture, which survives the change.
+Produced by following [the research procedure](../../../../../conventions/ux-research.md). This document is the design input for [the navigation plan](../README.md). It sits beside [shell-research.md](../../_docs/shell-research.md), which researched the sidebar shell this one replaces; where the two disagree, this one governs the navigation model and that one still governs the disclosure architecture, which survives the change.
 
 # Concern
 

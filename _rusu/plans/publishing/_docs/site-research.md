@@ -1,6 +1,6 @@
 # UX research: a hosted documentation website
 
-Produced by following [the research procedure](../../../../../docs/UX_RESEARCH.md). This document is the design input for [the site plan](../site.md). It settles the content boundary against [docs.md](../docs.md), recommends one generator, and states the exact page list for a site that is small on purpose.
+Produced by following [the research procedure](../../../conventions/ux-research.md). This document is the design input for [the site plan](../site.md). It settles the content boundary against [docs.md](../docs.md), recommends one generator, and states the exact page list for a site that is small on purpose.
 
 # Concern
 
@@ -12,7 +12,7 @@ Produced by following [the research procedure](../../../../../docs/UX_RESEARCH.m
 
 - **The named references are specification.** Anthropic, OpenAI, Docker and Stripe were supplied by the product owner as the standard for feel. Per **Building against a reference**, each of their elements is accounted for as built, adapted with a reason, or excluded with a reason — never silently dropped.
 - **Small is the instruction.** *"We don't need much, but I do want to give the same feel."* The failure this bounds is a generator's default site that is ten sections wide with eight of them empty, which reads worse than one good page. Feel is the thing to match at full fidelity; scope is the thing to cut.
-- **Nothing published may contradict or soften the threat model.** [The root intent](../../README.md) states two absolute limits: a forgotten password is unrecoverable with no escrow, recovery key or backdoor, and sealing cannot reach backwards over an already-exposed secret. Both are stated as limits rather than caveats in the README and [SECURITY.md](../../../../../SECURITY.md). A site is the likeliest surface for that discipline to slip, because a landing page's grammar is superlatives and a threat model's grammar is refusals.
+- **Nothing published may contradict or soften the threat model.** [The root intent](../../README.md) states two absolute limits: a forgotten password is unrecoverable with no escrow, recovery key or backdoor, and sealing cannot reach backwards over an already-exposed secret. Both are stated as limits rather than caveats in the README and [SECURITY.md](../../../../SECURITY.md). A site is the likeliest surface for that discipline to slip, because a landing page's grammar is superlatives and a threat model's grammar is refusals.
 - **A fact lives in exactly one document.** The repository's standing rule: a decision, rule or procedure is never duplicated across documents; the document that owns it is linked. A site that copies the README is a second README to keep true, and the second copy is the one that rots.
 - **Claims are verified rather than believed.** Every README command was run against a clean clone, continuous integration asserts the packaging claim, and the interoperability proof cannot report success without having run. A published site inherits that bar rather than being exempt from it.
 - **The application's appearance is about to change.** [palette.md](../../desktop/ui/navigation/palette.md) restyles every surface and [manage-surface.md](../../desktop/ui/navigation/manage-surface.md) rebuilds a screen. Any screenshot taken now is stale on arrival.

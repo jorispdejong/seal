@@ -55,7 +55,7 @@ Recovery itself was never broken — the engine's derived progress re-opens each
 - [x] Build the flow.
 - [x] Tests: a run interrupted partway is resumable and reports honestly which files sit on which password.
 - [x] Drive it in the real application, and prove the drive non-vacuous.
-- [x] Drive an **interrupted** run — kill the application partway through the rotation and reopen it — which is the property the durable manifest exists for and the one a clean run cannot demonstrate. [change-the-password.md](../../../../journeys/change-the-password.md) requires it.
+- [x] Drive an **interrupted** run — kill the application partway through the rotation and reopen it — which is the property the durable manifest exists for and the one a clean run cannot demonstrate. [change-the-password.md](../../journeys/change-the-password.md) requires it.
 
 # Open threads
 

@@ -1,6 +1,6 @@
 # Running the application
 
-How to launch and drive the real desktop application — the development loop, a real build, and the journey harness. The harness's design and its known defects live in [the harness plan](../context/plans/app/desktop/journey-harness.md); this document is the operating procedure.
+How to launch and drive the real desktop application — the development loop, a real build, and the journey harness. The harness's design and its known defects live in [the harness plan](../_rusu/plans/desktop/journey-harness.md); this document is the operating procedure.
 
 ## The rule that bites first
 
@@ -44,7 +44,7 @@ bun run update-local
 
 This rebuilds the interface, the desktop binary, and the command-line binary in the order the embedding rule above demands — the frontend first, so the cargo build embeds a current `dist/` rather than a stale one.
 
-`seal open` finds the application by the search in [the CLI plan](../context/plans/app/cli.md), which checks beside the running `seal` binary before anything installed. A `seal` on your path that symlinks into `target/release/` therefore opens the build this command produces, and an installed copy is never reached. The command warns when the launcher it finds resolves somewhere with no desktop binary beside it, because that is the arrangement in which a rebuild changes nothing visible and a staler installed application opens instead.
+`seal open` finds the application by the search in [the CLI plan](../_rusu/plans/cli.md), which checks beside the running `seal` binary before anything installed. A `seal` on your path that symlinks into `target/release/` therefore opens the build this command produces, and an installed copy is never reached. The command warns when the launcher it finds resolves somewhere with no desktop binary beside it, because that is the arrangement in which a rebuild changes nothing visible and a staler installed application opens instead.
 
 Refreshing an installed application bundle is a separate act this command does not perform.
 
@@ -69,6 +69,6 @@ Two environment variables, both minted automatically by `e2e/wdio.conf.ts` and s
 - **The bridge never becomes ready but the app window appears and stays** — a leftover instance from an earlier run may be holding the bridge port. `pkill -x seal-desktop`, then rerun.
 - **A blank window** — a dev-mode binary without the dev server: either build with `custom-protocol` or start `bun run dev` first.
 - **The app looks like an older version** — the binary embedded a stale `dist/`; rebuild frontend then binary, which is what `e2e:build` and `update-local` both do in order.
-- **`seal open` still shows the old interface after a rebuild** — the `seal` on your path resolves somewhere with no desktop binary beside it, so the launcher fell through to an installed copy that the rebuild never touched. `bun run update-local` reports this case; the search it fell through is in [the CLI plan](../context/plans/app/cli.md).
-- **Every command takes five seconds and the run appears to hang** — the client's Tauri bridge global is missing. The runner's `before` hook installs it; if that hook is removed or fails, every element command pays a five-second timeout. See [the harness plan](../context/plans/app/desktop/journey-harness.md).
-- **A step fails on a password being refused** — suspect the harness's typing before the product. Passwords go through the `typeInto`/`enterPassphrase` helper in `e2e/journeys/typing.ts`, which asserts what landed in the field; typing one with `browser.keys` instead silently drops its spaces, which establishes a vault under a password nobody intended. See [the harness plan](../context/plans/app/desktop/journey-harness.md).
+- **`seal open` still shows the old interface after a rebuild** — the `seal` on your path resolves somewhere with no desktop binary beside it, so the launcher fell through to an installed copy that the rebuild never touched. `bun run update-local` reports this case; the search it fell through is in [the CLI plan](../_rusu/plans/cli.md).
+- **Every command takes five seconds and the run appears to hang** — the client's Tauri bridge global is missing. The runner's `before` hook installs it; if that hook is removed or fails, every element command pays a five-second timeout. See [the harness plan](../_rusu/plans/desktop/journey-harness.md).
+- **A step fails on a password being refused** — suspect the harness's typing before the product. Passwords go through the `typeInto`/`enterPassphrase` helper in `e2e/journeys/typing.ts`, which asserts what landed in the field; typing one with `browser.keys` instead silently drops its spaces, which establishes a vault under a password nobody intended. See [the harness plan](../_rusu/plans/desktop/journey-harness.md).

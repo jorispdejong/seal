@@ -6,7 +6,7 @@ The product's first-open experience, and the state that makes it possible: knowi
 
 # What & why
 
-The product had no concept of a first run: the session stored whatever passphrase it was given without verifying it, and nothing on disk recorded whether a master password existed — so a first-time user was asked to unlock a vault that did not exist, any password "unlocked" an empty install, and a typo at the highest-stakes moment was accepted silently. The first-run journey ([context/journeys/first-run.md](../../../journeys/first-run.md)) surfaced this, together with the irreversibility warning arriving too late and the empty state carrying no onboarding weight.
+The product had no concept of a first run: the session stored whatever passphrase it was given without verifying it, and nothing on disk recorded whether a master password existed — so a first-time user was asked to unlock a vault that did not exist, any password "unlocked" an empty install, and a typo at the highest-stakes moment was accepted silently. The first-run journey ([context/journeys/first-run.md](../journeys/first-run.md)) surfaced this, together with the irreversibility warning arriving too late and the empty state carrying no onboarding weight.
 
 The decided shape: **the product is exactly the same on the first open as on the hundredth.** Every open shows the unlock shield. If no master password exists, the first open *sets* it; otherwise the open *checks* it. After unlock, one single interface whose empty state carries onboarding. There is no separate setup sequence.
 

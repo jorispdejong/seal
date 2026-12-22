@@ -17,7 +17,7 @@ All of these run in continuous integration and must pass.
 
 ## The plans are the documentation
 
-The founding intent, every design decision, and the current state of all work live in the plan tree at [context/plans/app/](context/plans/app/README.md). A finished plan is meant to be a complete enough specification that someone could rebuild the concern from it without reading the code.
+The founding intent, every design decision, and the current state of all work live in the plan tree at [context/plans/app/](_rusu/plans/README.md). A finished plan is meant to be a complete enough specification that someone could rebuild the concern from it without reading the code.
 
 Start at [AGENTS.md](AGENTS.md), which points into the operating manual. If you are changing behaviour, the plan that owns it changes in the same commit.
 

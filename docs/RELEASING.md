@@ -1,6 +1,6 @@
 # Releasing
 
-How a tagged version becomes something a stranger can install. The decisions behind this — why the command-line tool is the released artefact and the application is built from source — live in [the packaging plan](../context/plans/app/publishing/packaging.md); this document is the operating procedure.
+How a tagged version becomes something a stranger can install. The decisions behind this — why the command-line tool is the released artefact and the application is built from source — live in [the packaging plan](../_rusu/plans/publishing/packaging.md); this document is the operating procedure.
 
 ## What a release produces
 
