@@ -3,7 +3,7 @@ set -euo pipefail
 
 version="${1:-}"
 directory="${2:-}"
-repository="${SEAL_REPOSITORY:-7scholar/seal}"
+repository="${SEAL_REPOSITORY:-jorispdejong/seal}"
 
 if [ -z "$version" ] || [ -z "$directory" ]; then
   echo "usage: render-formula.sh <version> <directory-of-tarballs>" >&2

@@ -6,7 +6,7 @@ Turning the built application into something a stranger can install: bundling, s
 
 # What exists
 
-The command-line tool installs in one command — `brew install 7scholar/tap/seal`, or an installer script piped to a shell — from a GitHub release the workflow publishes on a tag. Bundling works and was verified rather than assumed: `tauri build` produces `Seal.app` and a 4 MB `Seal_0.1.0_aarch64.dmg` on macOS from a clean tree, with the interface built and embedded.
+The command-line tool installs in one command — `brew install jorispdejong/tap/seal`, or an installer script piped to a shell — from a GitHub release the workflow publishes on a tag. Bundling works and was verified rather than assumed: `tauri build` produces `Seal.app` and a 4 MB `Seal_0.1.0_aarch64.dmg` on macOS from a clean tree, with the interface built and embedded.
 
 The install route was measured end to end rather than reasoned about: an unsigned, ad-hoc-signed `seal`, packaged as a tarball and installed through a real Homebrew formula, arrives carrying only `com.apple.provenance` — no quarantine — and runs. The installer script was driven against a served release, installed a working binary, and **refused a tarball whose bytes had been altered after its checksum was published**.
 

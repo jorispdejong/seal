@@ -19,8 +19,8 @@ const appStyles = read("ui/styles.css");
 const siteStyles = read("site/src/styles/seal.css");
 
 const INSTALL_COMMANDS = [
-  "brew install 7scholar/tap/seal",
-  "curl -fsSL https://raw.githubusercontent.com/7scholar/seal/main/scripts/install.sh | sh",
+  "brew install jorispdejong/tap/seal",
+  "curl -fsSL https://raw.githubusercontent.com/jorispdejong/seal/main/scripts/install.sh | sh",
   "cargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol",
 ];
 

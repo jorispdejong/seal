@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 
-const SITE = "https://7scholar.github.io/seal";
+const SITE = "https://jorispdejong.github.io/seal";
 
 const GROUPS: Array<{ label: string; prefix: string }> = [
   { label: "Get started", prefix: "get-started/" },

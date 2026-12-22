@@ -27,7 +27,7 @@ const sealDark = ink("seal-dark", "dark", "#e8e9e6", "#9ba1a8", "#4e9b8b", "#1e2
 const sealLight = ink("seal-light", "light", "#22262b", "#5f636b", "#2f6f63", "#f7f7f4");
 
 export default defineConfig({
-  site: "https://7scholar.github.io",
+  site: "https://jorispdejong.github.io",
   base: "/seal",
   integrations: [
     starlight({
@@ -35,10 +35,10 @@ export default defineConfig({
       description:
         "Seal encrypts the secret files in your repositories in place, opened only by a password that exists nowhere on the machine.",
       social: {
-        github: "https://github.com/7scholar/seal",
+        github: "https://github.com/jorispdejong/seal",
       },
       editLink: {
-        baseUrl: "https://github.com/7scholar/seal/edit/main/site/",
+        baseUrl: "https://github.com/jorispdejong/seal/edit/main/site/",
       },
       lastUpdated: true,
       customCss: ["./src/styles/seal.css"],
