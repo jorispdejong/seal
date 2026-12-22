@@ -1,6 +1,6 @@
 {
   "ci.md": {
-    ".github/workflows/ci.yml": "bfa0bf55dc32b814c88ec3d71a4c2f071b486c16",
+    ".github/workflows/ci.yml": "2c70d25c7e7cf835485b368c36c73584fe312a49",
     "bun.lock": "40cd3f67e2e44b529590db3ede8868c7fd0eaa6c"
   },
   "docs.md": {
