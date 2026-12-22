@@ -251,7 +251,10 @@ fn wiping_locks_the_session_and_drops_every_open_file() {
 
     assert!(!session.is_unlocked(), "the session must be locked");
     assert!(session.open_paths().is_empty());
-    assert!(matches!(session.passphrase(), Err(SessionError::Locked)));
+    assert!(matches!(
+        session.passphrase_for(Path::new("/repo/.env")),
+        Err(SessionError::Locked)
+    ));
     assert!(matches!(
         session.plaintext(Path::new("/repo/.env")),
         Err(SessionError::Locked)
@@ -263,7 +266,10 @@ fn a_locked_session_refuses_everything() {
     let clock = TestClock::new();
     let mut session = session(clock);
 
-    assert!(matches!(session.passphrase(), Err(SessionError::Locked)));
+    assert!(matches!(
+        session.passphrase_for(Path::new("/repo/.env")),
+        Err(SessionError::Locked)
+    ));
     assert!(matches!(
         session.plaintext(Path::new("/repo/.env")),
         Err(SessionError::Locked)

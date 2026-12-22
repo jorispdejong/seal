@@ -23,13 +23,6 @@ pub enum SessionError {
     UnreadableClock,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum Lifecycle {
-    Active,
-    Expired,
-}
-
 struct Held<T> {
     value: T,
     deadline: Deadline,
@@ -95,11 +88,6 @@ impl Session {
 
     pub fn is_unlocked(&mut self) -> bool {
         self.active().is_ok()
-    }
-
-    pub fn passphrase(&mut self) -> Result<SecretString, SessionError> {
-        let unlocked = self.active()?;
-        Ok(unlocked.passphrase.clone())
     }
 
     pub fn passphrase_for(&mut self, path: &Path) -> Result<SecretString, SessionError> {
@@ -210,20 +198,17 @@ impl Session {
         }
     }
 
-    pub fn sweep(&mut self) -> Lifecycle {
+    pub fn sweep(&mut self) {
         let Ok(now) = self.now() else {
             self.wipe();
-            return Lifecycle::Expired;
+            return;
         };
 
-        let Ok(unlocked) = self.active() else {
-            return Lifecycle::Expired;
-        };
-
-        unlocked
-            .open
-            .retain(|_, held| !held.deadline.has_passed(now));
-        Lifecycle::Active
+        if let Ok(unlocked) = self.active() {
+            unlocked
+                .open
+                .retain(|_, held| !held.deadline.has_passed(now));
+        }
     }
 
     pub fn wipe(&mut self) {
