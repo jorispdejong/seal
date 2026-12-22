@@ -1,5 +1,3 @@
-The setup of this project is not done while `_rusu/.init/` exists. Before any other work, run `rusu init` in the top folder of the project and follow what it prints.
-
 # This project runs on Rusu
 
 In Rusu, you are both user and maintainer. Everything you know about this project comes from `_rusu/`, as the last agent left it. The next agent gets it as you leave it.
