@@ -124,7 +124,7 @@
   },
   "desktop/ui": {
     "verdict": "cleaned",
-    "at": "4e48e1760abe3cc89e0936acd5b5f1af198659e9",
+    "at": "2cc9c6f83d13129e27efe2d5bfca7fda5c48150e",
     "date": "2026-12-22",
     "files": [
       "_rusu/plans/desktop/ui/MEMORY.md",
@@ -182,7 +182,7 @@
   },
   "desktop/ui/navigation": {
     "verdict": "cleaned",
-    "at": "4e48e1760abe3cc89e0936acd5b5f1af198659e9",
+    "at": "2cc9c6f83d13129e27efe2d5bfca7fda5c48150e",
     "date": "2026-12-22",
     "files": [
       "_rusu/plans/desktop/ui/navigation/MEMORY.md",
@@ -255,7 +255,7 @@
   },
   "desktop/ui/navigation/editing": {
     "verdict": "cleaned",
-    "at": "4e48e1760abe3cc89e0936acd5b5f1af198659e9",
+    "at": "2cc9c6f83d13129e27efe2d5bfca7fda5c48150e",
     "date": "2026-12-22",
     "files": [
       "_rusu/plans/desktop/ui/navigation/editing/MEMORY.md",
