@@ -33,7 +33,7 @@ They know shell scripting. They do not know how Seal seals a file, and they neve
 
 # Demonstration
 
-The harness's `deploy-script` scenario (`bun run e2e:deploy`) drives both binaries. The desktop application first seals the file through its own interface. A real shell script, `e2e/cli/deploy-script.sh`, then runs the built `seal` binary against that exact file and deploys with the value. The script uses the capture-then-evaluate idiom of [the CLI plan](../cli.md). So the run shows that the command line can read what the application writes.
+The harness's `deploy-script` scenario (`bun run e2e:deploy`) drives both binaries. The desktop application first seals the file through its own interface. A real shell script, `e2e/cli/deploy-script.sh`, then runs the built `seal` binary against that exact file and deploys with the value. The script uses the capture-then-evaluate idiom of [the CLI plan](../cli/resolve.md). So the run shows that the command line can read what the application writes.
 
 The run shows this:
 
@@ -45,7 +45,7 @@ The run shows this:
 - `status` answers whether a file is sealed without any password.
 - A file that is not sealed is refused with its own code and not with a generic failure.
 
-The scenario supplies the password on a numbered file descriptor, because it has no terminal to type into. The typed prompt is covered by the tests of [the CLI plan](../cli.md).
+The scenario supplies the password on a numbered file descriptor, because it has no terminal to type into. The typed prompt is covered by the tests of [the CLI plan](../cli/resolve.md).
 
 # Findings
 

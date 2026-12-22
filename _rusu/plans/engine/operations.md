@@ -4,7 +4,7 @@
 
 The command-line tool and the desktop application act on files whose state can differ from what they believe. A file can be sealed already, be replaced from outside, or sit under another passphrase than expected. An operation that trusts its caller turns each of those surprises into a lost or exposed secret.
 
-This plan holds the public operations on one file, their guards, how passphrases cross the boundary, and the errors a consumer matches on. They compose [format.md](format.md) and [replace.md](replace.md), under the lock of [lock.md](lock.md). [reseal.md](reseal.md) holds the run over many files. The caller collects the passphrase from the user and decides which one applies, because [the registry](../registry.md) owns the overrides.
+This plan holds the public operations on one file, their guards, how passphrases cross the boundary, and the errors a consumer matches on. They compose [format.md](format.md) and [replace.md](replace.md), under the lock of [lock.md](lock.md). [reseal.md](reseal.md) holds the run over many files. The caller collects the passphrase from the user and decides which one applies, because [the registry](../registry/README.md) owns the overrides.
 
 ## Approach
 

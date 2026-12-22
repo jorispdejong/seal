@@ -60,7 +60,7 @@ They know their own repository well. They do not know how Seal decides what look
 - The new file reads as not sealed and offers **Seal**, which is the difference between watched and protected that step 4 asks for.
 - A second repository is listed beside the first.
 
-The second use of the folder picker is not covered, because the harness can pick only one folder for each launch. [journey-harness.md](../desktop/journey-harness.md) holds how the scenario adds the second repository instead.
+The second use of the folder picker is not covered, because the harness can pick only one folder for each launch. [journey-scenarios.md](../desktop/journey-harness/journey-scenarios.md) holds how the scenario adds the second repository instead.
 
 # Findings
 

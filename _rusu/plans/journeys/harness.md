@@ -4,7 +4,7 @@
 
 A journey is satisfied only by driving the real application. A journey that nothing drives is a document nobody checks.
 
-This plan states what a run must do and what must fail it. [journey-harness.md](../desktop/journey-harness.md) holds how the harness is built. [The convention for journeys](../../conventions/journeys.md) says what a demonstration proves, and why unit tests cannot stand in for it.
+This plan states what a run must do and what must fail it. [The harness plan](../desktop/journey-harness/README.md) holds how the harness is built. [The convention for journeys](../../conventions/journeys.md) says what a demonstration proves, and why unit tests cannot stand in for it.
 
 ## Approach
 

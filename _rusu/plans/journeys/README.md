@@ -10,7 +10,7 @@ This folder holds the product seen from outside, by someone who does not know ho
 
 Each journey is one path a real person takes, from their goal to their outcome. [The convention for journeys](../../conventions/journeys.md) holds the shape of a journey and what satisfies it. Read it before working one.
 
-The journeys own no code. [harness.md](harness.md) states what a driven run must do, and [the harness plan](../desktop/journey-harness.md) builds it. That plan also holds the driven scenarios that belong to no journey.
+The journeys own no code. [harness.md](harness.md) states what a driven run must do, and [the harness plan](../desktop/journey-harness/README.md) builds it. That plan also holds the driven scenarios that belong to no journey.
 
 # Plans
 
