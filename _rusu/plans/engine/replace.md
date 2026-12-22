@@ -29,7 +29,6 @@ Two known gaps are recorded rather than fixed, both deliberate. Ownership is nev
 - [x] Define the syscall seam, with the captured metadata as an opaque platform-typed value, alongside its fault-injecting implementation.
 - [x] Define the caller-facing API: target path, streaming write, explicit durability, returning the observed identity.
 - [x] Implement the replace sequence over the seam, with a guard that removes the temp file on early return and on panic.
-- [ ] Implement the advisory sibling lock — moved to `operations.md`, which owns the span it must cover.
 - [x] Unit tests: round-trip, mode preservation, xattr preservation, temp-file cleanup on write failure, temp file is a sibling.
 - [x] Failure-injection tests through the seam at every step, asserting the target is left intact and no debris remains.
 - [x] Assert the durability setting is honoured in both directions.

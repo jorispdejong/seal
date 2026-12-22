@@ -17,13 +17,13 @@ All of these run in continuous integration and must pass.
 
 ## The plans are the documentation
 
-The founding intent, every design decision, and the current state of all work live in the plan tree at [context/plans/app/](_rusu/plans/README.md). A finished plan is meant to be a complete enough specification that someone could rebuild the concern from it without reading the code.
+The founding intent, every design decision, and the current state of all work live in the plan tree at [_rusu/plans/](_rusu/plans/README.md). A finished plan is meant to be a complete enough specification that someone could rebuild the concern from it without reading the code.
 
 Start at [AGENTS.md](AGENTS.md), which points into the operating manual. If you are changing behaviour, the plan that owns it changes in the same commit.
 
 ## Code carries no comments
 
-None — not even docstrings. Everything a reader might want explained lives in the plans, where it can be read as a whole and kept honest. The single exception is a decision so counterintuitive that a reader would otherwise "correct" it on sight, and such a decision usually also belongs in the relevant `MEMORY.md`.
+None — not even docstrings. Everything a reader might want explained lives in the plans, where it can be read as a whole and kept honest. A decision so counterintuitive that a reader would "correct" it on sight belongs in the relevant `MEMORY.md`. The one docstring that stays is one a framework requires to function.
 
 If a comment would explain *what* code does, the fix is clearer code.
 

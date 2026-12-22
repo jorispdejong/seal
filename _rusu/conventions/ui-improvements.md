@@ -1,57 +1,42 @@
-# UI improvement sessions
+# UI improvements
 
-> **Load this when the work is UI improvements** — a declared session (_"we're going to do UI improvements"_) or any small ad-hoc change to existing frontend code: a component rename, a copy tweak, a styling fix, a batch of visual polish. The mode is defined by the work's **shape** — small edits to code existing plans already cover, with no plan being worked deep — not by the words the request arrives in; a single one-file rename rides this manual the same as a twenty-file polish sweep. It is the operating manual for that mode. The plan system's background is [INSTRUCTIONS.md](../docs/recursive-planning/INSTRUCTIONS.md) and the machinery this file leans on (coverage, drift, the question channel) is owned there and in [SYNC.md](../docs/recursive-planning/SYNC.md); what this file adds is the procedure that keeps a many-small-changes session from drifting the plans.
+Ordinary work is one plan worked deep. A round of UI improvements is many plans touched shallow, because a stream of small edits lands in files that many finished plans cover. The full care of a plan behind each tweak is ceremony. No care at all lets the plans stop describing the interface.
 
-## Why this mode has its own manual
+So each change is classified against its covering plan the moment it is made, and the close-out runs once for the whole round.
 
-Ordinary work is **one plan, worked deep**: follow the cursor to the active plan, work it, run the session protocol on it. A UI session is the inverted shape — **many plans, touched shallow**: a stream of small edits landing in files covered by many different, mostly finalized plans, none of which is "the active plan." Running the full per-plan protocol on every tweak is all ceremony; skipping it wholesale is how the plans silently stop describing the UI, and the drift surfaces later as a large cold reconcile. The middle path this manual encodes: **classify each change against its covering plan the moment it is made** — cheap, and only possible while the change is fresh — and **batch all doc and coverage work into one close-out**.
+## What belongs in a round
 
-## The session's frame
+- **An edit to interface code that plans already cover.** The plan tree does not grow, and a finished plan stays finished.
+- **New scope is not an improvement.** A new page, a new capability or a flow that no What & why contains is placed as a plan of its own, with [INTAKE.md](../docs/recursive-planning/INTAKE.md).
+- **One round runs at a time.** It touches the coverage of many plan folders, so a second task on interface files conflicts with it at the merge.
 
-- **A UI improvement is an edit to existing, covered code. The plan tree does not grow.** No new nodes, no new steps, no "polish" step appended to a finished plan — a finalized plan stays finalized when its realization gets visually better without its contract changing.
-- **The mode's boundary:** a "UI improvement" that is actually **new scope** — a new page, a new user-facing capability, a flow no plan's What & why contains — is not a tweak and does not ride the session. Route it through intake ([INTAKE.md](../docs/recursive-planning/INTAKE.md)) as its own framed node, and keep the session to the true improvements.
-- **One session is one task.** The landing rules in [INSTRUCTIONS.md](../docs/recursive-planning/INSTRUCTIONS.md) apply unchanged: a branch off `main`, coverage stamped last, and no push. Because the session spans many plans' coverage, it breaks the one-subtree partition ordinary tasks keep ([GIT_WORKFLOW.md](../docs/recursive-planning/git/WORKFLOW.md)) — so a UI session must not run concurrently with another in-flight task that touches frontend-covered files. The collision would surface as a `coverage.json` conflict at merge, which is late and confusing; running them one at a time is what actually prevents it.
+## Small in scope, never in finish
 
-## The improvement bar
+- **A surface is left at production depth or left alone.** A tweak can reveal that the empty, error or overflow state of a surface was never designed. That is a finding to report, not something to patch around.
+- **A screenshot or a named product that came with the request is specification.** Read [ux-research.md](ux-research.md), under Building against a reference.
+- **A change is driven in the running application.** A styling change nobody looked at is not made. Unit tests do not see it.
+- **When a round needs a real design pass on one surface,** that surface is finished and the rest is reported as untouched.
 
-A UI improvement is small in **scope**, never in **finish**. The mode exists so a batch of small changes doesn't drag the full per-plan protocol behind each one — it is not permission to work shallowly, and the two get confused constantly because "this is just a tweak" is true of the scope and false of the standard.
+## Classify each change while it is fresh
 
-So, on every surface this session touches:
+Find the covering plans with `rusu plans find <path>`. Keep one line per touched file in a scratch note outside `_rusu/`, with its plans and the class of the change. A changed file that no plan covers is new scope or a gap in coverage, so it is never skipped.
 
-- **Leave it at production depth or leave it alone.** If a tweak reveals that the surface's empty, error, or overflow state was never designed, that is a finding to raise ([INSTRUCTIONS.md](../docs/recursive-planning/INSTRUCTIONS.md), **a request with many parts**) — not something to patch around because the session was meant to be quick.
-- **Match the reference when there is one.** A screenshot or named product supplied with the request is specification; the fidelity rules are in [docs/UX_RESEARCH.md](ux-research.md) under **Building against a reference**.
-- **Drive what you changed.** A styling change you never looked at in the running application is a change you have not made — this repo has shipped that defect more than once, and unit tests do not see it.
+Read the Approach of each covering plan and ask whether the change alters anything the plan states.
 
-If a "batch of polish" turns out to need a real design pass on any surface it touches, the honest move is to finish that one surface properly and report the rest as untouched, rather than applying a thin coat to all of them.
+- **Cosmetic.** Spacing, colour, typography, copy or a refactor of styling that leaves every stated behavior intact. The file only needs a new stamp.
+- **Contract-touching.** It alters an interaction, a visible state, an edge case, a seam another concern reads, or a capability. The Approach of that plan is updated in the same session.
+- **Design-shaped.** It implies a choice between directions that truly diverge, such as a data model or a persistence boundary. It leaves the round and becomes a question to the user.
 
-## Before the first change
+A file covered by several plans is classified against each of them. A change that is cosmetic to one can be contract-touching to another.
 
-1. Read the frontend supporting docs indexed under **Supporting docs** in the root plan's README before touching UI code.
-2. If `context/plans/app/DRIFT.md` exists, reconcile it first ([CODE_DRIFT.md](../docs/recursive-planning/drift/CODE.md)) — a UI sweep on top of unreconciled drift makes the eventual reconcile ambiguous about which change caused which flag.
-3. Start the **session ledger** (below), empty. It is a scratch artifact for this session, not part of the plan tree — keep it out of `plans/`.
+## A rename retires vocabulary
 
-## Per change: classify while it is fresh
+A search for the old identifier finds only the lines that spell it. The plans also describe the surface in plain words, in memory entries and in sibling plans. Dropping an `Experimental` suffix retires the word "experimental" from every plan about that surface.
 
-The ledger holds one line per touched file: the covering plan(s) and a classification. Write the line at change time; at close-out it is checked against the detector, never reconstructed from memory at the end of a long session.
+So after a contract-touching change, the affected sections of the plan are read whole. After a rename, the plans of the folder are also searched for the retired words, whatever their case.
 
-**Find the covering plan(s)** with `uv run find_plans <path>` from `context/_scripts/` (read-only, always safe), passing the changed file's repo-relative path — terms match covered paths as case-insensitive substrings, so the full path returns exactly the plans covering that file, overlap included. A changed file that returns no plans is a signal, not a pass: either the change is new scope (see the session's frame) or it is a coverage gap — flag it, don't skip it. For concept-level questions ("which plan owns the sidebar?"), use broader terms plus a grep over plan prose — the same two-tool candidate search intake uses ([INTAKE.md](../docs/recursive-planning/INTAKE.md)).
+## What the round leaves behind
 
-**Classify by reading the covering plan's Approach** and asking one question: _does this change alter anything the plan states?_ Plans specify behavior, not pixels (the spec-not-catalog rule, [INSTRUCTIONS.md](../docs/recursive-planning/INSTRUCTIONS.md)), so for genuine polish the answer is usually no:
-
-- **Cosmetic** — spacing, sizing, color, typography, copy, visual hierarchy, a styling refactor that leaves every stated behavior intact. The plan's prose is already correct; the file only needs a coverage re-stamp at close-out.
-- **Contract-touching** — the change alters something the plan does state: an interaction flow, a visible state or status, edge-case behavior, a seam another concern reads, a capability added or removed. **Update that plan's Approach in the same session** — this is exactly the drift the mode exists to prevent, and it is a small edit now versus a cold reconcile later. If the plan is in flight rather than finalized, the ordinary cursor and step rules apply on top ([INSTRUCTIONS.md](../docs/recursive-planning/INSTRUCTIONS.md)).
-- **Design-shaped** — the tweak turns out to imply a real decision: choosing a data model, a persistence boundary, a consumer contract, a divergence between plausible directions. That is not a tweak. Raise it in the covering plan's `QUESTIONS.md` and drop it from the session (**Blocking on a user decision**, [INSTRUCTIONS.md](../docs/recursive-planning/INSTRUCTIONS.md)); a UI session never quietly answers a design fork.
-
-A file covered by more than one plan is classified against **each** covering plan — a change cosmetic to one can be contract-touching to another; overlap exists precisely so both get looked at ([SYNC.md](../docs/recursive-planning/SYNC.md)).
-
-**Updating prose means re-reading the covering plan, never patching grep hits.** A literal search for an old identifier finds only the lines that spell it; the plans also describe the same surface in plain words, in `MEMORY.md` entries, and in sibling plans of the same folder. The tell-tale failure is a rename: a rename retires **vocabulary**, not just an identifier — renaming a component to drop an `Experimental` suffix retires "experimental" from every plan describing that surface, headings and memory entries included, even where the identifier never appeared. After a contract-touching change, read the covering plan's affected sections whole and fix what the change made untrue; after a rename, additionally sweep the covering folder's plans for the retired concept words, case-insensitive.
-
-## Close-out: once per session
-
-1. **Prose settled.** Every contract-touching ledger line has its plan's Approach already updated. Step markers and cursors normally do not move — polish on a finalized plan is not a step and does not reopen it; only a change inside an in-flight plan's code propagates per the ordinary rules.
-2. **`MEMORY.md` under the ordinary bar** ([INSTRUCTIONS.md](../docs/recursive-planning/INSTRUCTIONS.md)) — which a polish session almost never clears. The one shape that does: a looks-wrong-but-load-bearing constraint discovered while tweaking (a z-index, an overflow rule, a suppressed transition that exists for a non-obvious reason) that a future agent would "clean up." Record that; record nothing else.
-3. **Verify the code:** run the targeted check for the touched area (the repo's typecheck), plus the relevant unit tests when stateful code changed. A session's changes are individually small, which is exactly why nobody re-tested them one by one — this is where that debt is paid.
-4. **Commit code and prose.** Coverage stamps at `HEAD`, so this precedes the stamp.
-5. **Stamp coverage, strictly after step 4's commit:** for every ledger file — cosmetic and contract-touching alike — run `uv run add_to_coverage <plan.md> <path...>` from `context/_scripts/`, under each covering plan, then commit the `coverage.json` changes as the session's final commit. The stamp is the statement "this plan has re-reviewed this change"; a cosmetic change earns it exactly as much as a contract one. The order is enforced: the stamp records `HEAD`, so `add_to_coverage` refuses any file whose changes are uncommitted.
-6. **Verify with the detector:** `uv run run_coverage --all --verbose` until it reports no drift and `DRIFT.md` is gone ([CODE_DRIFT.md](../docs/recursive-planning/drift/CODE.md)). Anything the detector flags that the ledger missed but the session touched is an unclassified change — classify it per the section above; never blind-stamp it to silence the flag. Drift in files the session never touched is **unrelated drift**: don't resolve it silently and don't blind-stamp it — ask the user **in the chat** whether this session should also take it on. (That is a session-scope question, not a plan question, so it is asked live rather than in `QUESTIONS.md`.)
-7. **Stop at the commit on your branch and report** ([INSTRUCTIONS.md](../docs/recursive-planning/INSTRUCTIONS.md)). Never push; the user lands it.
+- Markers and cursors normally do not move, because polish on a finished plan is not a step.
+- `MEMORY.md` gains an entry only for something that looks wrong and is load-bearing, such as a z-index a later agent would clean up.
+- Every file in the note is stamped under each covering plan, cosmetic changes included. A file that the drift check flags and the note missed is classified first and never stamped blindly.

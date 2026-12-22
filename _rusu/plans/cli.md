@@ -73,7 +73,7 @@ The idiom for loading a whole env file is capture-then-evaluate, because the mor
 - [x] Implement the file-descriptor password path for automation, and the fail-closed message when no terminal is available.
 - [x] Tests: the stdout contract asserted byte-for-byte, every exit code provoked, the prompt reaching the terminal rather than stdout, and a driven end-to-end run under a real pseudo-terminal.
 - [x] Implement `seal open`: the ordered search for the installed application, a one-way launch that does not wait, and the reported failure when nothing is found.
-- [ ] Document the shell idioms in the published documentation, including the capture-then-evaluate substitute and why it exists — belongs with `publishing/`.
+- [x] Document the shell idioms in the published documentation, including the capture-then-evaluate substitute and why it exists.
 
 # Open threads
 

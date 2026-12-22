@@ -1,6 +1,6 @@
 # Tauri & Rust practices
 
-Read this before writing any Rust or Tauri code in this repo. It states how we build Tauri 2.x apps and idiomatic Rust; link targets at tauri.app are the source of depth.
+This convention states how we build Tauri 2.x apps and idiomatic Rust; link targets at tauri.app are the source of depth.
 
 ## Project structure
 

@@ -169,8 +169,8 @@ What remains are a poisoned session mutex and an unreadable clock. Both are proc
 
 # Steps
 
-- [x] Audit the surface against the running application, per [SURFACE_AUDIT.md](../../../../conventions/surface-audit.md) — every state, every interaction, the full finding set the owner asked for rather than the three named faults.
-- [x] Research the prior art for a tree-picker surface with fixed chrome, per [docs/UX_RESEARCH.md](../../../../conventions/ux-research.md), and produce the design input.
+- [x] Audit the surface against the running application, per [surface-audit.md](../../../../conventions/surface-audit.md) — every state, every interaction, the full finding set the owner asked for rather than the three named faults.
+- [x] Research the prior art for a tree-picker surface with fixed chrome, per [ux-research.md](../../../../conventions/ux-research.md), and produce the design input.
 - [x] The frame: the three-band full-window shape, fixed chrome, and the tree as the only scrolling region.
 - [x] Every row that draws a pointer responds, and rows that cannot act stop claiming they can.
 - [x] The scanning state and the surface's own failure state, which required the overlay to open before the scan.

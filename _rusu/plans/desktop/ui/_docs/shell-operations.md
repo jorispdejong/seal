@@ -81,7 +81,7 @@ The one-line test: **if the user needs it to avoid harm or to do the main thing,
 
 # Open questions this inventory surfaced
 
-These are genuine design forks, not implementation details — each is raised in `QUESTIONS.md` rather than settled here.
+These are genuine design forks, not implementation details — each is the owner's to settle rather than this document's.
 
 - **Does the env editor take the detail surface or replace the window?** Keeping the sidebar preserves place and matches every surveyed product; replacing the window gives the editor's wide rows the whole width. The research recommends the detail surface, but this is the shell's defining choice and belongs to the user.
 - **Is the sidebar repositories-only, or repository → file?** A two-level sidebar makes files navigable without selecting a repository first; a flat one keeps the sidebar quiet and puts files in the detail surface. This decides whether the shell is two-column or effectively three.

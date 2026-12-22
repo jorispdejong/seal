@@ -82,7 +82,7 @@ Seal is **not code-signed**, which is why these are the install routes: `curl` a
 | [site/](site/)                                 | The documentation site                                                              |
 | [scripts/](scripts/)                           | The installer, the brand rendering, and the link and claim checks                   |
 | [docs/](docs/)                                 | Operating procedures for this repository                                            |
-| [context/](context/)                           | The plan tree and the journeys — where this project's design is documented          |
+| [_rusu/](_rusu/)                             | The plans, the journeys and the working rules, run by [Rusu](https://rusu.app)       |
 
 ## Build and test
 
@@ -117,7 +117,7 @@ The suite runs without any external tools. Tests that need something the environ
 
 ## Working on the code
 
-The project is plan-driven: the founding intent, every design decision, and the current state of all work live in the plan tree at [context/plans/app/](_rusu/plans/README.md), operated per [docs/plans/](_rusu/docs/recursive-planning/INSTRUCTIONS.md). Code carries no comments — the explanation lives in the plans, where it can be read as a whole and kept honest.
+The project is plan-driven: the founding intent, every design decision, and the current state of all work live in the plan tree at [_rusu/plans/](_rusu/plans/README.md), operated per [the planning manual](_rusu/docs/recursive-planning/INSTRUCTIONS.md). Code carries no comments — the explanation lives in the plans, where it can be read as a whole and kept honest.
 
 | Read this                              | When                                                            |
 | -------------------------------------- | --------------------------------------------------------------- |

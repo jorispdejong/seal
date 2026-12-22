@@ -1,14 +1,8 @@
-Operated per [the journeys manual](../../conventions/journeys.md).
-
 # The demonstration harness
 
-Journeys are satisfied by driving the real application. This document states how, and it is the first thing to build — every journey is blocked on it, and without it the whole axis degrades into documents nobody runs.
+Journeys are satisfied by driving the real application, and this plan states what that takes. Without a harness the journeys are documents nobody runs. Read [the convention for journeys](../../conventions/journeys.md) for what a demonstration proves.
 
-# Where this gets built
-
-This document is the **specification**, not the home. The harness is code, so it is built in the implementation tree under [journey-harness](../desktop/journey-harness.md), which holds its coverage — `context/journeys/` carries no code and no coverage.
-
-Its technology — which driver, which client, which runner, and how it hooks into continuous integration — is chosen in that plan, delegated to the implementer within the constraints below.
+This plan is the specification. [journey-harness.md](../desktop/journey-harness.md) holds how the harness is built, and its coverage.
 
 # What it must do
 
@@ -37,7 +31,7 @@ A run must fail loudly on:
 - an unhandled error surfacing to the user
 - a step that hangs with no indication of progress
 
-# The first scenario to build
+# The first-run scenario
 
 `first-run`, driven against a **fresh profile with no existing state** — which is the condition that exposed the original defect and the one most likely to be skipped, since a developer's machine always has state on it.
 

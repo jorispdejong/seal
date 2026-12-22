@@ -62,63 +62,17 @@ Two flows carry more weight than their screens suggest, and their behaviour is f
 
 # Plans
 
-- [x] shell.md -> the Tauri shell: session state, secret lifetimes and clearing, lifecycle hooks, window and webview hardening
-- [x] commands.md -> the IPC surface: the command set, what may cross the boundary, and how blocking work is dispatched
-- [x] dotenv.md -> lossless env-file parsing and rendering, so saving preserves comments, order and formatting
-- [x] lifecycle.md -> bringing files under management, removal from it, the pre-seal open-file check, and the irreversibility acknowledgements
-- [~] ui/ -> the interface: the navigation model, the cross-repo view, the manage flow, the environment-variables editor, and the two flows that must insist. **`navigation/` is in flight: its surfaces need the depth pass its cursor names.**
-- [x] first-open.md -> establishing the master password on the first open, verifying it on every open after, and the empty state's onboarding weight
-- [~] journey-harness.md -> the harness that drives the built application for the journeys axis; macOS first
+- [x] [shell.md](shell.md) -> the Tauri shell: session state, secret lifetimes and clearing, lifecycle hooks, and window hardening
+- [x] [commands.md](commands.md) -> the command surface: what may cross the boundary, and how blocking work is dispatched
+- [x] [dotenv.md](dotenv.md) -> lossless parsing and rendering of env files, so a save preserves comments, order and formatting
+- [x] [lifecycle.md](lifecycle.md) -> bringing files under management, removing them from it, and the irreversibility acknowledgements
+- [~] [ui/](ui/README.md) -> the interface: navigation, the cross-repository view, the manage flow, the variable editor, and the password change
+- [x] [first-open.md](first-open.md) -> establishing the master password on the first open and verifying it on every open after
+- [~] [journey-harness.md](journey-harness.md) -> the harness that drives the built application for the journeys
 
 # Cursor
 
-Solutioned, and decomposed into four children. The design is grounded in research and in one measurement that changed it: the monotonic clock underlying ordinary timers stops during system sleep — verified here as losing 7.26 hours overnight — so secret expiry is a wall-clock deadline checked on access rather than a timer.
-
-`dotenv.md` is complete: an untouched file round-trips byte-for-byte and an edit changes exactly one line, verified against a lossy renderer that fails seven of its fourteen tests.
-
-`shell.md` and `commands.md` are both complete, and the application builds and links as a real Tauri app. The session, the dual-clock fail-closed expiry, the explicit wipe on the exit request, the background sweep and the hardened window are all in place, as is the command surface: masked structure on open, a per-key reveal returning raw bytes, edits rather than files on save, and an error type the compiler forbids from carrying secret material.
-
-The webview's memory-only data store was confirmed at the platform layer rather than trusted from documentation — it resolves to the non-persistent website data store on macOS, ahead of every other branch.
-
-An audit against the root intent found that the per-file surface was built while the surface that gets files *into* management was not, so a fresh install can currently unlock and lock and nothing else. That gap is now carved as `lifecycle.md` rather than left implicit: bringing files under management, removal from it, the pre-seal open-file check, and the irreversibility acknowledgements the intent requires before a first seal.
-
-The same audit caught two defects that are now fixed: a managed non-env file was parsed and re-rendered as an env file — measured corrupting a Terraform `.tfvars` on save — and a per-repo password override never reached any file inside the repo.
-
-`lifecycle.md` is now complete, and with it the gap the audit found: a folder's files can be brought under management, a file can be released from it, and sealing is gated on acknowledging the two consequences that cannot be undone. Its research changed the design — the "notice a file is open in an editor" requirement cannot be met by checking descriptors, because editors hold none on files open in tabs, so reconciliation after the fact became the real safety net, with recency only ever advisory.
-
-`ui/` is complete: the frontend, every screen, and the supervised password change, designed from a survey of the products this interface will be judged against rather than invented. Seventy-six interface tests alongside the Rust suite, with each load-bearing rule confirmed by reintroducing the exact defect it prevents — including two that comparable products actually shipped.
-
-Every child above the last two is complete **as code**, and the application is nonetheless not usable — a first-time user cannot get past the opening screen. Those defects live between these plans rather than inside any of them, which is the blind spot [the journeys axis](../journeys/README.md) exists to close. The desktop application is not done until its journeys are satisfied.
-
-The journeys' first answers landed and are built. `first-open.md` is complete: a sealed sentinel records that a master password exists, establishment demands the password twice and states unrecoverability at the choosing moment, unlock verifies against the sentinel instead of accepting anything, the password change carries the sentinel as its first manifest entry — and the first-run journey was driven end to end by the automated harness, which is what closed it. The unhappy paths got their surface too: every command failure reaches the user in plain language (`ui/errors.md`), a locked session re-locks to the shield with a notice, sealing warns on a freshly-modified file, and the folder pick is a purpose-built native-dialog command.
-
-`journey-harness.md` is in flight: WebdriverIO driving the real release build through an embedded WebDriver bridge that exists only in harness builds, with `first-run` green across three consecutive runs, the non-vacuity proof done, and continuous integration gated on it. **The freeze that blocked the extended scenario is resolved** — it was a five-second timeout the client paid on every element command, waiting for a page global the client reads but never assigns, so the application was never at fault; installing it took `first-run` from minutes and a mid-run wedge to eight of eight in 2.2 seconds. The returning scenario now drives eight of its nine steps, which satisfied [the exposure journey](../journeys/exposure.md).
-
-The returning scenario now drives **all nine of its steps**, which satisfied [the exposure journey](../journeys/exposure.md) and put the supervised password change under a real drive for the first time — the run, the old password refused afterwards, the new one opening the file, and the step confirmed non-vacuous by dropping the sentinel from the rotation. Reaching that step first produced a false alarm worth remembering: it looked like the change had left the vault openable by neither password, and the cause was the harness typing passwords a character at a time with the spaces silently dropped. All typing now goes through one helper that asserts what landed.
-
-`ui/` gained the concern its children never held: the **shell**. Every screen had been built as a full-screen replacement, so there was no persistent frame, no navigation, and no way to work in one repository — which does not scale to the cross-repo span the root intent promises. `ui/shell-layout.md` is complete: a two-level repository sidebar that stays present while a file is edited, a detail surface with a stable selection model, and the disclosure architecture deciding what the interface shows against what it collapses — bounded by the rule that disclosure never defers an alert, a state, or a consequence. **Its frame has since been withdrawn** in favour of `ui/navigation/` below; the disclosure architecture it established outlived it and still governs the interface.
-
-It brought the last piece of Rust scope here with it: a **batch seal** command taking an explicitly selected set of paths, running each through the same guarded single-file path so the managed-path check and the acknowledgement gate hold per file, and returning a per-path outcome rather than a count. It is a command rather than an interface loop so both gates stay where the interface cannot forget them. Releasing a whole repository follows the same shape.
-
-`ui/repo-layer/` is **complete**, and with it the interface reads as what the root intent promises: a layer over repositories the user still owns. Adding a repository draws the repository itself with Seal's judgement marked on it, the steady-state surface draws the managed set as a tree in its real directory structure, and *import* is retired from the product down to the command name. The folder checkbox is deliberately scoped to detected files, so a single click can never queue a repository's source for sealing.
-
-It carried Rust scope again — the scan now returns structure rather than candidates — and it produced the sharpest evidence yet for the journeys axis: a serde casing mismatch that both sides' unit suites passed straight through, and that only the driven application caught.
-
-`ui/navigation/` **replaced the shell rather than extending it, and is in flight rather than complete.** The product owner withdrew the sidebar for Supabase-style routing: a breadcrumb trail in the title bar over three full-width altitudes — repository tiles, a repository's files as large rows, and the file itself — with a chevron switcher on the repository and file segments. The first-run journey drives the new model end to end against a release build, all eight checks green.
-
-Its surfaces were built only for the populated state and the breadcrumb diverges from the reference supplied for it — found by the product owner in the running application, caught by nothing automated, and now recorded in its own cursor.
-
-Two parts of it were not layout. The interface gained **light, dark and system themes**, which needed a Rust-side store and two commands: the webview is deliberately memory-only, so a preference cannot persist in it — the one place this redesign touched the command surface. And the **title bar became draggable**, which was a real bug with a driven reproduction: the strip carried the framework's drag attribute in its bare form, which drags only on a direct press of the element itself, so every part of the strip a user actually presses was dead. The CSS property that looks like the mechanism is inert and discarded by this webview — recorded in `ui/navigation/MEMORY.md`, because it is invisible from the code and would be "fixed" the wrong way.
-
-**[living-with-it](../journeys/living-with-it.md) was driven for the first time**, and produced one fix here plus two framed concerns. The fix is `commands.md`'s: **the overview served the registry's recorded state rather than what reconciliation observed**, so a managed file deleted outside Seal read as `Sealed` with a live open control. The registry library was correct throughout and its suite proves it — the defect was entirely in the consumer, which computed the reconciliation, took only the exposure flag from it, and then read `last_known` anyway. Every Rust and interface suite passed while the driven application showed the wrong state, which is this axis's signature shape. Fixed, non-vacuity confirmed, and now asserted in the real application by a fourth scenario.
-
-What that journey found and did **not** fix is framed as `ui/navigation/freshness.md` and **blocked on the product owner**: the interface re-reads disk only when the session unlocks, and nothing anywhere states that everything *is* protected. Its step 5 (plaintext expiry) is still undriven, and the obstacle is a hard-coded fifteen-minute lifetime rather than a missing scenario — a lifetime seam of the folder-pick's shape would belong to `commands.md`, and is recorded on `journey-harness.md` rather than built.
-
-**`ui/navigation/editing/` is built and driven**, and it is the first concern since `dotenv.md` to reach the whole depth of this node at once. The file altitude read an environment-variables file and changed the value of a variable that already existed; it now carries create, rename, delete, duplicate, reorder, enable-or-disable and the correction of a malformed line, through four layers together — the surface, the editor's rules, `commands.md`'s `save`, and `dotenv.md`'s line model.
-
-The fork that decided the rest went to a **structural edit list** rather than whole-document replacement, on the grounds that `dotenv.md`'s byte-exactness holds *by construction* — a line no operation names is never re-rendered — and the alternative converts that guarantee into reconciliation logic that must be kept right on every edit, failing quietly inside a sealed file. `dotenv.md` grew structural mutation over stable row identity while **its fourteen round-trip tests passed unchanged**, which is the evidence that the guarantee survived.
-
-Two consequences reached this node's own surface. `commands.md`'s `reveal` now addresses a **row** rather than a key, which closed a live defect: a file defining a key twice returned the first row's value when the second was revealed. And `save` carries an edit list applied **all-or-nothing** and returns the reparsed view, because a partially-applied edit on a sealed file is the failure with no recovery.
+[ui/](ui/README.md) leads to bulk entry, the open piece of the variable editor. [journey-harness.md](journey-harness.md) holds an upstream report about a missing page global.
 
 # Open threads
 

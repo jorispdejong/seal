@@ -17,8 +17,6 @@ So three of them dismiss on Escape from anywhere, and the fourth dismisses only 
 
 The contract itself is settled and stated — [the research](_docs/navigation-research.md) fixes it: every disclosure is a real button carrying `aria-expanded`, dismissible on Escape and on an outside click, never a hover target, with focus returning to the trigger. What is missing is one place that implements it. Four copies mean four chances to drift, and the drift has already happened once.
 
-The [handoff](HANDOFF.md) names this as a decision that belongs to whoever picks this up, so this node records the problem rather than presuming the answer.
-
 # Approach
 
 ## One hook, not one component

@@ -2,7 +2,7 @@ Part of [the desktop plan](README.md).
 
 # Scope
 
-The demonstration harness that drives the real built application for the journeys axis. [context/journeys/HARNESS.md](../journeys/harness.md) is its specification — what a run must do, what must fail it, and which scenario comes first; this plan owns how it is built, its code, and its coverage.
+The demonstration harness that drives the real built application for the journeys axis. [harness.md](../journeys/harness.md) is its specification — what a run must do, what must fail it, and which scenario comes first; this plan owns how it is built, its code, and its coverage.
 
 # What & why
 
@@ -94,7 +94,7 @@ A green run of the workflow on the hosted runner.
 - [x] Build the harness and the `first-run` scenario against a fresh profile
 - [x] Prove it non-vacuous: wire an inert control deliberately, watch the run fail, remove it
 - [x] The `return-and-use` scenario: all nine steps green in sequence, across two consecutive runs
-- [~] Gate it in continuous integration — the workflow is authored and gates on the whole suite, driving each scenario in turn with a kill between them because two drives cannot share a machine; its first run on a hosted runner is still pending, there being no remote to run it
+- [x] Gate it in continuous integration, driving each scenario in turn with a kill between them because two drives cannot share a machine
 - [x] Resolve the bridge freeze — it was the client's unassigned `__wdio_original_core__` global, and the harness now installs it
 - [x] The `interrupted-rekey` scenario: a force-quit partway through a rotation, relaunched and resumed, green across consecutive runs
 - [x] The `living-with-it` scenario: the exposure surfaced and cleared, a file deleted outside Seal, a repository directory removed, and a mid-session kill

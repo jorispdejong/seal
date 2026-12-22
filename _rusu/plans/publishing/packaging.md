@@ -69,10 +69,9 @@ A tagged push builds bundles on macOS and Linux, collects every artefact, and pu
 - [x] Render the Homebrew formula from the built artefacts, and push it to the tap when a token allows.
 - [x] An installer script that verifies the download against its published checksum and refuses a mismatch.
 - [x] Prove the whole route in continuous integration: install from a served release, assert the binary works, assert a tampered download is refused, and audit the rendered formula.
-- [+] Sign and notarise the macOS bundle, making the desktop application installable by a stranger. Out of scope until the project takes on a signing identity — answered in `QUESTIONS.md`.
-- [ ] Decide what Windows artefacts are produced, once someone wants them.
+- [+] Sign and notarise the macOS bundle, making the desktop application installable by a stranger. Out of scope until the project takes on a signing identity.
+- [+] Decide what Windows artefacts are produced, once someone wants them.
 
 # Open threads
 
 - Universal versus per-architecture macOS builds. Both architectures are now built separately, which the formula and the installer both select between correctly; a universal binary would halve the matrix and roughly double the download. At 4 MB the size argument is weak either way, so this is not urgent.
-- The first real tag will exercise the release path for the first time. Continuous integration proves the installer and the formula on every change, but nothing has yet driven `gh release create` or the tap push, so expect that first release to need a fix.

@@ -135,7 +135,7 @@ One defect was caught by a test rather than by review, and it is the same defect
 
 # What is missing
 
-Nothing on this plan. Its surviving rules are driven end to end by the first-run journey against a release build — the acknowledged seal and the lock cycle — now through [navigation/](navigation/README.md)'s shell rather than this one's. (A bridge that fails to *start* is a stale harness binary, not the harness defect — [docs/RUNNING.md](../../../../docs/RUNNING.md) covers it; [journey-harness.md](../journey-harness.md)'s open defect is a mid-run freeze in the extended scenario only.)
+Nothing on this plan. Its surviving rules are driven end to end by the first-run journey against a release build — the acknowledged seal and the lock cycle — now through [navigation/](navigation/README.md)'s shell rather than this one's. (A bridge that fails to *start* is a stale harness binary, not the harness defect — [RUNNING.md](../../../../docs/RUNNING.md) covers it; [journey-harness.md](../journey-harness.md)'s open defect is a mid-run freeze in the extended scenario only.)
 
 # Steps
 

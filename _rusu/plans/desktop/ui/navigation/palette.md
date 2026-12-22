@@ -86,7 +86,7 @@ Nothing on this plan.
 
 # Steps
 
-- [x] Survey established minimal palettes and the accent/primary distinction as the leaders in the field draw it, per [docs/UX_RESEARCH.md](../../../../conventions/ux-research.md).
+- [x] Survey established minimal palettes and the accent/primary distinction as the leaders in the field draw it, per [ux-research.md](../../../../conventions/ux-research.md).
 - [x] Audit the fifteen live tokens against both themes and against the stated four-decision intent, separating load-bearing values from accumulation.
 - [x] Solution the Approach from the research, and apply it across the stylesheet.
 - [x] Replace the palette with the one the product owner designed, narrow `--accent` to the sealed condition alone, and vendor the two typefaces the design specifies.

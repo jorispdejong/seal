@@ -71,28 +71,14 @@ The *two levels, never a third* rule was **scoped to the sidebar** rather than o
 
 # Plans
 
-- [x] vocabulary.md -> retiring the word *import* everywhere, and the assurance that files do not move
-- [x] scan-shape.md -> what the scan hands the interface: the repository's structure rather than a candidate list
-- [x] adopting.md -> the whole-repository surface, and the tree primitive both fidelities share
-- [x] managed-view.md -> the steady-state surface: the same tree over the managed set alone
-
-The split follows the seam the Approach names. `vocabulary.md` depends on nothing and can land first — it is most of the framing fix and touches no tree. `scan-shape.md` is the seam beneath both surfaces. `adopting.md` owns the tree primitive because it is the fidelity that exercises all of it, and `managed-view.md` reuses that primitive rather than building a second tree.
+- [x] [vocabulary.md](vocabulary.md) -> retiring the word *import*, and the assurance that files do not move
+- [x] [scan-shape.md](scan-shape.md) -> what the scan hands the interface: the structure of the repository with candidates marked on it
+- [x] [adopting.md](adopting.md) -> the whole-repository surface, and the tree primitive both surfaces share
+- [x] [managed-view.md](managed-view.md) -> the steady-state surface: the same tree over the managed files alone
 
 # Cursor
 
-**Complete.** All four children are built and verified: the vocabulary retired, the scan returning the repository's structure, the whole-repository surface with its tree primitive, and the steady-state surface reusing it. The product now reads as a layer — a user meets their own repository with Seal's judgement marked on it, rather than a list Seal wrote.
-
-The design forks were settled by the product owner, and the measurement that opened `scan-shape.md` settled the rest: 42,123 rows in 0.09 seconds on a real monorepo, which kept the scan one-shot and moved the bound onto the rendering, where a collapsed directory costs one row.
-
-Three guards were confirmed non-vacuous by reintroducing the exact defect each prevents: a folder checkbox selecting every file beneath it rather than only the detected ones, rendering a collapsed directory's children and hiding them with styling, and omitting pruned directories rather than marking them.
-
-**One defect was caught only by driving the built application**, which is the whole argument for the journey axis: `rename_all` on a Rust enum renames its variants and not their fields, so the boundary sent `relative_path` where the interface read `relativePath`. Every field arrived `undefined` and every file in the tree came back selected — the template included, which is precisely the over-inclusion that breaks a user's build — while both sides' own suites passed throughout. The wire casing now has its own test and the trap is in the desktop `MEMORY.md`.
-
-## Prose is a last resort, not a layout element
-
-Stated by the product owner while this concern was being built, and it governs every surface here: **if the interface needs a sentence to explain itself, the interface is insufficient.** Subtitles, ledes, and explanatory paragraphs sitting in the layout are not allowed. Full sentences are permitted in exactly two places — inside an info affordance the user chose to open, and in a confirmation for a destructive act, where the sentence states the consequence or the constraint.
-
-This is the disclosure architecture ([shell-layout.md](../shell-layout.md)) tightened one notch: that rule says explanation always collapses, and this says the collapsed thing must also be genuinely explanatory rather than a paragraph that survived by being moved. Applied here, the manage surface carries a heading, a path, and a tree, with everything Seal wants to promise about not encrypting and not moving files behind the one toggletip on its title.
+Every child is done. Work here starts from an open thread.
 
 # Open threads
 

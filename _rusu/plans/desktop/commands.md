@@ -84,7 +84,7 @@ The supervised master-password change is deferred into `ui/`, since its behaviou
 - [x] Make it impossible for an error to carry secret material, checked at compile time.
 - [x] Configure capabilities so the interface is granted only what it needs.
 - [x] Tests against a real engine and registry, with each guard confirmed non-vacuous.
-- [ ] The password-change command with progress and per-file retry, once the interface exists to supervise it.
+- [x] The password-change command with progress and per-file retry.
 
 # Open threads
 
