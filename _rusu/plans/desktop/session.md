@@ -52,5 +52,6 @@ The session crate holds no Tauri types, so it is testable without a running appl
 
 ## Open threads
 
+- What the interface does when the contents of an open file have run out waits for the answer to q-f72d. It shows the lock screen, while the session keeps the master password and every other open file.
 - Whether to lock the pages of the master password against swap. The work is small and bounded. The platform encrypts swap by default, so this is defence in depth, to settle with measurement.
 - Whether the fifteen-minute lifetime should be configurable. The session crate takes it as a parameter, so the question belongs to the interface.

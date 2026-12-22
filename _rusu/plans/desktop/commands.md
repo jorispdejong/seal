@@ -68,4 +68,5 @@ The change it applies there replaces the list of repositories with the one in th
 
 ## Open threads
 
+- Which commands without a screen stay waits for the answer to q-8c9c. They unseal several files, list the open files, report a recent change, and release a file while it stays sealed.
 - Whether persisting should merge the mirror into the list on disk, so an entry another writer added survives.

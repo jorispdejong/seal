@@ -68,5 +68,5 @@ A completed change returns the user to the altitude they were at.
 ## Open threads
 
 - The ticks stand still during a run, because the screen reads the manifest only when the run returns. A live view matters once a user has enough files for a run to be slow.
-- Whether a change first asks if the user has a backup.
-- Whether `Forget this run` stays as it is waits for the product owner. It asks nothing, and it deletes the only record of which file is on which password.
+- Whether a change first asks if the user has a backup waits for the answer to q-16c3.
+- Whether `Forget this run` stays as it is waits for the answer to q-13dd. It asks nothing, and it deletes the only record of which file is on which password.

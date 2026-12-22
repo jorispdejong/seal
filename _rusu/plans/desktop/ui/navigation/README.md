@@ -58,7 +58,7 @@ A screen that says "nothing here" while it is still loading, or after a read fai
 
 # Cursor
 
-[editing/](editing/README.md) is next and holds the largest open work. [file.md](file.md) follows, because leaving a file can lose the user's edits. Then comes [breadcrumbs.md](breadcrumbs.md), because a file that was left can stay decrypted in memory. The smaller steps are in [manage-surface.md](manage-surface.md), [files.md](files.md), [seal-all.md](seal-all.md), [theme.md](theme.md) and [shape.md](shape.md).
+[editing/](editing/README.md) is next and holds the largest open work. [file.md](file.md) follows, because leaving a file can lose the edits of the user. That step waits for the answer to q-a1f3. Then comes [breadcrumbs.md](breadcrumbs.md), because a file that was left can stay decrypted in memory. The smaller steps are in [manage-surface.md](manage-surface.md), [files.md](files.md), [seal-all.md](seal-all.md), [theme.md](theme.md) and [shape.md](shape.md).
 
 # Open threads
 

@@ -72,5 +72,5 @@ The IO error is the one payload that can hold text. It is an error of the operat
 
 ## Open threads
 
-- Full durability on write plaintext and release to plaintext has a cost. Forcing plaintext to the medium makes a secret harder to erase. Without the flush, a power loss can lose the only copy, because the rename has already replaced the old file. The choice is the user's.
-- Writing plaintext to a path that git tracks puts a secret within reach of the next commit. The engine knows nothing of git, so a warning belongs to [the desktop application](../desktop/lifecycle.md). Whether Seal should look at git at all is the choice of the user.
+- Full durability on write plaintext and release to plaintext has a cost. Forcing plaintext to the medium makes a secret harder to erase. Without the flush, a power loss can lose the only copy, because the rename has already replaced the old file. The choice waits for the answer to q-a0db.
+- Writing plaintext to a path that git tracks puts a secret within reach of the next commit. The engine knows nothing of git, so a warning belongs to [the desktop application](../desktop/lifecycle.md). Whether Seal looks at git at all waits for the answer to q-53e5.

@@ -62,8 +62,9 @@ It holds no secret beyond what the user is looking at or typing. It persists not
 
 # Open threads
 
+- Whether the plans of [repo-layer/](repo-layer/README.md) move into [navigation/](navigation/README.md) waits for the answer to q-afcf. Both folders describe the surface that adds a repository and the one that shows its files.
 - What the interface offers for a repository whose folder has moved. Its files read as gone from disk, and the only way forward is to stop managing it and add it again.
-- The rule on prose is not met everywhere. The password change opens with a paragraph, a file that is not an env file explains itself in one, and the notices of the editor and of a failed read are sentences. Each wants judging against the rule, and not a blanket deletion.
+- The rule on prose is not met everywhere. The password change opens with a paragraph, a file that is not an env file explains itself in one, and the notices of the editor and of a failed read are sentences. What the rule allows waits for the answer to q-c2a4.
 
 # Supporting docs
 

@@ -57,7 +57,7 @@ It opens with the same header and its full path, and says that Seal encrypts the
 - [x] The surface for a file that is not an env file.
 - [x] The states beyond populated: loading, error, excessive and empty.
 - [x] The lock on an expired file, and the resume to the same file and row.
-- [ ] Pending changes kept or asked about when the user leaves by another way than Discard. The trail, its menu and Lock leave without asking, and a save refused because the plaintext expired locks the application and drops every pending change.
+- [!] Pending changes kept or asked about when the user leaves by another way than Discard. The trail, its menu and Lock leave without asking, and a save refused because the plaintext expired locks the application and drops every pending change. Awaiting answer to q-a1f3.
 - [x] Tests for each rule above that is marked done, and driven checks at 400 variables and with a three-second plaintext lifetime.
 
 ## Open threads

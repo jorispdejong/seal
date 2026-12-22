@@ -77,7 +77,7 @@ The largest open piece is bulk entry in the variable editor, reached through [de
 
 # Open threads
 
-- A password for a single repository works in the engine and the session, while the application only ever uses the master password. Whether the interface gets a way to set one, or the capability goes, is undecided.
+- A password for a single repository works in the engine and the session, while the application only ever uses the master password. Whether the interface gets a way to set one, or the capability goes, waits for the answer to q-108f.
 
 # Supporting docs
 

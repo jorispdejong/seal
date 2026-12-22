@@ -1,5 +1,3 @@
-Part of [the navigation plan](../README.md).
-
 # Intent
 
 ## What & why

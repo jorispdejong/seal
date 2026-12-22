@@ -79,4 +79,4 @@ The positions occupied by managed rows are collected, and the reordered rows are
 
 ## Open threads
 
-- Which characters a key may hold is open. A commented link such as `# https://example.com/?page=2` reads as a disabled variable.
+- Which characters a key may hold waits for the answer to q-1aef. A commented link such as `# https://example.com/?page=2` reads as a disabled variable.

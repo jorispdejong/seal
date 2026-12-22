@@ -55,4 +55,5 @@ The exposure alert is a separate flag on top of that. "Recorded sealed, found re
 
 ## Open threads
 
+- Which folders the interface may name waits for the answer to q-1612. A scan and a manage accept any existing folder.
 - Whether reveal should be rate-limited or bounded in number, so a compromised interface cannot walk a whole file one value at a time. The key derivation is paid once per file, on opening it, so it does not slow such a walk.

@@ -1,16 +1,14 @@
-Part of [the repo-layer plan](README.md).
+# The shape of a scan
 
-# Scope
-
-What the scan hands the interface. That is the walk that produces the repository's structure, the shape that crosses the boundary, and the classification carried on the rows that have one. [adopting.md](adopting.md) owns how it is drawn. [scan.md](../../../registry/scan.md) owns the classification rules.
-
-# What & why
+## What & why
 
 A list of the paths the scan judged interesting is not a view of the repository. A view also needs the directories, the files the scan did not flag, the nesting that relates them, and which directories were deliberately not walked. Without these the interface can only draw Seal's inventory.
 
-# Approach
+This plan is what the scan hands the interface: the walk that produces the repository's structure, the shape that crosses the boundary, and the classification carried on the rows that have one. [adopting.md](adopting.md) owns how it is drawn. [scan.md](../../../registry/scan.md) owns the classification rules.
 
-## The result is the repository's structure, annotated
+## Approach
+
+### The result is the repository's structure, annotated
 
 The scan returns the repository as a tree of nodes. Each node is a directory or a file, and carries its own name and its path relative to the repository root. A directory carries its children. Directories sort before files, and each kind sorts by name.
 
@@ -24,19 +22,19 @@ A symbolic link is not a node. The walk does not follow links, so it cannot leav
 
 A directory that cannot be read appears with no children. One unreadable directory never fails the scan. A root that is not a directory does fail it, as absent.
 
-## Pruned directories are reported
+### Pruned directories are reported
 
 A build or dependency directory the walk skips still appears in the result, marked as not walked and carrying no children.
 
 The marker is a property of the node. An empty directory and an unwalked one are different facts, and a consumer never has to infer which it holds from an empty child list.
 
-## The walk does not respect gitignore
+### The walk does not respect gitignore
 
 [The registry memory](../../../registry/MEMORY.md) records why. The tree walk reads directories directly, so this path has no ignore machinery that could be enabled by accident. A file's ignored status may be displayed and never bounds the walk.
 
 Pruning matches a directory's own name during the walk and uses no include-globs. The same file records the reason.
 
-## The scan is one-shot and the rendering is lazy
+### The scan is one-shot and the rendering is lazy
 
 A real monorepo measures 42,123 rows after pruning, of which 38,367 are files and 3,756 are directories. It is thirteen levels deep, and a single directory holds 7,877 entries. The walk takes 0.09 seconds. A small repository measures 309 rows, so real repositories differ by two orders of magnitude.
 
@@ -44,7 +42,7 @@ The walk is far too cheap to justify pagination, so the scan hands back the whol
 
 The rendering cannot absorb that many rows, so [adopting.md](adopting.md) draws a directory's children only once it is expanded. A directory's children must be reachable from its node, without a rescan and without searching the whole structure.
 
-## What crosses the boundary
+### What crosses the boundary
 
 Paths, structure, classification and state cross. No file contents cross, no size read from opening a file, and nothing derived from what a file holds.
 
@@ -54,7 +52,7 @@ A node crosses as a tagged union of `directory` and `file`, so the interface dis
 
 The flat list of candidates crosses beside the tree. The interface uses it to tell whether the scan recognised anything at all. It comes from a walk of its own, which prunes the same directories and has every ignore filter switched off.
 
-# Steps
+## Steps
 
 - [x] The tree shape in the registry's scan, with the pruned-directory marker as a node property.
 - [x] The verdict carried on file nodes.

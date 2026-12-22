@@ -59,3 +59,7 @@ Reading a secret from a script is a first-class use of Seal, so an application w
 - [+] Sign and notarise the macOS bundle, so a stranger can install the desktop application. It needs a signing identity
 - [+] Windows artefacts and an install route for them
 - [+] One universal macOS binary, so the formula and the installer need no choice between architectures. It roughly doubles the download
+
+## Open threads
+
+- What the installer does when it cannot check a download waits for the answer to q-dfce. On a machine without a checksum tool it warns, installs, and then says that the checksum was verified.

@@ -60,4 +60,5 @@ The user acknowledges once per registry, and the record survives restarts. It is
 
 ## Open threads
 
+- Whether making a file readable warns when git tracks its path waits for the answer to q-53e5.
 - Whether 120 seconds is a meaningful recency threshold. It wants a value judged against real editing behaviour.
