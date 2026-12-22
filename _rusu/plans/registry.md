@@ -40,7 +40,7 @@ The registry never trusts its own record of a file's state. What it stores is wh
 
 The divergence that matters most is a file recorded as sealed that is now plaintext. This is the verified editor-clobber failure (see the engine's `MEMORY.md`): a program holding a managed file open when it is sealed overwrites the sealed file with plaintext on its next save, with no error and no conflict, because it is writing a buffer read before the seal. It is not an exotic case — replacing a file rather than writing it in place is the default in many common editors and in ordinary in-place stream editing from a shell. Detection compares the whole identity fingerprint rather than any single field, because the two shapes of clobber disturb different parts of it. A file found in this state is surfaced as an alert demanding attention, never quietly re-recorded, because the user's secret is now sitting in the clear in a repository.
 
-Reconciliation runs on demand and whenever the app takes focus, because a full sweep across a realistic number of repos costs on the order of a second. Filesystem watching is a latency optimization layered on top, never the mechanism correctness depends on: one platform charges a watch per directory against a per-user budget that a single dependency tree can exhaust, so a watcher must degrade to scanning rather than fail. Where watches are used they target directories, per the engine's `MEMORY.md`.
+Reconciliation runs on demand and whenever the app takes focus, because a full sweep across a realistic number of repos costs on the order of a second. It never depends on a filesystem watch, for the reasons in [freshness.md](desktop/ui/navigation/freshness.md).
 
 ## Identity is the path
 
