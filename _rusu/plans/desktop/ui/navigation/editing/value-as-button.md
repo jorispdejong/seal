@@ -35,11 +35,15 @@ Escape hides a revealed value while its button has focus. It is the conventional
 
 This holds for a revealed value only. A value being edited stays in its input until the save lands or the changes are discarded.
 
+### A new view hides every value
+
+A value is held by row id, and a save can change which id names which row. So the editor drops every revealed value when it receives a new view of the file, and every row is masked again. It also drops the answer to a reveal that was asked under the earlier view. Otherwise the secret of one variable is drawn on another, and an edit there saves it into that variable.
+
 ## Steps
 
 - [x] The value as the only reveal and edit control of the row, with the reveal contract held in that shape.
 - [x] Tests: both directions of "revealing is never an edit", and that Escape hides the value.
-- [ ] Revealed values dropped when a save returns a new view. They are kept by row id, and a save can change which id names which row. The value is then drawn on another variable, and a press there puts it into that variable's draft.
+- [x] Revealed values, and answers still on their way, dropped when the editor receives a new view. A test holds each of the two.
 - [ ] A value drawn in Geist Mono, and in the full text colour once revealed. A later block of `.secret-value` rules in the stylesheet sets the platform's monospace face and mutes it.
 
 ## Open threads

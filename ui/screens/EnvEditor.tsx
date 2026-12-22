@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Confirm } from "../components/Confirm";
 import { Overflow } from "../components/Overflow";
 import { RowToolbar } from "../components/RowToolbar";
@@ -69,8 +69,11 @@ export function EnvEditor({
   const [nextId, setNextId] = useState(-1);
 
   const [hidNote, setHidNote] = useState(false);
+  const numbering = useRef(file);
 
   useEffect(() => {
+    numbering.current = file;
+    setRevealed({});
     setDraft(draftOf(file));
     setEditingKey(null);
     setCorrectFailed(null);
@@ -110,7 +113,7 @@ export function EnvEditor({
     void (async () => {
       try {
         const bytes = await onReveal(target.id, target.key, resumeIntent);
-        if (cancelled) return;
+        if (cancelled || numbering.current !== file) return;
         const value = decodeSecret(bytes);
         if (resumeIntent === "edit") {
           setDraft((current) =>
@@ -132,6 +135,7 @@ export function EnvEditor({
   async function reveal(row: Draft) {
     try {
       const bytes = await onReveal(row.id, row.key, "reveal");
+      if (numbering.current !== file) return;
       setHidNote(false);
       setRevealed((current) => ({ ...current, [row.id]: decodeSecret(bytes) }));
     } catch {
@@ -158,6 +162,7 @@ export function EnvEditor({
     try {
       const current =
         revealed[row.id] ?? decodeSecret(await onReveal(row.id, row.key, "edit"));
+      if (numbering.current !== file) return;
       change(row.id, { value: current });
       setRevealed((existing) => ({ ...existing, [row.id]: current }));
     } catch {

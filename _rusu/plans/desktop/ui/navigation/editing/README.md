@@ -56,7 +56,7 @@ Deleting a row raises no dialog. The save raises one plain confirmation when its
 
 # Cursor
 
-[value-as-button.md](value-as-button.md) is next, because a revealed value can end up in the wrong variable after a save. The open steps of [draft.md](draft.md), [model.md](model.md), [boundary.md](boundary.md), [surface.md](surface.md) and [row-density.md](row-density.md) follow. [bulk-entry.md](bulk-entry.md) starts with research.
+[draft.md](draft.md) is next, because an edit to a corrected line can be lost. The open steps of [model.md](model.md), [boundary.md](boundary.md), [surface.md](surface.md), [row-density.md](row-density.md) and [value-as-button.md](value-as-button.md) follow. [bulk-entry.md](bulk-entry.md) starts with research.
 
 # Open threads
 
