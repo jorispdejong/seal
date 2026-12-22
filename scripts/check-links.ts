@@ -68,8 +68,7 @@ for (const page of builtPages) {
     const target = stripFragment(raw);
     if (target === "" || target === "/") continue;
     if (!target.startsWith("/")) continue;
-    const normalised = target.endsWith("/") ? target : target;
-    if (builtPaths.has(normalised) || builtPaths.has(normalised.replace(/\/$/, ""))) continue;
+    if (builtPaths.has(target) || builtPaths.has(target.replace(/\/$/, ""))) continue;
     fail(
       "built site",
       source,

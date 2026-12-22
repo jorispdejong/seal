@@ -1,144 +1,106 @@
-Part of [the publishing plan](README.md).
+# The documentation site
 
-# Scope
+## What & why
 
-A **hosted documentation website** for Seal: the published, browsable home a stranger arrives at, how it is built, where it is hosted, and how it stays true as the product changes. Out of scope: the in-repository documents themselves ([docs.md](docs.md) owns the README, the security policy, the contributing guide and the licences), the plan tree, which documents the design under its own manual and is not published, and the release mechanics ([packaging.md](packaging.md)).
+A stranger reaches a project through a link, from a search result, a comment or a colleague. Within one screen they decide whether it is real and whether it is for them. A README on a git host serves that person badly. It is hard to navigate, hard to find, and says little about whether anyone maintains the project.
 
-The relationship to [docs.md](docs.md) needs stating, because "documentation" names both. `docs.md` owns **what the repository says** — the files a reader meets on GitHub. This plan owns **a published site**, which is a different artefact with a different audience arriving by a different route. Whether the site republishes that content, links to it, or supersedes it is the first thing the Approach must settle, and it is exactly the question that decides whether these are one concern or two.
+A site also carries risks of its own. A page in the grammar of marketing softens a limit without anyone noticing. A site that copies the README becomes a second README to keep true. And a site that looks unlike the application reads as a wrapper around it.
 
-# What & why
+This plan ends at the published site. The documents of the repository are in [docs.md](docs.md), the checks on published text are in [published-claims.md](published-claims.md), and the mark is in [brand-mark.md](brand-mark.md). The plan tree is not published.
 
-The product owner wants Seal maintainable as an **open-source project**, and named a documentation website as part of what that requires — hosted somewhere, with GitHub Pages named as a candidate sufficient for the need.
+## Approach
 
-The owner was equally specific about its character: it should have a **modern feel**, matched against the leaders in software documentation generally rather than against other encryption tools. **Anthropic, OpenAI, Docker and Stripe** were named as the standard. The owner also bounded it — *"we don't need much, but I do want to give the same feel"* — so the target is a small site that reads as considered, not a large one.
+[site-research.md](_docs/site-research.md) is the design input. These constraints bound the site.
 
-Why this is not covered by what exists: [docs.md](docs.md) is complete and its four documents are good, but they are files in a repository. A project that wants strangers to trust it, and contributors to stay, is met somewhere — and the README on a git host is a different experience from a documentation site, in navigability, in discoverability, and in the signal it sends about whether the project is maintained. The owner's framing puts this squarely under maintainability, which [the publishing intent](README.md) already names as its own concern rather than an afterthought.
+- **The feel is that of the leaders in software documentation.** Anthropic, OpenAI, Docker and Stripe are the standard, under the rules for a reference in [ux-research.md](../../conventions/ux-research.md). Other encryption tools are not.
+- **Small is the intent.** The page list below is the deliberate extent and not a starting point.
+- **Nothing published softens the threat model.** Elegance is no licence to blur "a forgotten password is unrecoverable".
 
-There is also a standing gap this plan inherits. [docs.md](docs.md)'s open thread records that **the README has no screenshots**, which it calls a real gap for an application whose whole argument is that it is easier than a command-line tool. A documentation site is the natural home for that argument, and the same staleness worry applies with more force to a site than to a README.
+### Astro Starlight, on GitHub Pages
 
-# Approach
+Starlight's default output carries the vocabulary of the references. It has a sidebar, on-page contents, previous and next links, dark mode, static search and readable typography. What remains is a small amount of identity, expressed as CSS custom properties. Its `splash` template gives a landing page that is distinct from the body of the documentation. It builds on Vite and Bun, so no second package manager enters the repository.
 
-Built from [_docs/site-research.md](_docs/site-research.md), which studies the four named references and the small open-source projects Seal actually resembles, and surveys the generators realistically available. That document is the design input; this Approach states what follows.
+A workflow builds the site on every pull request and every push to `main`, and deploys it to GitHub Pages from `main` alone. The checks of [published-claims.md](published-claims.md) run on the built site before that. A custom domain can be attached without changing anything else.
 
-Three constraints bound it. **The named references are specification** — Anthropic, OpenAI, Docker and Stripe — under [ux-research.md](../../conventions/ux-research.md)'s reference rules. **Small is the intent**, so the page list below is the deliberate extent rather than a starting point. And **nothing published may soften the threat model**: a marketing-shaped site is the likeliest place that discipline slips, and "elegant" is not a licence to soften *a forgotten password is unrecoverable*.
+Two settings of the repository on GitHub carry the deployment, and nothing in the code shows them. The repository is public, because GitHub Pages refuses a private one on the plan of its account. The source of Pages is set to GitHub Actions.
 
-## Astro Starlight, on GitHub Pages
+### The identity is the application's
 
-Starlight's default output already carries the references' vocabulary — sidebar, on-page contents, prev/next, dark mode, static Pagefind search, readable typography — so what remains is the small amount of visual identity that makes the site Seal's, expressed as CSS custom properties rather than theme surgery. Its `splash` template gives a real landing page distinct from the docs body, which is the one structural property all four references share. Its build core is Vite and its deploy action uses Bun natively, so no second package manager or lockfile enters the repository, which [the desktop memory](../desktop/MEMORY.md) requires.
+The site draws no palette of its own. It takes the values of the application, which are the limestone ground, the ink, the oxidized copper and the oxide red, and maps them onto the tokens of Starlight. It serves the two typefaces of the application from its own files. The application is the source and the site follows, never the reverse.
 
-The site publishes from a workflow on push to `main`. It is static, small, and costs nothing; a custom domain attaches later without changing anything.
+Both themes come from the light and dark sets of the application, and neither is derived from the other. Starlight is dark-first, so its bare `:root` holds the dark set and `[data-theme="light"]` overrides it. The application is light-first, and the site takes only its values and not its cascade.
 
-## The identity is the application's, and that is a guarantee rather than a resemblance
+- **The accent is spent only where the product spends it.** Copper means sealed. Elsewhere the accent carries only the mark of Seal, text, a figure, a focus ring and the current page. The one filled control on a page is ink, because a call to action in copper would say "protected".
+- **Code uses the same palette.** Every syntax theme ships a palette of its own, so the two themes here colour only what changes meaning. A comment and punctuation are muted, a string and a literal value take the accent, a keyword is bold, and the rest is ink. The terminal frame has no window dots, which are the chrome of another product. A terminal block without a title has no title bar, because the bar would be empty.
+- **The state bar carries into the chrome.** The application marks the condition of a file with a 3px bar in a lane of its own. The site uses that bar for the current page in the sidebar and the current heading in the contents. Every row of the sidebar reserves the lane, so a name keeps its place when its page becomes the current one.
+- **A limit wears the broken-seal treatment,** because that is the condition a reader must act on. The threat-model page keeps a red bar in the sidebar whether or not it is current. A mark that appears only on arrival cannot stop a reader from passing the page by. A callout wears the same bar, and its bar and ground are red for a caution or a danger.
+- **Radii, focus rings and the palette are named tokens.** A one-off literal in the styles is a defect. The radius scale has a small, a standard and a large step, and the search modal takes the standard one.
 
-The site draws no palette of its own. It resolves **the application's own values** — the limestone ground, the ink, the oxidized copper reserved to the sealed condition, the oxide red — mapped onto Starlight's tokens, and it vendors the application's two typefaces rather than falling back to a system stack. Both themes are authored from the application's own light and dark sets rather than one derived from the other.
+### The page shell
 
-That is a standing obligation, not a one-time match. When the application's v2 redesign replaced its palette wholesale, this claim **silently became false**: the site went on serving a blue-on-near-black identity the product no longer had, and nothing failed, because a colour cannot be type-checked. The realignment is recorded here rather than in a diff so the next reader knows the direction of the dependency — the application is the source and the site follows, never the reverse.
+The shell is Bun's, recorded in [bun-docs-anatomy.md](_docs/bun-docs-anatomy.md). A fixed header carries the mark on the left, the search in the middle, and the link to the repository and the theme control on the right. A fixed sidebar on the left holds groups of two levels, with the active state on the list item. The page actions float to the right of the title, and the on-page contents sit to the right of the prose. Bun's top navigation bar is excluded, because a site this small has nothing to partition.
 
-Three site-only decisions follow from having no palette of its own:
+The shell overrides components of Starlight and does not replace the generator, so search and the on-page contents keep working underneath.
 
-- **The accent is spent only where the product spends it.** Copper means *sealed*. So the one filled control on a page is ink, not accent: a call to action wearing the accent would make the site say "protected" in the colour the product reserves for a fact about a file.
-- **Code is the likeliest place a second palette enters**, because every syntax theme ships one. The two themes here colour only what changes meaning — a comment, a string — and leave the rest as ink, and the terminal frame's macOS window dots are dropped, being another product's chrome.
-- **The state bar carries into the chrome.** The application marks a file's condition with a 3px bar in a lane of its own; the site reuses that lane for *where you are* — the current page in the sidebar, the current heading in the contents — and for the limits, which wear the broken-seal treatment because that is the one condition a reader must act on. **The threat-model page keeps its red bar whether or not it is current**, since a mark that appears only on arrival cannot stop a reader passing the page by, and one that disappears on arrival is the same failure from the other side.
+- **The header is centred by its own grid.** Starlight pads the header on the block axis, which pushes its contents below the centre. The site drops that padding and gives the inner grid the full height of the header.
+- **The previous and next links are quiet rows** that name their direction. A lone next link stays on the right.
+- **A search without results says so,** and adds that every page is reachable from the sidebar, because search is never the only route.
+- **Every page of the documentation links to its source for an edit, and shows the date git gives for its last change.** A page rendered from the repository links to the file it renders, because its own source holds no text.
+- **The landing page is centred at its own width.** The measure of the prose applies to every other page. The hero has a single column.
 
-## The page shell, and the Markdown route under it
+### The theme control
 
-The shell is Bun's, studied from the live site and recorded in [_docs/bun-docs-anatomy.md](_docs/bun-docs-anatomy.md): a fixed header carrying the mark on the left, the search control in the middle and the theme control on the right; a fixed left sidebar of two-level groups whose active state is held on the list item; a title row whose page-actions control floats to its right; and the on-page contents to the right of the prose. Bun's own navigation top bar is excluded — with eleven pages there is nothing to partition, which is the same reason [_docs/site-research.md](_docs/site-research.md) excluded Anthropic's tabs.
+One button cycles through system, light and dark. It shows the icon of the preference in force and not of the one it would move to.
 
-It is reached by **overriding Starlight's components** rather than by replacing the generator, so Pagefind search, the on-page contents and the rendered-source mechanism all keep working underneath — and the four checks that hold this plan's guarantees keep passing rather than being rebuilt. Six components are replaced: `Header`, `PageTitle` and `Sidebar` carry the shape; `Pagination` replaces the default's shadowed cards with the quiet direction-cued rows the reference sites use; and `ThemeSelect` with `ThemeProvider` carry the theme control.
+On system the device decides, and **a device without a preference gets light**, which is the default of the application. The site therefore asks whether the device prefers dark and falls back to light. The inverse question hands dark to every machine that states no preference. The listener watches the same query, so the two cannot disagree. Each theme declares `color-scheme`, so scrollbars and form controls follow.
 
-**The theme control is a single button that cycles system → light → dark**, showing the icon of the theme in force rather than the one it would move to.
+The choice is stored under Starlight's own `starlight-theme` key, and choosing system clears it. An inline script sets the preference and the resolved theme before the first paint, so neither the page nor the icon flashes. The accessible name of the button is stable, and a visually hidden live region announces each change.
 
-On *system* the **device decides, and a device with no opinion gets light** — which is the application's own default. The resolution therefore asks `(prefers-color-scheme: dark)` and falls back to light, rather than the inverse. The inverse is not a stylistic choice but a different behaviour wearing the same label: asking `(prefers-color-scheme: light)` and falling back to dark hands dark to every machine that states no preference, which is a preference the reader never expressed. Measured across all three device states rather than reasoned about — a browser reporting neither light nor dark now resolves to light, and did resolve to dark before this was corrected. The listener watches the same query the resolution is made on, so the two cannot disagree. Each theme also declares `color-scheme`, so scrollbars and form controls follow rather than staying with whatever the browser assumed. Starlight's default wraps a native `<select>`, which opens the operating system's menu and reads as foreign against everything else on the page. The accessible name is stable and a visually-hidden live region announces each change, which is what the accessibility guidance asks for where a three-state control cannot use `aria-pressed`. It keeps Starlight's `starlight-theme` storage key, so a preference set before this change survives it, and the no-flash inline script sets the selection alongside the resolved theme so the button's icon is correct before paint rather than after hydration.
+### The Markdown route and the page actions
 
-**Radii, focus rings and the palette are named tokens.** A one-off literal anywhere in the site's styles is a defect: the scale is a pill, a control and a container radius, and Pagefind's own radius variable resolves to the same container value so the search modal is not a second design system.
+**Every page except the landing page is also served as Markdown.** `/<slug>.md` emits the page as `text/markdown`, and `/llms.txt` indexes the pages of every group. Each Markdown page opens with a pointer to that index. The pages rendered from the repository read the same source files on both routes, so the Markdown cannot drift from the page beside it.
 
-**Every page is also served as Markdown, and that route is what the page actions are built on.** `/<slug>.md` emits the page as `text/markdown`, and `/llms.txt` indexes all of them. The three actions are each one line over that one artefact: *Copy page* fetches it, *View as Markdown* opens it, and *Open in Claude* passes its URL to `claude.ai/new?q=`. Building the route first is what keeps the menu from being three separate mechanisms. The pages rendered from `SECURITY.md` and `CONTRIBUTING.md` resolve their source the same way the HTML does, so the Markdown surface cannot drift from the page beside it.
+The page actions are each one step over that route. *Copy page* is the button itself and fetches the Markdown. The menu beside it holds *View as Markdown*, which opens it, and *Open in Claude*, which passes its URL to `claude.ai`. Bun's menu also installs an MCP server. Seal publishes none, and a menu item pointing at one would be a false claim.
 
-The menu is **three items, not Bun's five.** Bun's remaining two install an MCP server, and Seal publishes none; a menu item pointing at a server that does not exist is a claim, which this plan's fourth rule forbids.
+- **Each icon in the menu is framed, and is the real mark.** The glyphs are the Markdown badge and the Anthropic mark. Both items open a new tab, so both labels carry an external-link arrow.
+- **The actions degrade and do not break.** Without JavaScript the page holds a plain *View as Markdown* link, and the button replaces it only when the script runs. When the browser refuses the clipboard, the button reads *Opened instead* and opens the Markdown in a new tab.
+- **The control behaves as a menu button.** The arrow keys, Home and End move through the items, Tab or a click outside closes the menu, and Escape closes it and returns focus to the trigger. The trigger opens the menu from the keyboard with the first item focused, or the last one on the up arrow. The copy button reserves the width of its longest working label, so it keeps its size when the label changes to *Copying* or *Copied*.
 
-**Each menu item's icon is framed, and is the real mark rather than a stand-in.** The reference draws the glyph inside its own bordered, rounded box, which is what stops it reading as a loose mark beside two lines of text; the same treatment the landing tiles already give their icons. The glyphs are the **Markdown badge** and the **Anthropic mark**, not a generic document page and a speech bubble — an approximation of an icon is a different control wearing its place ([ux-research.md](../../conventions/ux-research.md), **match the affordance**). Both items open a new tab, so both labels carry an external-link arrow rather than leaving the reader to find out by clicking.
+### The pages
 
-**The actions degrade rather than break.** Without JavaScript the split button is not rendered at all: what ships in the HTML is a plain *View as Markdown* anchor, and the copy and Claude controls replace it only once the element upgrades. A reader with JavaScript blocked meets a working link rather than a dead button — which is the degraded state [_docs/site-research.md](_docs/site-research.md) names as a hard requirement rather than a nicety, and the reason the anchor is the markup's default rather than its fallback.
+**The landing page** states what Seal does in one sentence. Below that it shows one file before and after sealing, wearing the bars and grounds of the file rows of the application. Then come four tiles, the numbered first-run path, and a named block that carries both absolute limits in full and links to the threat model. It closes by saying that Seal is not code-signed.
 
-## Nine pages in four groups, plus a landing page
+**Each tile is itself the link,** so the surface accepts a click wherever it looks pressable. A tile ends in a *Get started with* line that names where it goes, in the accent at rest and at the foot of the tile, so the lines of all tiles align. On hover the title takes the accent and that line gains an underline. A tile has no border and no ground, because boxes on so quiet a page compete with the words in them. The icon is ink.
 
-The landing page states what Seal does in one sentence, a four-tile grid, the numbered first-run path, and **a named block carrying the two absolute limits** — not a link to them. The research names SOPS as the negative example here: a direct genre peer whose landing page states capabilities and no threat model at all, which is exactly the relegation this product cannot afford.
+| Group | Page | What it holds |
+| --- | --- | --- |
+| Get started | Install | The two routes for the command-line tool, the source build, and what unsigned means |
+| Get started | Your first sealed file | The whole path, from opening the application to resolving a secret in a script |
+| Guides | Using Seal from scripts | Resolving a secret, loading an env file, the `source <(...)` form that silently gives empty variables on the bash of macOS, the exit codes, and automation without a terminal |
+| Guides | Managing files in the application | The manage flow, the env-file editor, and files that are not env files |
+| Understand | How it works | The standard age format, files that stay in place, and the password model |
+| Understand | What Seal does not protect | The threat model in full, with both absolute limits, a file another process already has open, an editor that overwrites a sealed file, and the remaining exposures |
+| Reference | Command line | Every subcommand, flag, exit code and environment variable of the binary |
+| Reference | Security policy | `SECURITY.md` |
+| Reference | Contributing | `CONTRIBUTING.md` |
 
-**Each tile is itself the link.** Starlight's `Card` is an article holding a link, so only the few words of the link were clickable while the rest of the tile looked pressable and was not — the gap between what a surface offers and what it accepts. A tile is an anchor wrapping the whole surface, ending in a *Get started with …* line that names where it goes, and its hover state is the reference's two changes together: the **border and that line both take the accent**, background unchanged. The call to action lives inside the anchor rather than beside it precisely so one hover drives both.
-
-**Get started** — *Install*, and *Your first sealed file*. **Guides** — *Using Seal from scripts*, and *Managing files in the application*. **Understand** — *How it works*, and *What Seal does not protect*, the longest page on the site. **Reference** — *Command-line reference*, *Security policy*, *Contributing*.
-
-**A tenth page answers a stale address.** The 404 is written rather than inherited: Starlight's default is a splash-template page with no sidebar, and the research requires a real page in the site's own layout carrying the sidebar and search, because a stranger arriving at a dead link is a stranger the site can still convert. It names the pages most linked from elsewhere and asks a reader who arrived from an internal link to report it.
-
-**The command-line reference is verified against the binary rather than written from memory.** It documents every subcommand `clap` defines, every exit code the `exit` module names, and the environment variable the binary actually reads — a reference page claiming completeness is a claim, and this repository's fourth rule does not exempt it.
+**The 404 is a page in the layout of the site,** with the sidebar and search. It links to the pages most often reached from elsewhere, and asks a reader who came from a link on the site to report it.
 
 ## Where each fact lives once
 
-The boundary against [docs.md](docs.md), which is this plan's first decision and the thing that stops the site becoming a second README:
+- **Rendered from the repository.** `SECURITY.md` and `CONTRIBUTING.md` become pages of the site because the build reads those exact files. A missing source fails the build.
+- **Held by the site.** The guides, the first-run path, the account of how Seal works and the full explanation of quarantine live here, and the README links to them.
+- **Held by both, on purpose.** The install commands and the two absolute limits appear on both surfaces. A README without install commands is broken, and a site that only links to the limits has softened them. A check holds both copies true.
+- **Linked, never rendered.** The plan tree, `docs/RUNNING.md`, `docs/RELEASING.md`, the licences and the releases.
 
-- **Rendered from the repository, never retyped.** `SECURITY.md` and `CONTRIBUTING.md` become site pages by the build reading those exact files. A missing source fails the build rather than publishing a page that silently drifted.
-- **Held by the site, and moved out of the README.** The scripting and management guides are *moved*, not copied: the README's corresponding sections contract to a sentence and a link, exactly as it already does for `docs/RUNNING.md`. This edits `docs.md`'s content, and belongs in the same change as the site that receives it.
-- **Two deliberate duplications, held true by machine.** The install commands and the limits text appear on both surfaces, because a README without install commands is broken and a site that only links to the limits has softened them by relegation. Continuous integration extracts the install commands from one source and diffs them across README, site and CI job, and asserts the limits text byte-identical across the landing page, the README, `SECURITY.md` and the threat-model page. A check that fires when they disagree is what makes the exception safe rather than a licence.
-- **Linked, never rendered.** The plan tree, `docs/RUNNING.md`, `docs/RELEASING.md`, the licences, and the releases.
+## Steps
 
-## How it stays true
-
-Four checks in continuous integration, of the kind [ci.md](ci.md) already runs: the install commands diffed across all three surfaces, the limits text asserted identical across all four, links checked over the built site and the repository's Markdown, and the site built on every change with deployment only from `main`.
-
-**The claim check also holds the palette**, because the identity guarantee above went silently false once and would have gone false again. It reads the roles out of the application's own stylesheet — both themes — and requires every one of those values to appear in the site's, so the check cannot drift from the source it checks against and adding a role to the application is what puts it under the check. The typefaces are asserted the same way. This is the only kind of guarantee that survives a redesign nobody remembered to propagate. `ci.md`'s standing rule carries over — any check that can be skipped has an environment variable turning the skip into a failure.
-
-# What exists
-
-All of the Approach. The site lives under `site/`, builds to eleven pages with a static search index, and deploys from a workflow on push to `main`.
-
-Its visual identity resolves the **same palette the application uses**, mapped onto Starlight's own tokens, so the two surfaces read as one product rather than as a tool and a separate marketing site. It was **realigned to the application's v2 language** after that redesign landed: the palette, both typefaces, the radius scale, the state bar and the code themes all now resolve to the application's values, and the landing page carries a specimen of the same file before and after sealing, wearing the same bars and washes the application's file rows wear.
-
-The shell is the one the Approach describes, built from three component overrides and a Markdown route. Each behaviour was confirmed by driving the built site rather than by reading the markup: the split button opens its menu and sets `aria-expanded`; *Copy page* fetches the page's Markdown and writes 4,987 characters of it to the clipboard, flipping the label and the icon; *Open in Claude* produces the `claude.ai/new?q=` URL with the `.md` address encoded into it; and the `.md` route answers `200` with `text/markdown`.
-
-A later pass took every component to the same bar, and each change was measured in the running site rather than read off the markup. The header's contents sat **6.25px below its centre** — Starlight pads `header.header` on the block axis and the inner grid was sized to the padded box, so brand, search, socials and theme control all centred at 34.25 against a header centre of 28; with the padding dropped and the grid taking the nav height, all five agree at 28. The theme control was driven through all three states: the icon, the stored key and the resolved theme follow auto → light → dark → auto, and `starlight-theme` is cleared rather than set on auto. The page-actions menu answers the arrow keys, Home, End and Tab, and Escape returns focus to the trigger rather than dropping the reader at the top of the document. *Copy page* wrote 3,172 characters of the page's Markdown with the clipboard stubbed. With scripting disabled the *View as Markdown* anchor is visible and addressed, copy and the menu stay hidden, and all nine sidebar links, four code blocks and 505 words remain.
-
-**The landing page was not centred, and two separate causes had to be found.** It read as one symptom — the whole page pushed against the left edge — but the prose measure and the hero were each doing half of it. `.sl-markdown-content` was clamped to `68ch` unconditionally, which is right for a documentation page and wrong for a landing page laid out in a container half again as wide: the clamp is a maximum, not a centring, so the content sat at the container's left edge with the remainder empty. And Starlight's hero reserves a `7fr 4fr` grid for a hero image **this page does not have**, confining the title, tagline and actions to the left 63% of the same container. The measure is now scoped to `:root:not([data-has-hero])`, the hero's image column is dropped, and the landing column is centred at a width the cards actually want. Measured rather than eyeballed: at a 1440px viewport the container sits 240px from both edges.
-
-Two of those runs are worth keeping, because both look like defects and are not. **A headless browser refuses `clipboard.writeText` whatever permissions are granted it**, so the copy path can only be exercised there with the clipboard call stubbed — the refusal drove the button into its failure branch, which named the failure and opened the file instead of silently doing nothing, which is the copy-failed state the research asks for. And **an Astro `<script>` carrying TypeScript syntax is dropped from the build without an error**, so the menu shipped inert until the block was written as plain JavaScript.
-
-The link check earned its place again during this work: the header's mark was written with a base path that collapsed to `/sealfavicon.svg`, and every page carried it. The build treats a missing asset as no error, so nothing else on the site could have caught it.
-
-Three guarantees are enforced by machine rather than by discipline, and each was confirmed non-vacuous by breaking it and watching the check fail:
-
-- **The rendered pages cannot drift.** The security policy and the contributing guide are read from `SECURITY.md` and `CONTRIBUTING.md` at build time. Removing a source file **fails the build** with a message naming the rule, rather than publishing a page that silently vanished or went stale.
-- **The limits cannot be softened.** A check asserts both absolute limits are present on the landing page, in the README, in the security policy and on the threat-model page, and that no page claims a protection Seal does not have. Replacing the landing page's forgotten-password statement with a reassuring sentence fails it by name.
-- **The identity cannot drift from the application's.** The check reads eleven roles out of `ui/styles.css`, in both themes, and requires each value to appear in the site's stylesheet. Putting the site's old blue back where the accent belongs fails it by name and by value. This is the guarantee that did not exist when the v2 redesign landed, which is exactly why the site went on wearing a palette the product no longer had.
-
-The two guides were **moved** out of the README rather than copied, so the README contracted to a sentence and a link for each — which is what stops the site being a second README.
-
-**The link check** covers the two surfaces separately, because a broken link fails differently on each. Over the **built site** it resolves every internal `href` and `src` against the emitted files, which is the only place a route can be checked as it will actually be served, base path included. Over the **repository's Markdown** it resolves relative links against the working tree, which is what a reader following a link on the git host does. Site *sources* are excluded from the second pass deliberately: their links are site routes, already proved by the first pass, and resolving them as file paths reports every one of them broken. Links inside code spans and fences are skipped, since a link written to illustrate the format is not one anybody follows. Three more things are left out, because none is a broken link in this project. The planning manual of Rusu is replaced on every upgrade and holds example links. Markdown that git ignores never reaches the git host. `_rusu/USER.md` is linked from `AGENTS.md`, and git ignores it because each user has their own.
-
-Wiring it caught the site's own first casualty: **every page requested a `favicon.svg` that did not exist**, Starlight emitting the tag by default and the repository never supplying the file, so all eleven pages carried a 404 for their icon. The mark now drawn there is the seal itself — the product's namesake, its body filled with the locked screen's sand and edged in the sand's own darker grain, so the silhouette holds against a tab of either polarity. It is a real defect the build was structurally unable to notice: a missing asset in `public/` is not a build error, and the claim check reads prose rather than routes.
-
-**The mark is drawn twice, because a tab and a dock want opposite things.** `src-tauri/icons/icon.svg` carries the opaque rounded tile and is what `bun run brand:icons` renders the desktop icons from; a dock icon is composited against whatever is behind it, so a bare silhouette reads there as broken. The site's `favicon.svg` draws the same seal with **no tile at all**, because a browser tab supplies its own background and the tile becomes a dark square sitting in it — which is what the shipped icon looked like. The two files are deliberately separate rather than one asset serving both, and the icons' `README` says so, since the tempting cleanup is to re-point one at the other.
-
-**Both marks are drawn from the locked screen's sand, and both need an edge to survive it.** The tile takes the light sand with the seal in the application's light background, which is the pairing with real contrast; the desktop icon is a single static set that cannot follow the system, so that is the one it ships. The favicon carries both polarities through a `prefers-color-scheme` rule, and in each the seal's fill sits close enough to what surrounds it that the fill alone would read as a blob — sand on a white tab, and the dark theme's sand against the dark page, whose two colours are nearly the same near-black. A contrasting stroke drawn from the sand's own grain is what holds the silhouette in both, and it is load-bearing rather than decorative: removing it to leave a clean single-colour mark is what makes the icon disappear at tab size.
-
-The check fails rather than skips when `site/dist` is absent, exiting non-zero with the command that fixes it. That is `ci.md`'s standing rule holding here: a link check that quietly passes on an unbuilt site would report success having verified nothing, which is the one failure mode that makes a check worse than no check.
-
-# What is missing
-
-- **Screenshots.** The site launches with none. The sequencing that justified deferring them is spent twice over: the palette and the manage surface landed, and then the v2 redesign replaced every surface again — so any image taken before that redesign would have been stale on arrival, and images taken now would not be. This is the next thing the site wants, and [docs.md](docs.md)'s standing open thread is the same gap. The landing page's before-and-after specimen is **not** a substitute: it is drawn markup showing what happens to a file, not a photograph of the application.
-- **The site has never been seen deployed.** The repository now has an origin, and the workflow ran on the first push: the build job passed and the **deploy job failed**, because GitHub Pages refuses a **private** repository on the organisation's plan — *"Your current plan does not support GitHub Pages for this repository"*. The owner has settled the direction: the repository **goes public**, which makes Pages free on every plan and matches the root intent's aim of an open-source project. What remains is the owner's own visibility change, then enabling Pages with **Source: GitHub Actions**, and a first deployment observed rather than assumed.
-
-# Steps
-
-- [x] Research the named references and how comparable small open-source projects publish, per [ux-research.md](../../conventions/ux-research.md).
-- [x] Settle the content boundary against [docs.md](docs.md) — what the site holds, what it links to, and where each fact lives once.
-- [x] Build the site: the landing page, the nine pages, and the visual identity drawn from the application's palette.
-- [x] The checks that hold the boundary: the build failing on a missing rendered source, and the claim check across all four surfaces.
-- [x] Realign the identity to the application's v2 language, and put the palette under the claim check so the next divergence fails rather than ships.
-- [x] The link check over the built site and the repository's Markdown.
-- [x] The page shell matched to Bun's, and the Markdown route the page actions are built on.
-- [!] Screenshots of the application, generated from the journey harness. Awaiting answer to q-dc51
-- [x] Publish the site on GitHub Pages, with **Source: GitHub Actions**.
-
-# Open threads
-
-- Whether this concern stays a plan `.md` or becomes a folder. It is one working surface today; if the site grows its own information architecture beyond the nine pages, it wants promoting, which is a reshape and goes through the user.
-- The site introduces a second `bun.lock`, under `site/`. [The publishing memory](MEMORY.md) forbids a *second package manager*, on the grounds that the lockfile continuous integration does not read is the one that goes stale — and this one is read by its own workflow on every change, so the rule's reason is satisfied. Worth revisiting if the two ever need to share dependencies.
+- [x] The landing page and the pages in their groups
+- [x] The pages rendered from the repository
+- [x] The identity of the application
+- [x] The page shell and the theme control
+- [x] The Markdown route and the page actions
+- [x] The deployment to GitHub Pages
+- [ ] The full git history in the checkout of the site workflow. A shallow checkout gives every page the date of the newest commit
+- [ ] The build of the command-line tool in the source build on the install page, and in the list of the claim check. The desktop crate does not compile without it
+- [!] Screenshots of the application for the site and the README, generated by the journey harness so an image cannot show an interface that does not exist. Awaiting answer to q-dc51

@@ -2,33 +2,38 @@
 
 ## What & why
 
-Everything around the code that turns a working application into one a stranger can trust, install, and change. The root intent is explicit that this is planned work rather than an afterthought: the documentation someone needs to understand and trust the project, the README with installation and getting started, packaging and signing so the application installs without the platform refusing it, the release process, the licence and contribution guidance, and the maintainability that keeps all of it true a year from now.
+A working application is not yet one that a stranger can trust, install and change. A stranger has to learn what Seal protects them from and what it does not. An install has to survive a platform that refuses unsigned software. A contributor has to find the standards of the project written down. And every public claim goes stale the moment the code moves on.
 
-It is done when someone who has never seen this repository can install Seal, understand what it does and does not protect them from, use it, and — if they want to — build it, test it, and send a change with the project's standards visible rather than folklore.
+This concern is done when someone who has never seen the repository can install Seal, understand its limits and use it. If they want to, they can also build it, test it and send a change.
 
 ## Approach
 
-Each concern has its own plan: the checks that keep the repository's claims true (`ci.md`), the documents a stranger needs (`docs.md`), getting builds into someone's hands (`packaging.md`), the build scripts a developer working on Seal runs (`tooling.md`), the formatting of each commit (`formatting.md`), and a hosted documentation site (`site.md`).
+**What a stranger reads is split over two surfaces.** `docs.md` holds what the repository says, which is the set of files a reader meets on the git host. `site.md` holds the published site, and also states [where each fact lives once](site.md#where-each-fact-lives-once).
 
-`docs.md` and `site.md` divide one word between them. `docs.md` owns **what the repository says** — the files a reader meets on the git host. `site.md` owns **a published site**, a different artefact reached by a different route. Where each fact lives once, given both exist, is the boundary `site.md` must settle before it builds anything.
+**The project has no paid code-signing identity.** macOS kills an unsigned download behind a malware dialog, so this decides what is distributed and how. The command-line tool is the released artefact, and it installs through Homebrew or an installer script. The desktop application is built from source, and the documents say so plainly.
 
-One decision shapes the whole tree: **the project has no code-signing identity**, which was settled deliberately rather than deferred. That is not merely a missing nicety on macOS — an unsigned artefact is killed behind a malware dialog with no override — so it determines what is distributed and how. The command-line tool is the released artefact, shipped as a tarball that a Homebrew formula and a shell installer both consume directly. The desktop application is build-from-source, stated plainly rather than shipped as a download that fails on first run.
-
-Everything the documentation claims is verified rather than believed: the README's commands were run against a clean clone, and the release's own packaging assumption is asserted in continuous integration.
+**A public claim is held by a check.** Continuous integration drives the install route, and scripts hold the README and the site to their source.
 
 # Plans
 
-- [x] [ci.md](ci.md) -> the automated checks that keep every claim in the repository true
+- [x] [ci.md](ci.md) -> the automated checks on the code, from formatting and tests to interoperability, the install route and the dependency audit
 - [x] [docs.md](docs.md) -> the README and the documents a stranger needs to trust the project and contribute
 - [x] [packaging.md](packaging.md) -> bundling, distribution, and the release process
-- [x] [tooling.md](tooling.md) -> the build scripts that encode the procedures a rebuild must follow
+- [x] [tooling.md](tooling.md) -> the script that rebuilds the application in the order that embedding requires
 - [x] [formatting.md](formatting.md) -> the pre-commit hook that formats the files of a commit
-- [!] [site.md](site.md) -> the hosted documentation site
+- [~] [site.md](site.md) -> the hosted documentation site
+- [x] [published-claims.md](published-claims.md) -> the checks that hold the README and the site to their source
+- [x] [brand-mark.md](brand-mark.md) -> the mark of Seal on the desktop icon, the favicon and the site
 
 # Cursor
 
-The screenshots in [site.md](site.md) wait for the answer to q-dc51. They serve the README and the site.
+[site.md](site.md) is next, with the dates of its pages and the source build on its install page. Its screenshots wait for the answer to q-dc51, and they also serve the README.
 
 # Open threads
 
-- Windows is unaddressed: no target is built and no install route exists. Linux is covered by both routes.
+No open threads yet.
+
+# Supporting docs
+
+- Before changing the generator, the page list or the content of the site, read [site-research.md](_docs/site-research.md).
+- Before changing the shell of the site or its page actions, read [bun-docs-anatomy.md](_docs/bun-docs-anatomy.md).

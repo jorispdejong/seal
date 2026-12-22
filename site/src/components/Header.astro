@@ -67,7 +67,6 @@ const { siteTitleHref } = Astro.props;
     min-width: 0;
   }
 
-  /* The search button is the header's centrepiece, so it gets a real width to sit in. */
   .header__search :global(site-search) {
     width: 100%;
     max-width: 28rem;
@@ -89,9 +88,6 @@ const { siteTitleHref } = Astro.props;
   @media (max-width: 50rem) {
     .header__socials {
       display: none;
-    }
-    .header {
-      grid-template-columns: auto 1fr auto;
     }
   }
 </style>

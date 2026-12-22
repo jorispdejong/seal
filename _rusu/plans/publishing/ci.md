@@ -1,43 +1,48 @@
-Part of [the publishing plan](README.md).
+# Continuous integration
 
-# Scope
+## What & why
 
-The automated checks that keep the repository's claims true: formatting, lints, tests, the interoperability proof, the interface, and the dependency audit. Out of scope: building release artefacts, which belongs to `packaging.md`.
+A repository makes claims that quietly stop being true. Its code compiles on both platforms, its tests pass, its files open in other tools, its dependencies carry no known vulnerability. A check that a person has to remember is skipped, and a test that skips itself reports green while proving nothing.
 
-# Approach
+This plan ends at the checks on the code and on the install route. The release artefacts and the route itself are in [packaging.md](packaging.md). The checks on the README and the site are in [published-claims.md](published-claims.md). Driving the journeys is in [the harness plan](../desktop/journey-harness.md).
 
-Continuous integration exists to catch the claims that quietly stop being true. Five jobs, each guarding something specific.
+## Approach
 
-**The Rust job** runs on macOS and Linux, because the application targets both and the filesystem behaviour the engine depends on differs between them. On Linux it installs the desktop system libraries, since the Tauri crate does not build without them, and `expect`, which macOS already carries and the terminal-driven test cannot run without. It then builds the command-line tool into `src-tauri/binaries/` before linting: the desktop crate declares that tool as a bundled sidecar, and `tauri-build` fails outright when the declared resource is absent, so a fresh checkout cannot be linted or tested at all until it exists. It then builds the interface, for the same class of reason: the desktop crate embeds `dist/` at compile time, so `generate_context!` panics when that directory is absent and no cargo command produces it — the interface is a build input of the Rust crate, not a parallel concern. Formatting runs ahead of both builds, so a formatting failure still reports in seconds. Finally it sets the variable that turns a skipped terminal-driven test into a failure, because that test proves the password prompt reaches a real terminal and a silent skip would verify nothing.
+The checks run on every pull request and on every push to `main`. Each job guards something specific.
 
-**The interface job** installs exactly what the lockfile pins, then typechecks, tests and builds. It ends with an assertion that is easy to overlook and load-bearing: **the build must emit no inline script, no inline style, and no data URI**, because the application ships a strict content-security policy that blocks all three. A bundler configuration change could reintroduce any of them and the application would fail at runtime rather than at build time. Verified in both directions — the check catches an injected inline script and passes a clean build.
+**The Rust job** formats, lints and tests on macOS and Linux, because the filesystem behaviour the engine depends on differs between them. On Linux it installs the system libraries the desktop crate needs, and `expect`, which macOS already carries. Before it lints, it builds two inputs of the desktop crate that no cargo command produces.
 
-**The interoperability job** installs a version-pinned reference `age` binary and sets the variable that makes a skip fail. This is the only evidence that Seal's format is genuinely standard rather than self-consistent, so it must never be able to report success without having run.
+- The command-line tool goes into `src-tauri/binaries/`. The desktop crate declares it as a bundled sidecar, and `tauri-build` fails when a declared resource is absent.
+- The interface goes into `dist/`. The desktop crate embeds that directory at compile time, and `generate_context!` panics without it.
 
-**The installation job** proves the published install route, and is specified in `packaging.md` because that plan owns what it guards.
+The format check runs ahead of both builds, so a formatting failure reports in seconds.
 
-**The audit job** checks dependencies against the advisory database.
+**The interface job** installs exactly what the lockfile pins, then typechecks, tests and builds. It runs on Linux only, because the build of the interface does not depend on the platform. It ends with an assertion on the built page: **the build emits no inline script, no inline style and no data URI.** The application ships a strict content-security policy that blocks all three, so a change to the bundler configuration would otherwise fail at runtime and not at build time.
 
-**The interface toolchain is Bun**, used as the package manager and script runner rather than as a test runner or bundler: Vite still builds and Vitest still tests, because the suite depends on the jsdom environment, global test APIs and the React transform that Vite's config supplies, and none of that carries across to a different runner. So Bun replaces `npm` at the command level and nothing beneath it, which is what keeps the change reversible. The lockfile is `bun.lock` — text rather than binary, so a dependency change is reviewable in a diff, which matters for a project asking to be trusted with secrets. It is the only lockfile: keeping a second one invites the two to disagree about what is installed.
+**The interoperability job** installs a version-pinned reference `age` binary, with `expect` to drive its password prompt. It is the evidence that the format of Seal is standard and not merely self-consistent.
 
-Two rules cut across all of them. Skips are permitted so a fresh clone is green without installing anything, but every skip that guards a real claim has an environment variable that converts it into a failure, and continuous integration sets it. That covers **every** reason a guarded test can decline to run, not only the obvious one: the terminal-driven test skips both when no pseudo-terminal can be allocated and when `expect` is missing, and the variable makes each of those a failure — a guard that honours the variable on one path and skips silently on the other reports green while proving nothing. And the toolchain is pinned rather than floating, so an upstream change surfaces as a deliberate update rather than a mysterious failure.
+**The installation job** proves the install route of [packaging.md](packaging.md) on every change, because a release is the wrong moment to discover that the installer is broken.
 
-# What exists
+- On macOS and Linux it serves a release locally, runs the installer against it, and asserts that the installed binary runs and carries the `open` subcommand.
+- It then alters the tarball and asserts that **a tampered download is refused** and nothing is installed.
+- On macOS it also asserts that a tarball delivered by `curl` extracts to an ad-hoc-signed binary without quarantine, which is the property the routes depend on.
+- On macOS it renders the formula and runs `brew audit` over it.
 
-All of it. The interface job was added last and closed a genuine hole: seventy-six interface tests and a typecheck existed that no automated run executed.
+**The audit job** installs `cargo-audit` with its own lockfile, so it builds on the pinned toolchain, and checks the dependencies against the advisory database.
 
-# What is missing
+**Bun is the package manager and the script runner.** Vite builds and Vitest tests. The lockfile is text, so a dependency change can be reviewed in a diff.
 
-Nothing on this plan. Building and signing release artefacts is `packaging.md`.
+These rules cut across the jobs.
 
-# Steps
+- **A skip that guards a real claim can be turned into a failure.** A fresh clone is green without installing anything extra. An environment variable converts the skip, and continuous integration sets it.
+- **The variable covers every reason a test can decline to run.** The test of the password prompt skips when `expect` is missing and when no pseudo-terminal can be allocated, and the variable makes each of those a failure.
+- **The Rust toolchain is pinned,** so an upstream change arrives as a deliberate update. Bun is installed at its latest version.
 
-- [x] Rust formatting, lints and tests across both platforms, with the desktop system libraries on Linux.
-- [x] The terminal-driven test required rather than skippable in continuous integration.
-- [x] The interoperability proof against a pinned reference binary, required rather than skippable.
-- [x] The interface: lockfile-exact install, types, tests, build, and the content-security-policy assertion.
-- [x] Dependency audit.
+## Steps
 
-# Open threads
-
-- The interface job does not yet run on macOS. The frontend build is platform-independent, so this buys little until the packaging job needs a macOS runner anyway.
+- [x] Rust formatting, lints and tests on both platforms
+- [x] The terminal-driven test, required and not skippable
+- [x] The interoperability proof against a pinned reference binary, required and not skippable
+- [x] The interface, with a lockfile-exact install, types, tests, the build and the content-security-policy assertion
+- [x] The proof of the install route
+- [x] The dependency audit

@@ -40,8 +40,6 @@ jobs:
         run: cargo build --release -p seal-cli --target ${{ matrix.triple }}
 
       - name: Sign so Apple Silicon will execute it
-        # Ad-hoc, not Developer ID: it satisfies the execution gate that kills unsigned
-        # arm64 code, and costs nothing. It does not pass Gatekeeper — see packaging.md.
         if: runner.os == 'macOS'
         run: codesign --force --sign - "target/${{ matrix.triple }}/release/seal"
 
@@ -133,8 +131,6 @@ jobs:
         run: bun x @tauri-apps/cli@2 build
 
       - name: Checksum every artefact
-        # These bundles are unsigned and macOS will refuse to open them. They exist so a
-        # contributor can check a build, not for users to download — see packaging.md.
         run: |
           set -euo pipefail
           mkdir -p artefacts
@@ -174,9 +170,6 @@ jobs:
           path: downloaded
 
       - name: Collect the command-line tarballs and checksum them together
-        # Only the command-line tool is published for people to install. The unsigned
-        # bundles stay as workflow artefacts a contributor can fetch — publishing them
-        # would offer users a download macOS refuses to open. See packaging.md.
         run: |
           set -euo pipefail
           mkdir -p release
@@ -233,8 +226,6 @@ jobs:
           cat seal.rb
 
       - name: Push it to the tap
-        # SEAL_TAP_TOKEN is a token with contents write on the tap repository. Without it
-        # the formula is rendered and checked but not pushed, so a fork's release still works.
         env:
           TAP_TOKEN: ${{ secrets.SEAL_TAP_TOKEN }}
         run: |

@@ -66,9 +66,6 @@ const isLink = (entry) => entry.type === "link";
     gap: 0.125rem;
   }
 
-  /* The bar sits in a lane of its own at the far left, so a name never shifts
-     when its page becomes the current one — the same reason the application's
-     file rows reserve the lane on every row rather than only the marked ones. */
   .sidebar__list a {
     display: flex;
     align-items: center;
@@ -101,7 +98,6 @@ const isLink = (entry) => entry.type === "link";
     outline-offset: calc(-1 * var(--seal-focus-offset));
   }
 
-  /* The active state is held on the item and styled through the link. */
   .sidebar__list li[data-active] > a,
   .sidebar__list li[data-active] > a:hover {
     color: var(--sl-color-white);
@@ -113,11 +109,6 @@ const isLink = (entry) => entry.type === "link";
     background: var(--sl-color-accent);
   }
 
-  /* The threat-model page wears the danger bar whether or not it is current —
-     which is why this rule sits after the active one and outweighs it. It is
-     the one page whose relegation the site plan forbids: a mark that appears
-     only on arrival cannot stop a reader passing it by, and one that
-     disappears on arrival is the same failure from the other side. */
   .sidebar__list li a[href$="/understand/limits/"]::before,
   .sidebar__list li a[href$="/understand/limits"]::before {
     background: var(--seal-danger);
