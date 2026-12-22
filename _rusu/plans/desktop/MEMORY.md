@@ -127,3 +127,15 @@ A `#[serde(rename_all = "camelCase")]` written at the top of an **enum** renames
 ## A `role="menuitem"` button must handle Enter and Space itself
 
 The jump menu's rows are real `<button>`s, and they still handle `Enter` and `Space` explicitly, calling `click()` after `preventDefault()`. This reads as redundant — a button already activates on both keys — and it is not. **Why:** the journey harness's synthesized `Enter` reaches the focused element as a `keydown` without running the button's default activation, so the row never fired. Measured: the arrow keys walked the menu correctly, the second panel opened, focus landed on the right file row, and `Enter` did nothing at all; the surface behind never changed and the menu stayed open. Every interface test passed throughout, because the testing library activates a button by clicking it rather than by pressing a key. **Mistake it prevents:** deleting the handler as duplicated native behaviour, which leaves the menu openable, walkable and dismissable from the keyboard but impossible to actually use — and takes the driven proof with it, since a keyboard journey is the only automated coverage a hover-opened submenu can have (see the hover entry above).
+
+## The harness sizes the window in device pixels
+
+On a 2x display `setWindowSize(900, 720)` gives a viewport 450px wide. **Why:** the driver's numbers are halved by the display's scale. **Mistake it prevents:** reading a row's layout at a "wide" window that is in fact below the stacking threshold.
+
+## Unsealing records `Plaintext`, and that keeps the exposure alert meaningful
+
+`app::unseal_file` records `SealedState::Plaintext` after it releases the file. **Why:** the exposure alert is the reconciler's `BecamePlaintext` divergence, which fires on a file recorded sealed and observed readable. It means something changed this file behind the user's back. Recording `Sealed`, or skipping the record, makes every deliberately unsealed file raise a permanent false alarm, and that trains the user to ignore the real one. **Mistake it prevents:** changing the recorded state to `Sealed` because the file was sealed a moment ago, or dropping the record because the next reconciliation sees the truth on disk anyway. It does see it, and then compares it against the stale record.
+
+## Unsealing keeps the file managed, and releasing forgets it
+
+`unseal_file` and `lifecycle::release` both end with plaintext at the path and are otherwise unrelated. **Why:** they share their engine call, `release_to_plaintext`, so they look like one operation with a flag. The user's vocabulary depends on the difference: *Unseal* promises the file stays in Seal's view, and *Stop managing* promises it goes. **Mistake it prevents:** merging the two into one function with a parameter for keeping the record, which puts the product's two most consequential file operations one boolean apart.

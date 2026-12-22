@@ -21,7 +21,6 @@ interface Props {
   onCancel: () => void;
 }
 
-
 function unwalkedNames(nodes: ScanView["tree"]): string[] {
   const found: string[] = [];
   for (const node of nodes) {
@@ -45,7 +44,6 @@ export function ManageFlow({
   const [query, setQuery] = useState("");
   const beforeFilter = useRef<ReadonlySet<string> | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [atEnd, setAtEnd] = useState(true);
   const [waited, setWaited] = useState(false);
   const region = useRef<HTMLDivElement>(null);
 
@@ -106,9 +104,6 @@ export function ManageFlow({
     function measure() {
       if (!element) return;
       setScrolled(element.scrollTop > 0);
-      setAtEnd(
-        element.scrollTop + element.clientHeight >= element.scrollHeight - 1,
-      );
     }
     measure();
     element.addEventListener("scroll", measure);
@@ -230,7 +225,7 @@ export function ManageFlow({
         ) : null}
       </div>
 
-      <footer className="manage__actions" data-scrolled={!atEnd || undefined}>
+      <footer className="manage__actions">
         <span className="manage__tally">
           {scanning
             ? "Scanning"

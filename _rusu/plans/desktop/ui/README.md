@@ -67,12 +67,12 @@ Reveal is not an edit and must never mark a file dirty — a demonstrated failur
 - [x] [password-change.md](password-change.md) -> the supervised change of the master password, whose danger is the half-done state
 - [x] [errors.md](errors.md) -> how a command failure reaches the user in plain language, and the re-lock on an ended session
 - [x] [shell-layout.md](shell-layout.md) -> the disclosure architecture, sealing a chosen set of files, and removal
-- [x] [repo-layer/](repo-layer/README.md) -> making the product read as a layer over a repository the user still owns
+- [~] [repo-layer/](repo-layer/README.md) -> making the product read as a layer over a repository the user still owns
 - [~] [navigation/](navigation/README.md) -> breadcrumb routing over three full-width altitudes, the themes, and the title bar
 
 # Cursor
 
-[navigation/](navigation/README.md) leads to the open work.
+[repo-layer/](repo-layer/README.md) and [navigation/](navigation/README.md) lead to the open work.
 
 # Open threads
 

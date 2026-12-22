@@ -1,62 +1,49 @@
-Part of [the editing plan](README.md).
+# The boundary
 
-# Scope
+## What & why
 
-What crosses the Tauri boundary once a row is more than a key and a mask: the view an open returns, the edit list `save` carries, and how `reveal` addresses a value. Out of scope: the line model beneath it ([model.md](model.md)) and the interface above it ([surface.md](surface.md)).
+The rows are drawn in the interface, and the file they come from is held in Rust. The two can disagree, because a view can be older than the file. A key does not settle which row is meant, because a file can define one key twice. Every value that crosses is a secret that has left the session.
 
-# What exists
+This plan is the view an open returns, the edit list `save` carries, and how `reveal` addresses a value. The line model beneath it is [model.md](model.md), the interface above it is [surface.md](surface.md), and the gates every command shares are [commands.md](../../../commands.md).
 
-`open_file` returns an `EnvView` of `VariableView { key, masked, empty }` plus `duplicateKeys` and a count of unparseable lines. `reveal` takes a **key** and returns the first matching entry's value. `save` takes `Vec<(String, String)>` and applies each pair to the entry `entry_mut` finds **by key**.
+## Approach
 
-Every one of those addresses a variable by its key, which is exactly what a structural vocabulary cannot do.
+### The view carries rows
 
-# Approach
+Opening an env file returns its variables, its malformed lines and its duplicate keys.
 
-## Rows carry their identity outward
+- **A variable** carries its `id`, its key, a fixed mask, whether its value is empty, and whether it is disabled. The value itself never crosses.
+- **A malformed line** carries its `id` and its raw text. That text is shown and edited as it stands, so it crosses unmasked.
 
-`VariableView` gains `id`, the `RowId` the model allocated at parse, and `disabled`. The view becomes a list of **rows** rather than of variables, so it can also carry the malformed ones: a new `MalformedView { id, text }` list sits beside the variables, replacing the bare `unparseableLines` count with the lines themselves. The count the interface currently shows is derivable from its length, so nothing is lost and the surface gains the ability to draw and correct them ([surface.md](surface.md)).
+Variables and malformed lines are separate lists, each in file order. Ids ascend in file order, so sorting both lists by id restores the order of the file.
 
-The view keeps its **order**, which is now load-bearing rather than incidental: the interface renders rows in the order the view lists them, and reordering is expressed by sending a permutation of their ids back.
+A duplicate key is one that more than one variable holds. A commented-out variable counts.
 
-## Addressing by id, not by key
+### Addressing by id
 
-`reveal` takes a `RowId` instead of a key. This is not only for renaming's sake — it fixes a **latent defect** in what exists: `value_of` returns the first entry matching a key, so in a file with duplicate keys (which the model deliberately preserves as separate entries, and which the interface already warns about) revealing the second row returns the **first row's value**. The user is shown one row and handed another row's secret. Addressing by id makes that unrepresentable rather than merely unlikely.
+`reveal` takes a row id. When a file defines a key twice, each of those rows reveals its own value. A reveal by key would give the second row the first row's secret.
 
-`save` takes the edit list — the `Op` vocabulary [model.md](model.md) defines, serialized as a tagged union — and applies it through one `apply` call.
+`save` takes the edit list, serialized as a union tagged by `kind`. The boundary owns that wire type and converts it to the model's operations. So [the model's crate](../../../dotenv.md) carries no serialization and stays testable in isolation.
 
-## What the boundary refuses
+Ids hold for one view only. So `save` answers with a fresh view, and [commands.md](../../../commands.md) holds what a save writes and returns.
 
-The command layer keeps every gate it has: the file must be managed, editable and acknowledged, and the session must hold its plaintext. Two failures are added to the error vocabulary, and both are shapes the interface must be able to state rather than swallow:
+### What the boundary refuses
 
-- **`unknownRow`** — an op named a row the file no longer holds, which is the shape a stale view produces (the file changed underneath an open editor). The whole list is refused and nothing is written, per the model's all-or-nothing rule.
-- **`invalidKey`** — a created or renamed key that is not plausible. The interface validates before sending, so reaching this means the two validators disagree; it is stated rather than assumed unreachable.
+- **`unknownRow`** means the list does not fit the file the session holds, which is the shape a stale view produces. It covers an unknown id, a row of the wrong kind and an incomplete order. A `reveal` of a row that is not a variable gets it too.
+- **`invalidKey`** means a created or renamed key is not plausible. The interface checks the key first, so this refusal means the two checks disagree.
+- **`stillMalformed`** means a corrected line still is not a variable.
 
-`ReplaceMalformed`'s refusal reuses `notAnEnvFile`'s sibling shape rather than inventing a third: it surfaces as **`stillMalformed`**, because the interface's `Correct` action needs to say *this text still is not a variable* and no existing kind carries that.
+The list is applied to a fresh parse of the held plaintext, and a refusal drops that parse. So a refused list writes nothing.
 
-## Save keeps every rule it had
+## Steps
 
-Unchanged, and stated because a larger vocabulary is exactly when they get dropped: a save preserves the file's on-disk state, re-sealing a sealed file and writing a readable one back readable; it refreshes the session's held plaintext from what was written, so the view the interface reloads matches disk; and it records the file's state in the registry as before.
-
-One consequence of structural editing is new and must be honoured: **`save` returns the reparsed view**. Insertion and removal change which ids exist, so an interface holding the pre-save view would be addressing rows that no longer exist. Returning the fresh view makes the post-save state authoritative in one round trip rather than requiring a follow-up open.
-
-# What was built
-
-All of the Approach. The Rust suite is **49 tests** in the command surface, every prior one still passing.
-
-The **line model stays dependency-free**, which shaped one decision: `Op` carries no serde derives, and the boundary owns an `EditOp` wire type that deserializes and converts. [dotenv.md](../../../dotenv.md) states the crate depends on neither Tauri, the engine nor the registry so it is testable in isolation, and adding serde to satisfy the IPC layer would have spent that property on convenience. The conversion is total and mechanical, so the wire type costs a `From` impl and nothing else.
-
-The **duplicate-key mis-reveal is fixed and guarded**. It was live before this work: `value_of` returned the first entry matching a key, so in a file the interface explicitly warns about — one defining a key twice — revealing the *second* row handed back the *first* row's secret. The user was shown one row and given another's value. `each_duplicate_row_reveals_its_own_value` asserts both rows now reveal their own.
-
-One error message was **corrected rather than added to**: `unknownKey` said the edit was refused "rather than silently adding a new one", which described a product where creation was impossible. Creation is now a verb, so that sentence would have been a lie about the current design.
-
-# Steps
-
-- [x] `VariableView` carrying `id` and `disabled`; `MalformedView` beside it.
-- [x] `reveal` addressing by `RowId`, closing the duplicate-key mis-reveal.
-- [x] `save` carrying the `Op` list, returning the reparsed view.
-- [x] The added error kinds, and the TypeScript boundary types to match.
+- [x] Variables with an id and a disabled state, and malformed lines beside them.
+- [x] `reveal` addressing by row id.
+- [x] `save` carrying the edit list.
+- [x] The error kinds, and the TypeScript boundary types to match.
 - [x] Tests: the view's shape, the duplicate-key reveal, and each refusal.
+- [ ] A file with bytes that are not valid UTF-8 kept intact by a save. Those bytes are replaced when the file is read, so a save writes the replacements to disk.
 
-# Open threads
+## Open threads
 
-- Nothing yet.
+- The view also carries `unparseableLines`, which always equals the number of malformed lines. The interface does not read it.

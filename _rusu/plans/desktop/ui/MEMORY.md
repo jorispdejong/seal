@@ -43,3 +43,7 @@ Each reveal toggle is a `<button>` carrying `aria-pressed`, with an accessible n
 ## The manage flow preselects only what the scan judged genuinely secret
 
 The manage flow preselects candidates classified as secrets and nothing else; ambiguous files are shown unchecked and templates are shown unchecked. **Why:** the asymmetry of the mistake runs one way. A backup tool selects everything by default because over-inclusion merely costs storage. Here, managing a file that was meant to stay readable means encrypting it, which breaks the user's build with no obvious cause. Under-inclusion is a file the user adds later; over-inclusion is a broken repository. **Mistake it prevents:** adopting the select-everything default as friendlier, which fails five tests here and is actively harmful in this domain.
+
+## `--sand-ground` holds a literal in both themes, and not `var(--bg)`
+
+The token is `#e7e0d2` in light and `#141318` in dark, which are the sand simulation's own bed colours in `sandShield.ts`. **Why:** the canvas paints its bed from the palette in that file, so the CSS behind it has to match that palette and not the application's. The canvas covers the CSS background completely, so a mismatch stays invisible until the canvas fails to paint or a resize exposes an edge. **Mistake it prevents:** replacing the two literals with `var(--bg)` because no rule should carry a hex value. That rule is about the application's palette, and these two are the sand's.

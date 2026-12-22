@@ -1,96 +1,69 @@
-Part of [the editing plan](README.md).
+# The surface
 
-# Scope
+## What & why
 
-The row and its verbs at the file altitude: create, rename, delete, duplicate, the enabled/disabled toggle, the malformed row's free-text field and its **Correct**, and how pending structural change is drawn. Out of scope: reordering's interaction ([reordering.md](reordering.md)), the destructive save's confirmation ([destructive-save.md](destructive-save.md)), and the three-band frame [file.md](../file.md) already established.
+A user changes variables in several ways, and every change waits for the save. Until then the screen and the file differ. A change that does not show leaves the user guessing what the save will do. A name the file cannot hold is cheapest to correct while it is typed.
 
-# What exists
+This plan is what each verb does to a row, when a name is refused, and what stands between a change and its save. These plans hold what lies beside it.
 
-The editor draws one row per variable: the key as static text, a masked value with a reveal toggle, and an **Edit** button that swaps the value for an input. Reveal and edit write to separate state, and only the edit map feeds the dirty count and the save payload — the rule [screens.md](../../screens.md) holds with the most evidence behind it.
+- [draft.md](draft.md) holds the pending state and the edit list derived from it.
+- [reordering.md](reordering.md) holds moving a row.
+- [destructive-save.md](destructive-save.md) holds the confirmation.
+- [row-density.md](row-density.md) holds where each verb sits and how each kind of row is drawn.
+- [value-as-button.md](value-as-button.md) holds the value's own control.
+- [file.md](../file.md) holds the frame around the rows.
 
-Nothing creates, deletes, renames, duplicates or toggles. Malformed lines and duplicate keys are reported as notices above the rows.
+## Approach
 
-# Approach
+### The change count
 
-## One pending model for every verb
+Every verb changes the [draft](draft.md), and nothing reaches disk until save. The footer counts the operations of the edit list. A created row, a removed row, a renamed key, a toggled row and a changed value each count one. A new order counts one, however many rows moved.
 
-The editor holds a **draft**: the rows as the user has arranged them, derived from the opened view and mutated locally by every verb. Nothing reaches disk until save.
+### The verbs on a row
 
-The draft is a list of entries carrying `{ id, key, value?, disabled, removed, created, malformedText? }`, and the **edit list sent at save is derived from the difference** between the draft and the view it started from, rather than accumulated as the user works. Deriving it is what makes the surface's undo trivial — undo is a state change in the draft, not a compensating operation — and it means a user who edits a value and then edits it back sends nothing, which is correct and would take explicit cancellation to achieve under accumulation.
+- **Rename.** The key becomes an input in place, until that input loses focus.
+- **Comment out** and **Uncomment.** The row's disabled state is flipped. Its value stays masked and revealable, because a commented-out variable is still a secret.
+- **Delete.** The row stays in the list, marked, until the save. The mark shows what will happen, and its **Undo** is the way back. A created row is simply dropped, because nothing on disk is involved.
+- **Duplicate.** A new row appears directly after the source, with its value and disabled state. Its key is a free one derived from the source's ([draft.md](draft.md)). The key is legal on arrival, so a duplicate never starts in an error state.
+- **Add variable.** A control at the end of the list appends an empty row.
 
-**Reveal stays outside the draft**, in its own map, exactly as today. The rule that revealing is never an edit is the one with a shipped-defect behind it, and a larger vocabulary is precisely when it gets broken.
+An unnamed new row is called *not named yet*, or by its number when there are several. Once a key is typed, the row is called by that key. So the inputs of several new rows can be told apart.
 
-The dirty count now counts **changes** rather than edited values: a created row, a removed row, a renamed key, a toggled row and a changed value each count one.
+### Keys
 
-## The verbs on a row
+A created or renamed key is checked as the user types, against the rule for a key in [model.md](model.md). An invalid key marks its input `aria-invalid`, states why on the row, and disables the save. The boundary would refuse the whole list, and pressing save is a poor way to discover that.
 
-**Edit a value** — unchanged: press Edit, the masked value becomes an input holding the revealed plaintext.
+A duplicate key is not an error. A notice above the rows names the keys the opened file defines more than once. It says that both lines are kept, because tools disagree about which wins. A duplicate made in the editor is allowed too, and the notice names it once the save has landed.
 
-**Rename** — the key becomes editable in place. Reached from the row's overflow menu rather than a control in the row, which [row-density.md](row-density.md) owns; not offered on a created row, whose key is already an input.
+### The malformed row
 
-**Toggle enabled/disabled** — a switch on the row, labelled by what the row *is* rather than by what pressing it does, with its state in `aria-checked`. A disabled row is drawn at reduced emphasis with its key struck through, so the file's shape is readable at a glance. **Its value stays masked and revealable** — a commented-out variable is still a secret.
+A malformed line keeps its place in the list, and its raw text is corrected there.
 
-**Delete** — reached from the overflow menu, below a separator and styled as destructive ([row-density.md](row-density.md)). Marks the row removed. It stays in the list, struck through and dimmed, with its verbs replaced by a single **Undo**. It is not hidden: a list that silently drops rows shows neither what will happen nor a way back, and the confirmation this product puts in front of destruction lives at the save ([destructive-save.md](destructive-save.md)), which is only honest if the user can see what they are about to destroy.
+**Correct** checks the text for the shape `NAME=value`, with an optional `export` and a valid key. On success the row becomes an ordinary variable row, and the save sends the text for the model to parse. On failure the row says that the text still is not a variable and shows the shape one takes. Seal never guesses.
 
-**Duplicate** — reached from the overflow menu. Inserts a new row directly after the source, carrying its value and disabled state, with a key derived by suffixing `_COPY` and, if that is taken, `_COPY_2` upward until it is free. A duplicate arrives with a **legal key** rather than an empty one, because arriving invalid would make the surface's first act after a duplicate be an error state.
+Text typed into the row is not a change until **Correct** accepts it. It does not count in the footer, and a save drops it.
 
-**Add** — a control at the end of the row list appends an empty row with its key input focused. A created row's key and value are both plain inputs; there is nothing to reveal because there is no stored secret behind it.
+Deleting the row is the only way to remove a line Seal cannot parse. The row itself is the notice, because the user sees the line and can act on it.
 
-## What a row must not do
+### The states around a save
 
-**A created or renamed key is validated as the user types**, against the same rule the model applies: non-empty, no whitespace, no `#`. An invalid key marks its input `aria-invalid`, states why beside it, and **disables the save** — the boundary would refuse the whole list, so letting the user press save to discover that would spend a round trip and a confirmation on a preventable error.
+- **All rows marked for deletion.** Every row is struck through and the save is enabled. This is not an empty state, because the file still holds those variables until the save lands.
+- **Saving.** The save is disabled until the write returns.
+- **Save refused.** The draft survives, except when the refusal locks the application ([file.md](../file.md)).
 
-**A duplicate key is not an error.** The file may legitimately hold one, the model preserves both, and the existing notice already explains that tools disagree about which wins. Creating one is allowed and the notice covers it.
+Every other state of the surface belongs to [file.md](../file.md).
 
-## The malformed row
+## Steps
 
-A malformed line is drawn as a row in its place in the list, showing its raw text in a full-width monospace input, with **Correct** beside it. Correct parses the current text and, on success, replaces the row with an ordinary variable row. On failure it says the text is still not a variable and shows the shape one takes — the refusal is local to the row, so a user is never taken to a global banner for something they can fix where they are standing.
-
-The row can also be **deleted** like any other, which is the only way to remove a line Seal cannot parse.
-
-The notice counting unparseable lines is **withdrawn**: it existed because the lines were invisible, and a count of things the user can now see and act on is noise.
-
-## How the verbs are presented
-
-This plan fixes what each verb *does*. Which of them hold a slot in the row and which collapse into an overflow menu is [row-density.md](row-density.md)'s, taken after the vocabulary was built and driven: the row keeps reveal, Edit and the switch, and everything else lives behind one menu.
-
-## Every state the surface can occupy
-
-The rule the altitude established holds: states are the same surface, not different screens.
-
-- **Empty** — a file with no variables draws the **add row control alone**, in the row region, rather than the current bare sentence. The one thing possible is the one thing offered, which is the shape the repositories grid settled on for its own empty state.
-- **One / populated** — the ordinary list.
-- **Excessive** — unchanged from [file.md](../file.md)'s three-band frame: the rows are the only scrolling region and the footer is pinned, so the save control stays reachable at any variable count.
-- **All rows removed** — every row struck through, the save enabled, and the count stating what will be destroyed. Not an empty state: the file still holds those variables until the save lands.
-- **Loading / error / unavailable** — unchanged, and owned by [file.md](../file.md).
-
-# What was built
-
-All of the Approach, with the interface suite at **233 tests**.
-
-Three guards were confirmed non-vacuous by reintroducing the exact defect each prevents:
-
-- **Making reveal write into the draft** — the shape a surveyed product shipped, and the rule with the most evidence behind it — fails 5.
-- **Dropping the key validation from the save's disabled condition** fails 1.
-- **Making delete drop the row immediately** rather than marking it fails 1.
-
-## Two findings from building it
-
-**A guard that read as load-bearing was unreachable, and the attempt to prove it non-vacuous is what exposed that.** The derivation anchors each created row to the last row from the *opened view*, and it carried a check that the anchor was a known id — protecting against anchoring an insert to another created row's negative draft id, which the boundary would refuse. Removing that check failed nothing, across three deliberately-strengthened attempts. The reason is structural: a created row `continue`s before the anchor is updated, so the anchor can only ever hold an id the view supplied, and the check could never fire. It is removed rather than left in place, because unreachable code that reads as a safety check sends the next reader to test what never runs.
-
-The ordering it produces is the part worth stating: consecutive inserts sharing one anchor each land immediately after it, so they are emitted **in reverse** to come out in the order the user arranged them. That is asserted directly rather than left to be rediscovered.
-
-**Every created row shared one accessible name**, found when a test could not distinguish two of them. A screen-reader user met the same defect: several rows called *Name for the new variable* with nothing to tell them apart. The name now carries the key once typed, and an ordinal while the row is still unnamed — for both the key field and the value field, since the value field had the same failure through `Value for ${key}` with an empty key.
-
-# Steps
-
-- [x] The draft model, with the edit list derived by difference and reveal held outside it.
-- [x] The row verbs: rename, toggle, delete with undo, duplicate, add.
+- [x] The change count in the footer.
+- [x] The row verbs: edit, rename, comment out, delete with undo, duplicate, add.
 - [x] Key validation as typed, blocking the save.
-- [x] The malformed row with its free-text field and Correct.
-- [x] The empty state as the add control.
-- [x] Tests, with the reveal-is-not-an-edit rule re-asserted across the new verbs.
+- [x] The malformed row with its text input and Correct.
+- [x] Tests, with the rule that revealing is not an edit asserted across the verbs.
+- [ ] A duplicate that carries a value nobody revealed. The new row starts with an empty value, and nothing says so.
+- [ ] Focus moved into the input that Add, Rename and Edit open.
 
-# Open threads
+## Open threads
 
-- Nothing yet.
+- A rename is unremarkable inside the file and consequential outside it, because nothing that reads the variable knows it moved. Whether the surface should say so wants a real user meeting the case.
+- Whether the duplicate-key notice should count a commented-out variable. It does, although no tool reads that line.

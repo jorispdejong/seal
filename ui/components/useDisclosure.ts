@@ -1,14 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function useDisclosure() {
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLSpanElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-
-  const dismiss = useCallback(() => {
-    setOpen(false);
-    trigger.current?.focus();
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -33,5 +28,5 @@ export function useDisclosure() {
     };
   }, [open]);
 
-  return { open, setOpen, wrapper, trigger, dismiss };
+  return { open, setOpen, wrapper, trigger };
 }

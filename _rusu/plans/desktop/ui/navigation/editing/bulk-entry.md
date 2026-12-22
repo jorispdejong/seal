@@ -17,7 +17,7 @@ These constraints bind any solution.
 
 ## Steps
 
-- [ ] Research solution directions
+- [ ] Research solution directions.
 
 ## Open threads
 

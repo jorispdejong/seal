@@ -1,93 +1,65 @@
-Part of [the editing plan](README.md).
+# The row's density
 
-# Scope
+## What & why
 
-**How the row presents its vocabulary**, once it has one: which operations hold a slot, which collapse, how the set is reached by keyboard, and how the four kinds of row read as one surface. Out of scope: what the operations *do* ([surface.md](surface.md)), what crosses the boundary ([boundary.md](boundary.md)), and the save's confirmation ([destructive-save.md](destructive-save.md)) — this plan moves controls, never behaviour.
+A row can be revealed, edited, renamed, commented out, duplicated, moved and deleted. Drawn side by side, those controls have no hierarchy, and a destructive verb sits one misclick from a benign one. That misclick can cost a secret that exists nowhere else.
 
-# What exists
+The cost also repeats per variable. With a handful of tab stops in every row, a file of hundreds of variables puts thousands of them between the top of the file and the save.
 
-Eight controls side by side in every ordinary row: reveal, Edit, Rename, the enabled switch, Duplicate, Move up, Move down, Delete. It got the vocabulary working and driven, and it is not a design. Three findings in [_docs/row-density-research.md](_docs/row-density-research.md) indict it directly:
+This plan is how the row presents its vocabulary: which operations hold a slot, how the set is reached by keyboard, and how the kinds of row read as one surface. What the operations do belongs to [surface.md](surface.md), and the value's own control to [value-as-button.md](value-as-button.md).
 
-- **Carbon's threshold is three.** Three or more row actions belong in an overflow menu; we have eight.
-- **A destructive verb sits permanently beside benign ones.** Delete is one misclick from Edit and Duplicate, and its consequence here is a secret that exists nowhere else.
-- **Seven controls per row is seven tab stops per row.** At the four hundred variables [file.md](../file.md) measured, that is **2,800 tab stops** between the top of the file and the save control.
+## Approach
 
-# Approach
+### The value and one menu
 
-## Three in the row, everything else in one menu
+An ordinary row holds the value and one overflow menu, and no other control. The menu holds everything else in this order: **Rename**, **Duplicate**, **Comment out** or **Uncomment**, **Move up**, **Move down**, **Move to top**, **Move to bottom**, a separator, and **Delete** styled as destructive.
 
-The row keeps exactly three interactive things, chosen by frequency and by whether they are commands at all:
+Nothing virtualizes ([file.md](../file.md)), so a control added to the row is first measured at hundreds of rows.
 
-- **The reveal control**, inside the value. The row's most-used affordance and the reason the surface exists.
-- **Edit**, the dominant verb, fully reversible before a save.
-- **The enabled/disabled switch**, at the trailing edge. It stays because it is a **state, not a command**: a stateful control inside a menu hides the row's own condition, and the switch is how a user reads the file's shape at a glance.
+Commenting out is a state as well as a command. So the row itself shows the state, and the menu item is a switch whose `aria-checked` says whether the variable is commented out.
 
-Everything else collapses into **one overflow menu** per row — Atlassian's rule that a row carries exactly one action button, which is also what keeps movement from becoming a second cluster beside the first. Its order:
+The menu is the shared `Overflow` component, on [the disclosure primitive](../disclosure-primitive.md). A user learns the gesture once, and it works on every tile and row in the product.
 
-**Rename**, **Duplicate**, **Move up**, **Move down**, **Move to top**, **Move to bottom**, then a separator, then **Delete** as the destructive item.
+### The row's controls are one toolbar
 
-The two absolute moves are new, and they are cheap rather than clever: the model's `Reorder` already carries a full permutation, so *to top* is the same operation with a different index. They exist because movement reads better as a named outcome than as repeated arrow presses.
+The value and the menu form a `role="toolbar"` with one tab stop. Tab moves between rows, and Left and Right move within one and wrap at the ends. Home and End reach the first and last control. Entering a toolbar lands on the control last focused there, or on the first. The items of an open menu are controls of the toolbar too, so the same keys reach them.
 
-**The menu is [the disclosure primitive](../disclosure-primitive.md)'s fifth caller, and the `Overflow` component's fourth**, not a new thing. It is the same vertical-ellipsis trigger the repository tile and the file row already carry, with the same `aria-expanded`, the same Escape and outside-click dismissal, the same focus return, and the same `overflow__danger` treatment for the destructive item. A user learns the gesture once and it works everywhere; a second menu component would re-open the divergence [disclosure-primitive.md](../disclosure-primitive.md) closed.
+Left and Right stay with the caret while an input in the toolbar has focus. Home and End leave that input for the ends of the toolbar.
 
-## The row is one tab stop
+A key input sits outside the toolbar and is a tab stop of its own. So a row being named or renamed has two, and a malformed row has one for each of its controls.
 
-The row's controls form a **toolbar**: `role="toolbar"`, one element in the tab order, arrow keys moving between the controls inside it. Home and End reach the ends. This is Primer's `ActionBar` pattern, adopted for the reason the measurement gives rather than for fidelity — it takes four hundred variables from 2,800 tab stops to 400, and it is what makes the keyboard path to the footer usable at all.
+### Every control is visible at rest
 
-Tabbing therefore moves *between rows*; arrows move *within* one. Entering a row's toolbar focuses the control that was last focused there, or the first if none was — the roving-tabindex convention, so returning to a row does not always land on reveal.
+Hover changes emphasis and never existence. Hover-only functionality fails WCAG 2.1.1 and does not exist on touch.
 
-## What may never be hidden
+Every interactive target is at least 24 by 24px (WCAG 2.5.8). The menu's trigger is held to it explicitly, because a dense row is where icon buttons shrink below it.
 
-**Nothing is revealed by hover.** The obvious cure for clutter is to show the controls only on hover, and it is unavailable: hover-only functionality fails WCAG 2.1.1, does not exist on touch, and is what makes a surface undiscoverable in the first place. Hover and focus adjust **emphasis**, never existence — every control stays in the document, focusable and tappable, and each `:hover` rule is mirrored by `:focus-visible`.
+### The kinds of row, in one language
 
-Every interactive target is at least **24×24px** (WCAG 2.5.8), which the icon-only trigger must be held to explicitly since that is exactly where dense rows ship 16px hit areas.
+- **Ordinary.** The key, the masked value and the menu.
+- **Disabled.** The same, with the key struck through and drawn fainter, so the file's shape is readable at a glance. Dimming usually says that a control is unavailable. Here it states a fact about the file, because the variable is inactive in it.
+- **Being edited or renamed.** The row takes a raised background, so a user can see that it is editable.
+- **Created.** Key and value are both plain inputs, because there is no stored secret behind them. The menu has no Rename, because the key already is an input.
+- **Marked for deletion.** The key is struck through on the danger surface. The row states that it will be deleted on save, and a single **Undo** takes the place of its controls.
+- **Malformed.** The raw text sits in an input across the row, with **Correct** and **Delete** beside it. Two actions stay inline, and a third would move them into a menu.
 
-## The four kinds of row, in one language
+### The row's own geometry
 
-- **Ordinary** — key, masked value with reveal, Edit, switch, menu.
-- **Disabled** — the same, switch off, key struck through at reduced emphasis. Its value stays masked and revealable, because a commented-out variable is still a secret. The research warns that *off* must not be styled as *disabled*; here the dimming is correct because the row genuinely is inactive **in the file** — it states a fact rather than a permission, which is the one case the rule exempts.
-- **Being edited or renamed** — the row **looks different**, not merely holds a different child: it carries an edit treatment so a user can see what is editable. NN/g's rule, and the thing that keeps an edit from happening by accident.
-- **Created** — key and value both inputs, no reveal (there is no stored secret behind it), and no Rename in the menu since the key is already an input.
-- **Marked for deletion** — struck through, its controls replaced by a single **Undo**. Unchanged; it stays in the list rather than vanishing.
-- **Malformed** — raw text, **Correct**, and delete. Below the collapse threshold, so it keeps its controls inline; it inherits these rules if it ever grows a third.
+The row is one line of at least 44px. The key has a fixed column of 230px and truncates with an ellipsis. The value takes the space that remains, and the menu is sized to its content.
 
-## The row's own geometry
+A short mask sits in a value column wide enough for a connection string, so the column looks empty. The width is reserved, so revealing a value does not reflow the row. A value longer than the column truncates.
 
-The row is a **three-column grid** — the key at `minmax(6rem, 18rem)`, the value filling what remains, the controls sized to their content — rather than a flex row. Flex let the key win the negotiation at `flex: 1`, taking 355px and squeezing the controls into a column they stacked inside. The key now truncates with an ellipsis instead.
+Below 40rem the row stacks, with the key on its own line and the value and menu beneath. Nothing scrolls sideways.
 
-**The value column looks empty and is not.** A masked value is eight dots in a column wide enough for a connection string, which reads as wasted space until a value is revealed into exactly that space and the row does not reflow. The width is reserved rather than spare.
+## Steps
 
-**Below 40rem the row stacks** — key on its own line, controls beneath — rather than wrapping. Wrapping is what a flex row does on its own and it produced a four-line row; stacking is two lines and deliberate. The threshold is where a sixty-character key plus a value plus three controls stops fitting, measured rather than chosen.
-
-# Steps
-
-- [x] The overflow menu as `Overflow`'s fourth caller, carrying rename, duplicate, the four moves and the destructive delete.
-- [x] The row as a toolbar with one tab stop and roving focus.
+- [x] The overflow menu, carrying every verb but reveal and edit.
+- [x] The toolbar with one tab stop and roving focus.
 - [x] The edit-mode treatment, and the target-size floor on the trigger.
-- [x] Tests, including the tab-stop count and that nothing depends on hover.
+- [x] Tests, including the tab-stop count and that the destructive verb stays out of the row.
+- [x] A driven run that measures the row's height, stacking and target sizes in the real window.
+- [ ] The deletion mark and its Undo on a malformed row. The row is drawn unchanged, although the save removes it.
 
-# What was built
+## Open threads
 
-All of the Approach. The interface suite is **252 tests**, and a driven scenario of its own (`bun run e2e:density-row`) measures the row in the real window.
-
-**The redesign's central claim is measured rather than argued: a row went from 192px to 66px.** At sixty variables in a 640px viewport, every row rendered **192px tall — four lines** — because the controls could not fit across and stacked. After the collapse and the grid it is **66px, one line**, at every window width tested. That measurement is the reason this pass existed, and it was not visible from the code: every unit test passed while each row was four lines tall.
-
-The layout fix was not the collapse alone. The row was `display: flex` with the key at `flex: 1`, which let the key take 355px and squeezed the controls into a 208px column they then stacked inside. It is now a **two-column grid** — `minmax(6rem, 16rem)` for the key, the rest for the controls — so the key truncates with an ellipsis rather than winning the negotiation.
-
-**A measurement trap is worth recording**, because it made the first fix look wrong: the window is sized in CSS pixels but the display is 2×, so `setWindowSize(1280, 720)` yields a **640px viewport**. A test that believes it is measuring a wide window is measuring a narrow one, and the "900px" case was really 450px.
-
-**Three defects were found by looking at the running application, after every measurement passed.** This is the pass [surface-audit.md](../../../../../conventions/surface-audit.md) exists for, and it caught what the numbers could not:
-
-- The **malformed row** put its text field in a narrow column, `Correct` across the full width, and `Delete` wrapped onto a line of its own. It is now a two-column grid like every other row.
-- The **value looked stranded** — a small dot cluster adrift in a wide gap. The CSS selector for it named `.secret` while the component renders `.secret-value`, so the rule had never matched anything. Confirmed correct only by revealing a value and seeing it fill the space.
-- The **narrow-window stack did not exist**, so a row wrapped to four lines at a 450px viewport.
-
-Four guards were confirmed non-vacuous:
-
-- **Putting Delete back in the row** fails the destructive-separation check, which asserts that no control in the row carries a delete name.
-- **Removing the roving tabindex**, so every control is a tab stop, fails the one-tab-stop check.
-- The driven set fails on **row height** if the grid is reverted, and on **target size** if the 1.75rem floor is dropped.
-
-# Open threads
-
-- Whether **Edit** should also collapse, leaving reveal, switch and menu. Cleaner by count; buries the product's primary verb one click deeper. Built with Edit in the row, and worth revisiting against a real user rather than an argument.
+- Whether Home and End should move the caret while a value is being edited, as Left and Right do.

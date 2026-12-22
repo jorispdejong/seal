@@ -116,7 +116,7 @@ describe("EnvEditor", () => {
     const user = userEvent.setup();
     setup();
 
-        const field = await openValue(user, "API_KEY");
+    const field = await openValue(user, "API_KEY");
     await user.clear(field);
     await user.type(field, "rotated");
 
@@ -127,7 +127,7 @@ describe("EnvEditor", () => {
     const user = userEvent.setup();
     const { onSave } = setup();
 
-        const field = await openValue(user, "API_KEY");
+    const field = await openValue(user, "API_KEY");
     await user.clear(field);
     await user.type(field, "rotated");
     await user.click(screen.getByRole("button", { name: "Save and seal" }));
@@ -141,7 +141,7 @@ describe("EnvEditor", () => {
     const user = userEvent.setup();
     const { rerender, saved } = setup();
 
-        const field = await openValue(user, "API_KEY");
+    const field = await openValue(user, "API_KEY");
     await user.clear(field);
     await user.type(field, "rotated");
     await user.click(screen.getByRole("button", { name: "Save and seal" }));
@@ -182,7 +182,7 @@ describe("EnvEditor", () => {
     const user = userEvent.setup();
     setup();
 
-        const field = await openValue(user, "API_KEY");
+    const field = await openValue(user, "API_KEY");
 
     expect(field).toHaveAttribute("spellcheck", "false");
     expect(field).toHaveAttribute("autocomplete", "off");
@@ -750,7 +750,7 @@ describe("EnvEditor: a save that destroys", () => {
     const user = userEvent.setup();
     const { onSave } = setup();
 
-        const field = await openValue(user, "API_KEY");
+    const field = await openValue(user, "API_KEY");
     await user.clear(field);
     await user.type(field, "rotated");
     await user.click(screen.getByRole("button", { name: "Save and seal" }));
@@ -812,17 +812,6 @@ describe("EnvEditor: reordering", () => {
     await user.click(screen.getByRole("button", { name: "More actions for API_KEY" }));
     expect(screen.getByRole("button", { name: "Move up" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Move down" })).not.toBeInTheDocument();
-  });
-
-  it("omits a move that cannot happen rather than disabling it", () => {
-    setup();
-
-    expect(
-      screen.queryByRole("button", { name: "Move DATABASE_URL up" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Move API_KEY down" }),
-    ).not.toBeInTheDocument();
   });
 
   it("moving a row back where it started leaves nothing to save", async () => {

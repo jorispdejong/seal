@@ -126,11 +126,10 @@ export function App() {
   }
 
   function fail(doing: string, error: unknown, resume?: Resume) {
-    if (ipc.isCommandError(error) && error.kind === "locked") {
-      relock(resume);
-      return;
-    }
-    if (ipc.isCommandError(error) && error.kind === "notOpen") {
+    if (
+      ipc.isCommandError(error) &&
+      (error.kind === "locked" || error.kind === "notOpen")
+    ) {
       relock(resume);
       return;
     }
@@ -191,7 +190,6 @@ export function App() {
   async function refreshAndReconcile() {
     reconcile(await refresh());
   }
-
 
   const reobserve = useCallback(async (openPath: string | null) => {
     try {

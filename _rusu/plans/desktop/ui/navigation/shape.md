@@ -1,68 +1,60 @@
-Part of [the navigation plan](README.md).
+# The visual language
 
-# Scope
+## What & why
 
-The **shared visual language** every surface in the interface draws from: the corner radius, the type scale, the row metrics, the elevation and surface treatment, the spacing rhythm, and the colour tokens the themes resolve. Out of scope: what any individual surface arranges out of them, which colour each token is set to ([palette.md](palette.md)), and the theme switching mechanism itself ([theme.md](theme.md)).
+Every surface repeats the same visual constants. A constant repeated per rule drifts apart, and a colour repeated per rule cannot be resolved per theme.
 
-# What & why
+This plan is the visual language every surface draws from, which is the typefaces, the type scale, the corner radius, the row metrics, the elevation, and the rule that colour is always a token. What a surface arranges out of them belongs to the plan of that surface, which colour each token holds to [palette.md](palette.md), and how a theme is chosen to [theme.md](theme.md).
 
-The interface's visual constants must live in one place and be referenced everywhere rather than repeated per rule. That is what [theme.md](theme.md) needs in order to resolve a colour per theme at all, and it is what lets the product owner restate the whole visual language by changing a token block rather than every surface.
+## Approach
 
-# Approach
+The constants are tokens in one block at the top of the stylesheet.
 
-## The radius scale
+### The typefaces
 
-Radii are tokens, not literals, and they collapse to three values across four names:
+Geist sets prose, and Geist Mono sets everything the machine owns, which is paths, filenames, variable names and values. The split is a rule and not a preference. A filename set in the same face as a sentence invites a reader to read it as one.
 
-- `--radius-sm` (`2px`) — the smallest interactive things: checkboxes and inline controls.
-- `--radius-md` and `--radius-lg` (`3px`) — buttons, inputs, popovers, menus, alerts, and rows that are themselves targets. This is the interface's default radius.
-- `--radius-xl` (`6px`) — the largest surfaces: dialogs.
+Both faces are vendored as `woff2` in `ui/fonts/`, because the application is offline and [the CSP](../../shell.md) blocks every external resource. The SIL Open Font License text sits beside them.
 
-**There is no pill anywhere in the application.** A fully rounded shape reads as a badge, and the state language says states with a bar in the row's own margin rather than with a badge inside it — so a pill would be a second, competing vocabulary for the thing the design is most careful about.
+### The type scale
 
-Nothing in the interface uses a literal radius. A surface that needs one it does not have gets a token, not a one-off value.
+- `--text-sm` (`11.5px`) for paths.
+- `--text-note` (`13px`) for secondary prose and most controls.
+- `--text-base` (`14px`) for body, over `--leading-body` (`22px`).
+- `--text-row` (`13.5px`) for the file line, the variable line and buttons.
+- `--text-md` (`17px`) for dialog and section headings.
+- `--text-lg` (`22px`) for a repository name, tracked at `--tracking-name` (`-0.02em`).
 
-The one exception is a shape that is *definitionally* round rather than rounded — the circular icon buttons carrying the toggletip and overflow triggers keep `border-radius: 50%`, because they are circles and a token would make them squircles.
+### The radius scale
 
-## The type scale
+- `--radius-sm` (`2px`) for checkboxes, icon buttons and other small inline controls.
+- `--radius-md` and `--radius-lg` (`3px`) for buttons, inputs, popovers, menus, notices and dialogs.
 
-**Geist for prose, Geist Mono for everything the machine owns** — paths, filenames, variable names, hex values, and the tracked section labels. The split is the rule rather than a preference: a filename set in the same face as a sentence invites a reader to read it as one, and every string in this product that a machine will match on is set in the mono.
+A surface that needs another radius gets a token. The exceptions are shapes that are definitionally round, which take `50%`. They are the triggers of the toggletip and the overflow menu, and the dots of the unlock screen.
 
-Eight sizes, each with one job: `--text-xs` (`10.5px`, tracked `0.18em`) for section labels, `--text-sm` (`11.5px`) for repository paths, `--text-note` (`13px`) for secondary prose and menu items, `--text-base` (`14px`) for body over `--leading-body` (`22px`), `--text-row` (`13.5px`) for the file line and the variable line, `--text-md` (`17px`) for dialog and section headings, `--text-lg` (`22px`) for a repository name, and `--text-xl` (`36px`) for the largest heading the application draws.
+Every other shape takes a corner from the scale, so none is a pill. A pill reads as a badge. The state language says a state with a bar in the row's margin, and a badge would be a second vocabulary for the same thing.
 
-Tracking is a token too: display sizes take `--tracking-display` (`-0.035em`), a repository name `--tracking-name` (`-0.02em`), and small-caps labels `--tracking-label` (`0.18em`).
+### The row metrics
 
-Both faces are **vendored as `woff2`** into `ui/fonts/` rather than fetched — the application is offline and [the CSP](../../shell.md) blocks every external resource — with the SIL Open Font License text carried beside them.
+The row heights are the tokens `--row-file` (`46px`), `--row-repo` (`72px`) and `--row-var` (`44px`). A surface that invents its own height breaks the rhythm the state bar depends on. The state bar is `--bar` (`3px`) wide and `--bar-rest` (`22px`) tall at rest. The window gutter is `--gutter` (`28px`).
 
-## The row metrics
+### Colour is tokens all the way down
 
-The three row heights the interface repeats are tokens, because a surface that invents its own breaks the rhythm the state bar depends on: `--row-file` (`46px`), `--row-repo` (`72px`), `--row-var` (`44px`). The state bar is `--bar` (`3px`) wide and `--bar-rest` (`22px`) tall at rest. Icons are `16px` on a `20` grid at `1.8` stroke, and the window gutter is `--gutter` (`28px`).
+Every colour is a token, and no rule names a hex value. The tokens are semantic, such as `--raised` and not `--grey-900`, so a theme can invert the scale without any rule reading backwards.
 
-## Colour is tokens all the way down
+### Elevation
 
-Every colour the interface draws is one of a fixed set of semantic tokens, declared once and resolved per theme in [theme.md](theme.md). No rule names a hex value. Which colour each token holds, and the rule governing where each may appear, is [palette.md](palette.md)'s.
+A raised surface sits on the page with a border and no shadow. A floating surface, which is a menu, a popover or a dialog, carries `--shadow`, the one shadow in the application. It is one value across both themes, because the floating surface's border is what separates it from the page and the shadow only softens that.
 
-The tokens are **semantic rather than literal**: `--surface` rather than `--grey-900`, so a theme can invert the scale without every rule reading backwards. This is the property that makes a light theme possible at all without rewriting every rule.
+## Steps
 
-## Elevation
+- [x] The radius scale, the type scale and the row metrics as tokens.
+- [x] Every colour as a semantic token.
+- [x] The two elevation levels with one shadow.
+- [x] The two typefaces vendored in the bundle.
+- [ ] Values in Geist Mono. A second rule for the value's text in the stylesheet sets the platform's mono face, so a value differs from the name beside it.
 
-Two levels and no more. A **raised** surface (rows, alerts, the toolbar) sits on the page background with a border and no shadow. A **floating** surface — a menu or a popover, and nothing else — carries `--shadow`, the one shadow in the application. It is a single value across both themes because the floating surface also carries a full-strength border, which is what actually separates it from the page; the shadow only softens the separation, so a shadow tuned per theme would be tuning something the border already does.
+## Open threads
 
-## What this does not change
-
-The layout of any surface, the copy on any control, and the behaviour of anything. This is the token layer only; a change here is visible everywhere and semantic nowhere.
-
-# What exists
-
-All of the Approach, in the stylesheet's token block and applied through it. Every radius in the interface is one of the tokens or the deliberate `50%`, every colour is a semantic token, and the two typefaces load from the bundle in a build with no network.
-
-# Steps
-
-- [x] Establish the radius scale as tokens and replace every literal radius.
-- [x] Replace every hardcoded colour with a semantic token.
-- [x] Establish the two elevation levels with a tokenised shadow.
-- [x] Collapse the radii, add the type and row-metric scales, and vendor the two typefaces.
-
-# Open threads
-
-- The vendored `woff2` files carry the Latin and Latin-Extended subsets only. A path or a variable name outside those ranges falls back to the platform face, which is correct behaviour but has not been seen.
+- The vendored `woff2` files carry the Latin and Latin-Extended subsets only. A path or a variable name outside those ranges falls back to the platform face. How that looks beside Geist is unknown.
+- Several rules state a font size of their own between two steps of the scale. Whether each earns its place or belongs on the scale is not settled. The row of the [manage surface](manage-surface.md) has the same question, because its `40px` is not one of the row tokens.
