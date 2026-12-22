@@ -4,12 +4,16 @@
     "bun.lock": "40cd3f67e2e44b529590db3ede8868c7fd0eaa6c"
   },
   "docs.md": {
-    "CONTRIBUTING.md": "40cd3f67e2e44b529590db3ede8868c7fd0eaa6c",
+    "CONTRIBUTING.md": "5f16e2deb73c549215bfdf1a27f22c4ddf77885b",
     "LICENSE-APACHE": "82a179cb55c8522f8a05dc3055d4a35546502551",
     "LICENSE-MIT": "82a179cb55c8522f8a05dc3055d4a35546502551",
-    "README.md": "1b712f49421b8ded26e93723af8c503996364d34",
+    "README.md": "5f16e2deb73c549215bfdf1a27f22c4ddf77885b",
     "SECURITY.md": "82a179cb55c8522f8a05dc3055d4a35546502551",
-    "docs/RELEASING.md": "1b712f49421b8ded26e93723af8c503996364d34"
+    "docs/RELEASING.md": "5f16e2deb73c549215bfdf1a27f22c4ddf77885b"
+  },
+  "formatting.md": {
+    "scripts/hooks/pre-commit": "5f16e2deb73c549215bfdf1a27f22c4ddf77885b",
+    "scripts/install-hooks.sh": "5f16e2deb73c549215bfdf1a27f22c4ddf77885b"
   },
   "packaging.md": {
     ".github/workflows/release.yml": "1b712f49421b8ded26e93723af8c503996364d34",
