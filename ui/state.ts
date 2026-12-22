@@ -2,14 +2,6 @@ import type { FileView } from "./ipc";
 
 export type Condition = "broken" | "sealed" | "open" | "gone" | "unknown";
 
-export const CONDITION_LABELS: Record<Condition, string> = {
-  broken: "The seal broke",
-  sealed: "Sealed",
-  open: "Not sealed",
-  gone: "Gone from disk",
-  unknown: "Unknown",
-};
-
 export function conditionOf(file: FileView): Condition {
   if (file.alert) return "broken";
   if (file.state === "missing") return "gone";

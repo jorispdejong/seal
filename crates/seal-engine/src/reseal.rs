@@ -6,8 +6,6 @@ use age::secrecy::SecretString;
 use crate::format::{self, Classification};
 use crate::operations::{self, OperationError};
 
-pub const DEFAULT_ATTEMPTS: u8 = 3;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum FileState {
@@ -146,17 +144,18 @@ pub fn reseal_observed(
     prove_passphrase(to, work_factor)?;
     let planned = plan(paths)?;
 
+    let attempts = attempts.max(1);
     let mut report = Report::default();
     let candidates = [to.clone(), from.clone()];
 
     for path in planned {
-        match reseal_one(&path, &candidates, to, work_factor, attempts.max(1)) {
+        match reseal_one(&path, &candidates, to, work_factor, attempts) {
             Ok(state) => {
                 let converted = Converted { path, state };
                 settled(Settled::Converted(&converted));
                 report.converted.push(converted);
             }
-            Err((attempts, reason)) => {
+            Err(reason) => {
                 let unfinished = Unfinished {
                     path,
                     attempts,
@@ -177,27 +176,20 @@ fn reseal_one(
     to: &SecretString,
     work_factor: u8,
     attempts: u8,
-) -> Result<FileState, (u8, OperationError)> {
-    let mut last = None;
+) -> Result<FileState, OperationError> {
+    let mut remaining = attempts;
 
-    for attempt in 1..=attempts {
-        match attempt_once(path, candidates, to, work_factor) {
+    loop {
+        let error = match attempt_once(path, candidates, to, work_factor) {
             Ok(state) => return Ok(state),
-            Err(error) => {
-                let retryable = is_transient(&error);
-                last = Some(error);
-                if !retryable {
-                    break;
-                }
-                let _ = attempt;
-            }
+            Err(error) => error,
+        };
+
+        remaining = remaining.saturating_sub(1);
+        if remaining == 0 || !is_transient(&error) {
+            return Err(error);
         }
     }
-
-    let reason = last.unwrap_or(OperationError::Absent {
-        path: path.to_path_buf(),
-    });
-    Err((attempts, reason))
 }
 
 fn attempt_once(

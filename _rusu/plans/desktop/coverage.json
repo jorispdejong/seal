@@ -1,0 +1,54 @@
+{
+  "commands.md": {
+    "src-tauri/src/app.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/src/commands.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/src/error.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/src/lib.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/src/view.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/tests/commands.rs": "9dea5f8555fc7b830feb6c02f72802b67200a496",
+    "src-tauri/tests/lifetime.rs": "8bc270e38be09fb7e8bfa77d8ce9858025ffae5e"
+  },
+  "dotenv.md": {
+    "crates/seal-dotenv/Cargo.toml": "c748b3d474ea5a614da765fa854050eb14b5a7b1",
+    "crates/seal-dotenv/src/lib.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "crates/seal-dotenv/tests/roundtrip.rs": "75494f05c58e8772206909b06c3b1878b0d69088"
+  },
+  "file-operations.md": {
+    "src-tauri/src/app.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/src/commands.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/src/view.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/tests/commands.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  },
+  "first-open.md": {
+    "src-tauri/src/app.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/src/commands.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/tests/first_open.rs": "a0b3f33bc64a56a499060d82bb90794330e3227e",
+    "ui/App.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/App.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/components/SealMark.tsx": "4ff8769cbfce1de9afd8f1ac4c58f90011784b89",
+    "ui/ipc.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/Unlock.test.tsx": "4ff8769cbfce1de9afd8f1ac4c58f90011784b89",
+    "ui/screens/Unlock.tsx": "4ff8769cbfce1de9afd8f1ac4c58f90011784b89",
+    "ui/styles.css": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  },
+  "lifecycle.md": {
+    "src-tauri/src/lifecycle.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/tests/lifecycle.rs": "8bc270e38be09fb7e8bfa77d8ce9858025ffae5e",
+    "ui/App.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  },
+  "session.md": {
+    "crates/seal-session/Cargo.toml": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "crates/seal-session/src/clock.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "crates/seal-session/src/lib.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "crates/seal-session/tests/expiry.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  },
+  "shell.md": {
+    "src-tauri/Cargo.toml": "fc48741e20953ee3d195f734bdc5e6b65e1602ab",
+    "src-tauri/build.rs": "a0b3f33bc64a56a499060d82bb90794330e3227e",
+    "src-tauri/capabilities-e2e/e2e.json": "a0b3f33bc64a56a499060d82bb90794330e3227e",
+    "src-tauri/capabilities/default.json": "fc48741e20953ee3d195f734bdc5e6b65e1602ab",
+    "src-tauri/src/lib.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/src/main.rs": "4aeac63208911fc6b387d55db0896ab1e705e90a",
+    "src-tauri/tauri.conf.json": "fc48741e20953ee3d195f734bdc5e6b65e1602ab"
+  }
+}

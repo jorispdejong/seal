@@ -1,10 +1,6 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 
-/* Code is the one place a documentation site is most tempted to introduce a
-   second palette. These two carry the application's own values and colour only
-   what changes meaning: a comment, a string, and the rest is ink. */
-
 const ink = (name, type, fg, muted, accent, bg) => ({
   name,
   type,

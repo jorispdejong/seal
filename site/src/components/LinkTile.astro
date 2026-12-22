@@ -39,9 +39,6 @@ const { icon, title, href, cta } = Astro.props;
 </a>
 
 <style>
-  /* A tile sits on the page rather than inside a box. Four bordered cards on a
-     ground this quiet read as four panels of chrome competing with the words in
-     them; space and the rule above the group separate them just as well. */
   .tile {
     display: flex;
     flex-direction: column;
@@ -53,10 +50,6 @@ const { icon, title, href, cta } = Astro.props;
     transition: color 150ms ease;
   }
 
-  /* The whole tile is the link, so its hover state is the title and the call to
-     action together — with no border to take the accent, the type carries it,
-     which is the reason the call to action is inside the anchor rather than
-     beside it. */
   .tile:hover .tile__title {
     color: var(--sl-color-text-accent);
   }
@@ -85,8 +78,6 @@ const { icon, title, href, cta } = Astro.props;
     line-height: 1.6;
   }
 
-  /* Pushed to the tile's foot so every tile's call to action lines up whatever
-     the description's length. */
   .tile__cta {
     display: flex;
     align-items: center;

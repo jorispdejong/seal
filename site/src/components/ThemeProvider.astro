@@ -1,4 +1,3 @@
-{/* Inlined so the theme — and the control's icon — are correct before paint. */}
 <script is:inline>
   window.StarlightThemeProvider = (() => {
     let stored = null;
@@ -6,11 +5,6 @@
       stored = localStorage.getItem("starlight-theme");
     } catch {}
     const select = stored === "light" || stored === "dark" ? stored : "auto";
-    // The device decides, and light is what a device with no opinion gets —
-    // which is the application's own default. Asking the inverse question and
-    // falling back to dark is dark-first wearing an "auto" label: a machine
-    // reporting no preference, which is the common case, would be given the
-    // theme it never asked for.
     const resolved =
       select === "auto"
         ? window.matchMedia("(prefers-color-scheme: dark)").matches

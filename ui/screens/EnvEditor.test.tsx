@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EnvEditor } from "./EnvEditor";
 import { MASK } from "../format";
@@ -116,7 +116,7 @@ describe("EnvEditor", () => {
     const user = userEvent.setup();
     setup();
 
-        const field = await openValue(user, "API_KEY");
+    const field = await openValue(user, "API_KEY");
     await user.clear(field);
     await user.type(field, "rotated");
 
@@ -127,7 +127,7 @@ describe("EnvEditor", () => {
     const user = userEvent.setup();
     const { onSave } = setup();
 
-        const field = await openValue(user, "API_KEY");
+    const field = await openValue(user, "API_KEY");
     await user.clear(field);
     await user.type(field, "rotated");
     await user.click(screen.getByRole("button", { name: "Save and seal" }));
@@ -141,7 +141,7 @@ describe("EnvEditor", () => {
     const user = userEvent.setup();
     const { rerender, saved } = setup();
 
-        const field = await openValue(user, "API_KEY");
+    const field = await openValue(user, "API_KEY");
     await user.clear(field);
     await user.type(field, "rotated");
     await user.click(screen.getByRole("button", { name: "Save and seal" }));
@@ -182,7 +182,7 @@ describe("EnvEditor", () => {
     const user = userEvent.setup();
     setup();
 
-        const field = await openValue(user, "API_KEY");
+    const field = await openValue(user, "API_KEY");
 
     expect(field).toHaveAttribute("spellcheck", "false");
     expect(field).toHaveAttribute("autocomplete", "off");
@@ -445,6 +445,62 @@ describe("EnvEditor: an empty file", () => {
 
     expect(screen.getByRole("button", { name: "Add variable" })).toBeInTheDocument();
     expect(screen.queryByText(/defines no variables/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("EnvEditor, when a save renumbers the rows", () => {
+  const variable = (id: number, key: string) => ({
+    id,
+    key,
+    masked: MASK,
+    empty: false,
+    disabled: false,
+  });
+  const beforeSave = {
+    variables: [variable(1, "ONE"), variable(2, "TWO"), variable(3, "THREE")],
+  };
+  const afterDeletingOne: EnvView = {
+    ...file,
+    variables: [variable(1, "TWO"), variable(2, "THREE")],
+  };
+
+  it("never shows a revealed value on another variable after a save renumbers the rows", async () => {
+    const user = userEvent.setup();
+    const { onReveal, onSave, saved, rerender } = setup(beforeSave);
+    onReveal.mockImplementation(async (_row, key) => encode(`secret of ${key}`));
+
+    await user.click(screen.getByRole("button", { name: "Reveal value for TWO" }));
+    await screen.findByText("secret of TWO");
+    await menu(user, "ONE", "Delete");
+    await user.click(screen.getByRole("button", { name: /^Save/ }));
+    await user.click(screen.getByRole("button", { name: "Delete and save" }));
+    expect(onSave).toHaveBeenCalledOnce();
+    rerender(afterDeletingOne);
+
+    expect(screen.queryByText("secret of TWO")).not.toBeInTheDocument();
+    expect(await openValue(user, "THREE")).toHaveValue("secret of THREE");
+
+    await user.type(screen.getByRole("textbox", { name: "Value for THREE" }), "!");
+    await user.click(screen.getByRole("button", { name: /^Save/ }));
+    expect(saved()[1]).toEqual([{ kind: "setValue", row: 2, value: "secret of THREE!" }]);
+  });
+
+  it("drops the answer to a reveal that arrives after a save renumbers the rows", async () => {
+    const user = userEvent.setup();
+    const { onReveal, rerender } = setup(beforeSave);
+    let answer: (bytes: Uint8Array<ArrayBuffer>) => void = () => undefined;
+    onReveal.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+
+    await user.click(screen.getByRole("button", { name: "Reveal value for TWO" }));
+    rerender(afterDeletingOne);
+    await act(async () => answer(encode("secret of TWO")));
+
+    expect(screen.getAllByText(MASK)).toHaveLength(2);
+    expect(screen.queryByText("secret of TWO")).not.toBeInTheDocument();
   });
 });
 
@@ -750,7 +806,7 @@ describe("EnvEditor: a save that destroys", () => {
     const user = userEvent.setup();
     const { onSave } = setup();
 
-        const field = await openValue(user, "API_KEY");
+    const field = await openValue(user, "API_KEY");
     await user.clear(field);
     await user.type(field, "rotated");
     await user.click(screen.getByRole("button", { name: "Save and seal" }));
@@ -812,17 +868,6 @@ describe("EnvEditor: reordering", () => {
     await user.click(screen.getByRole("button", { name: "More actions for API_KEY" }));
     expect(screen.getByRole("button", { name: "Move up" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Move down" })).not.toBeInTheDocument();
-  });
-
-  it("omits a move that cannot happen rather than disabling it", () => {
-    setup();
-
-    expect(
-      screen.queryByRole("button", { name: "Move DATABASE_URL up" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Move API_KEY down" }),
-    ).not.toBeInTheDocument();
   });
 
   it("moving a row back where it started leaves nothing to save", async () => {

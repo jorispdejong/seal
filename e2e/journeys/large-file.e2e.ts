@@ -149,10 +149,12 @@ describe("editing a file with hundreds of variables", () => {
   });
 
   it("draws a line for every variable, and states no count", async () => {
-    const shape = await browser.execute(() => ({
+    const shape = await browser.execute((variables: number) => ({
       rows: document.querySelectorAll(".env-editor__row").length,
-      count: document.querySelector(".env-editor .surface__count") !== null,
-    }));
+      count: (document.querySelector(".shell__main") as HTMLElement).innerText.includes(
+        `${variables} variables`,
+      ),
+    }), VARIABLES);
     if (shape.rows !== VARIABLES) {
       throw new Error(`${shape.rows} rows drawn for ${VARIABLES} variables`);
     }

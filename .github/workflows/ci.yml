@@ -24,8 +24,6 @@ jobs:
       - name: Install the pinned toolchain
         run: rustup show
 
-      # macOS carries `expect` already; on Linux the terminal-driven test would skip
-      # without it, and SEAL_REQUIRE_TERMINAL below turns that skip into a failure.
       - name: Install the system packages the checks need
         if: runner.os == 'Linux'
         run: |
@@ -44,9 +42,6 @@ jobs:
       - name: Formatting
         run: cargo fmt --all --check
 
-      # The desktop crate declares the command-line tool as a bundled sidecar, and
-      # tauri-build refuses to build at all when that file is absent — so a checkout
-      # cannot be linted or tested until the sidecar exists, bundle or no bundle.
       - name: Build the command-line tool into the bundle
         run: ./scripts/build-sidecar.sh
 
@@ -54,9 +49,6 @@ jobs:
         with:
           bun-version: latest
 
-      # The desktop crate embeds the built interface at compile time, so
-      # `generate_context!` panics when `dist/` is absent — the crate cannot be linted
-      # or tested until the interface exists, and no cargo command builds it.
       - name: Build the interface the desktop crate embeds
         run: |
           set -euo pipefail
@@ -126,8 +118,6 @@ jobs:
         run: cargo build --release -p seal-cli
 
       - name: Stand up a release the installer can actually download
-        # The installer and the formula are only proven by driving them against a real
-        # served release, so both are exercised here rather than merely read.
         run: |
           set -euo pipefail
           triple="$(rustc -vV | sed -n 's/^host: //p')"
@@ -145,9 +135,6 @@ jobs:
           done
 
       - name: A delivered tarball must extract to a signed binary carrying no quarantine
-        # The install routes are curl and Homebrew, neither of which marks the download.
-        # Quarantine propagates through tar extraction from macOS 26.6 on, so what the
-        # routes rely on is the archive never carrying it — see packaging.md.
         if: runner.os == 'macOS'
         run: |
           set -euo pipefail
@@ -237,9 +224,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # cargo-audit is installed here rather than left to the action, which runs a bare
-      # `cargo install`: that resolves its dependencies to versions requiring a newer
-      # compiler than this workspace pins, so the install fails before any audit runs.
       - name: Install the auditor against the pinned toolchain
         run: cargo install cargo-audit --locked
 

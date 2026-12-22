@@ -1,0 +1,36 @@
+{
+  "format.md": {
+    "crates/seal-engine/src/format.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "crates/seal-engine/tests/format.rs": "4609e00d5e6eafb233c6c9ad3ff5e4eb5085296e",
+    "crates/seal-engine/tests/interop.rs": "04ac8eaff0362979edb5b1571753286844debe36",
+    "crates/seal-engine/tests/vectors.rs": "7fcfe395412645b115951d5b3e399785ebfc434f",
+    "crates/seal-engine/tests/vectors/armored_empty.age": "a827ba8a5bfcd6988000d7ffb81f6fa84ce888ab",
+    "crates/seal-engine/tests/vectors/armored_env.age": "a827ba8a5bfcd6988000d7ffb81f6fa84ce888ab",
+    "crates/seal-engine/tests/vectors/armored_large.age": "a827ba8a5bfcd6988000d7ffb81f6fa84ce888ab",
+    "crates/seal-engine/tests/vectors/armored_unicode.age": "a827ba8a5bfcd6988000d7ffb81f6fa84ce888ab",
+    "crates/seal-engine/tests/vectors/armored_weak_work_factor.age": "a827ba8a5bfcd6988000d7ffb81f6fa84ce888ab",
+    "crates/seal-engine/tests/vectors/binary_env.age": "a827ba8a5bfcd6988000d7ffb81f6fa84ce888ab"
+  },
+  "lock.md": {
+    "crates/seal-engine/src/lock.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "crates/seal-engine/tests/lock.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  },
+  "operations.md": {
+    "crates/seal-engine/src/operations.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "crates/seal-engine/tests/operations.rs": "e7416b33171725ff63cf9d0f7f89f7d821417339"
+  },
+  "replace.md": {
+    "Cargo.toml": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "crates/seal-engine/Cargo.toml": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "crates/seal-engine/src/lib.rs": "4609e00d5e6eafb233c6c9ad3ff5e4eb5085296e",
+    "crates/seal-engine/src/replace.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "crates/seal-engine/src/replace/fault.rs": "eb884b6a06a3cf664042d6e1f0d19dd3f9783532",
+    "crates/seal-engine/src/replace/fs.rs": "eb884b6a06a3cf664042d6e1f0d19dd3f9783532",
+    "crates/seal-engine/src/replace/fs/imp.rs": "8bc270e38be09fb7e8bfa77d8ce9858025ffae5e",
+    "crates/seal-engine/tests/replace.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  },
+  "reseal.md": {
+    "crates/seal-engine/src/reseal.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "crates/seal-engine/tests/reseal.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  }
+}

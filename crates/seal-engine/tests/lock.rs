@@ -94,8 +94,7 @@ fn a_target_that_does_not_exist_can_still_be_locked() {
     let dir = tempfile::tempdir().unwrap();
     let absent = dir.path().join("not-yet-here.conf");
 
-    FileLock::acquire(&absent)
-        .expect("locking must not require the target to exist, since sealing may create it");
+    FileLock::acquire(&absent).expect("locking must not require the target to exist");
 }
 
 #[test]

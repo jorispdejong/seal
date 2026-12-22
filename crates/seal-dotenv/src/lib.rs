@@ -101,7 +101,7 @@ impl Entry {
         }
     }
 
-    fn render(&self, newline: Newline) -> String {
+    fn render(&self) -> String {
         if !self.edited {
             return self.raw.clone();
         }
@@ -127,7 +127,6 @@ impl Entry {
         if let Some(comment) = &self.trailing_comment {
             line.push_str(comment);
         }
-        let _ = newline;
         line
     }
 
@@ -266,7 +265,7 @@ impl EnvFile {
             .iter()
             .map(|row| match &row.line {
                 Line::Blank(raw) | Line::Comment(raw) | Line::Malformed(raw) => raw.clone(),
-                Line::Entry(entry) => entry.render(self.newline),
+                Line::Entry(entry) => entry.render(),
             })
             .collect();
 

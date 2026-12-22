@@ -52,10 +52,4 @@ impl Deadline {
     pub fn has_passed(&self, now: Reading) -> bool {
         now.wall >= self.wall || now.monotonic >= self.monotonic
     }
-
-    pub fn remaining(&self, now: Reading) -> Duration {
-        let wall = self.wall.saturating_sub(now.wall);
-        let monotonic = self.monotonic.saturating_sub(now.monotonic);
-        wall.min(monotonic)
-    }
 }

@@ -131,7 +131,6 @@ export type ErrorKind =
   | "busy"
   | "damaged"
   | "symlinkTarget"
-  | "unknownKey"
   | "unknownRow"
   | "invalidKey"
   | "stillMalformed"

@@ -112,7 +112,7 @@ describe("settling in: a file with no editor, and coming back to add more", () =
       rows: document.querySelectorAll(".env-editor__row").length,
       inputs: document.querySelectorAll(".env-editor input").length,
       save: [...document.querySelectorAll("button")].some(
-        (b) => (b.textContent ?? "").trim() === "Save",
+        (b) => (b.textContent ?? "").trim().startsWith("Save"),
       ),
     }));
 

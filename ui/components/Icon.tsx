@@ -3,7 +3,6 @@ export type IconName =
   | "chevron-down"
   | "chevron-right"
   | "ellipsis-vertical"
-  | "check"
   | "plus"
   | "search"
   | "sun"
@@ -19,7 +18,6 @@ const PATHS: Record<IconName, string[]> = {
   "chevron-down": ["M5.5 8 10 12.5 14.5 8"],
   "chevron-right": ["M8 5.5 12.5 10 8 14.5"],
   "ellipsis-vertical": ["M10 5.5v.01M10 10v.01M10 14.5v.01"],
-  check: ["m5 10.5 3.5 3.5L15 6.5"],
   plus: ["M10 5v10M5 10h10"],
   search: ["M13 13l3 3M8.75 14a5.25 5.25 0 1 0 0-10.5 5.25 5.25 0 0 0 0 10.5Z"],
   sun: [

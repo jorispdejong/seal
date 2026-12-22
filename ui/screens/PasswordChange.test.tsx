@@ -66,7 +66,7 @@ describe("PasswordChange", () => {
     expect(onRun).toHaveBeenCalledWith("old", "new");
   });
 
-  it("ANSWERS WHICH FILES ARE ON WHICH PASSWORD, not a bare failure count", () => {
+  it("says which files are on which password, not a bare failure count", () => {
     setup(partial);
     const alert = screen.getByRole("alert");
     expect(

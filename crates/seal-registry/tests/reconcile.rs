@@ -91,8 +91,7 @@ fn a_sealed_file_overwritten_with_plaintext_is_reported_as_alarming() {
                 fingerprint_changed: true
             }
         ),
-        "the identity change must be detected, since that is the signature of an external \
-         replacement rather than an in-place edit; got {:?}",
+        "the finding must say that the file is no longer the one Seal wrote; got {:?}",
         finding.divergence
     );
     assert_eq!(result.alarming().count(), 1);

@@ -15,7 +15,6 @@ pub enum Kind {
     Busy,
     Damaged,
     SymlinkTarget,
-    UnknownKey,
     UnknownRow,
     InvalidKey,
     StillMalformed,
@@ -88,17 +87,18 @@ impl From<seal_session::SessionError> for CommandError {
 impl From<seal_engine::operations::OperationError> for CommandError {
     fn from(error: seal_engine::operations::OperationError) -> Self {
         use seal_engine::operations::OperationError as Op;
+        let kind = Self::kind_of(&error);
         match error {
-            Op::AlreadySealed { path } => Self::at(Kind::AlreadySealed, path),
-            Op::NotSealed { path } => Self::at(Kind::NotSealed, path),
-            Op::Absent { path } => Self::at(Kind::Absent, path),
-            Op::Busy { path } => Self::at(Kind::Busy, path),
-            Op::NoMatchingPassphrase { path } => Self::at(Kind::WrongPassphrase, path),
-            Op::Damaged { path } => Self::at(Kind::Damaged, path),
-            Op::UnacceptableWork { path } => Self::at(Kind::Damaged, path),
-            Op::SymlinkTarget { path } => Self::at(Kind::SymlinkTarget, path),
-            Op::Io { path, .. } => Self::at(Kind::Io, path),
-            _ => Self::new(Kind::Io),
+            Op::AlreadySealed { path }
+            | Op::NotSealed { path }
+            | Op::Absent { path }
+            | Op::Busy { path }
+            | Op::NoMatchingPassphrase { path }
+            | Op::Damaged { path }
+            | Op::UnacceptableWork { path }
+            | Op::SymlinkTarget { path }
+            | Op::Io { path, .. } => Self::at(kind, path),
+            _ => Self::new(kind),
         }
     }
 }

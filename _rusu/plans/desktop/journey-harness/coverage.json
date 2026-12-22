@@ -1,0 +1,46 @@
+{
+  "journey-scenarios.md": {
+    "e2e/cli/deploy-script.sh": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/bad-day.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/deploy-script.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/editing.e2e.ts": "2b0e7de287fff5c1129842edf2ee18e8f5fade12",
+    "e2e/journeys/first-run.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/freshness.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/interrupted-rekey.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/living-with-it.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/plaintext-expiry.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/resume-after-expiry.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/return-and-use.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/settling-in.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/wdio.badday.conf.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/wdio.deploy.conf.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/wdio.editing.conf.ts": "2b0e7de287fff5c1129842edf2ee18e8f5fade12",
+    "e2e/wdio.expiry.conf.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/wdio.freshness.conf.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/wdio.resume.conf.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/wdio.settling.conf.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  },
+  "runner.md": {
+    ".github/workflows/journeys.yml": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/rows.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/typing.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/launch-fresh.sh": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/scenario.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/wdio.conf.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "package.json": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  },
+  "surface-scenarios.md": {
+    "e2e/journeys/large-file.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/manage-density.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/manage-filter.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/manage-readable.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/row-density.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/title-bar.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/journeys/window-frame.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/wdio.density.conf.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/wdio.filter.conf.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/wdio.largefile.conf.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/wdio.readable.conf.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "e2e/wdio.rowdensity.conf.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  }
+}

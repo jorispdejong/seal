@@ -1,7 +1,7 @@
-import { isCommandError } from "./ipc";
+import { isCommandError, type ErrorKind } from "./ipc";
 import { fileName } from "./format";
 
-const CAUSES: Record<string, string> = {
+const CAUSES: Record<ErrorKind, string> = {
   locked: "The session is locked. Unlock Seal and try again.",
   wrongPassphrase:
     "That password does not open it. Nothing was changed — check which password this file uses.",
@@ -17,8 +17,6 @@ const CAUSES: Record<string, string> = {
     "The file could not be read as a sealed file. It may have been altered — a copy from your repository's history is the way back.",
   symlinkTarget:
     "The path is a symbolic link. Seal refuses to work through links so the real file cannot be missed.",
-  unknownKey:
-    "That variable is not in the file, so the edit was refused rather than silently adding a new one.",
   unknownRow:
     "The file changed since it was opened, so one of the rows you edited is no longer there. Nothing was written. Open it again to see it as it stands.",
   invalidKey:
@@ -37,16 +35,14 @@ const CAUSES: Record<string, string> = {
     "Seal's own records could not be updated. Nothing in your repositories was touched.",
 };
 
-export function reason(kind: string | null): string {
-  if (kind === null) return "";
+export function reason(kind: ErrorKind): string {
   return CAUSES[kind] ?? "Something unexpected went wrong.";
 }
 
 export function explain(doing: string, error: unknown): string {
   if (isCommandError(error)) {
     const where = error.path ? ` (${fileName(error.path)})` : "";
-    const cause = CAUSES[error.kind] ?? "Something unexpected went wrong.";
-    return `Could not ${doing}${where}. ${cause}`;
+    return `Could not ${doing}${where}. ${reason(error.kind)}`;
   }
   return `Could not ${doing}. Something unexpected went wrong — nothing further was changed. Trying again is safe.`;
 }

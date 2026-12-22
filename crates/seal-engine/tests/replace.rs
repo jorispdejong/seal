@@ -333,7 +333,7 @@ fn a_panicking_writer_leaves_no_debris() {
 }
 
 #[test]
-fn cleanup_failure_is_visible_rather_than_silent() {
+fn cleanup_is_attempted_even_when_it_cannot_succeed() {
     let fixture = Fixture::new();
     let filesystem = FaultyFileSystem::failing_at(Step::RemoveTemp);
 

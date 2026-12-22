@@ -21,7 +21,7 @@ const siteStyles = read("site/src/styles/seal.css");
 const INSTALL_COMMANDS = [
   "brew install jorispdejong/tap/seal",
   "curl -fsSL https://raw.githubusercontent.com/jorispdejong/seal/main/scripts/install.sh | sh",
-  "cargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol",
+  "bun run build\n./scripts/build-sidecar.sh\ncargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol",
 ];
 
 for (const command of INSTALL_COMMANDS) {
@@ -112,12 +112,6 @@ for (const page of sitePages) {
   }
 }
 
-/* The site claims to resolve the application's own palette, and that claim went
-   silently false once already: the application's redesign replaced every value
-   and the site kept serving the old ones, because a colour cannot be
-   type-checked and no page said anything untrue. The palette is read out of the
-   application's own stylesheet rather than listed here, so this check cannot
-   drift from the source it is checking against. */
 function paletteOf(styles: string, selector: string): Map<string, string> {
   const block = styles.slice(styles.indexOf(selector));
   const body = block.slice(block.indexOf("{") + 1, block.indexOf("}"));

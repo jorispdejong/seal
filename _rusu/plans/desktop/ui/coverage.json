@@ -1,0 +1,63 @@
+{
+  "dialogs.md": {
+    "ui/App.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/components/Confirm.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/components/Confirm.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/Acknowledge.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/Acknowledge.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  },
+  "disclosure.md": {
+    "ui/components/Overflow.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/components/Toggletip.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/components/Toggletip.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  },
+  "errors.md": {
+    "ui/App.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/App.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/components/Problem.test.tsx": "a0b3f33bc64a56a499060d82bb90794330e3227e",
+    "ui/components/Problem.tsx": "a0b3f33bc64a56a499060d82bb90794330e3227e",
+    "ui/errors.test.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/errors.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/styles.css": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  },
+  "password-change.md": {
+    "src-tauri/src/commands.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/src/rekey.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/tests/rekey.rs": "a0b3f33bc64a56a499060d82bb90794330e3227e",
+    "ui/App.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/components/RunTicks.tsx": "c04effbde838939f561afcba2823f297fe7583dc",
+    "ui/screens/PasswordChange.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/PasswordChange.tsx": "c04effbde838939f561afcba2823f297fe7583dc"
+  },
+  "screens.md": {
+    "ui/App.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/App.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/components/BrokenSeal.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/components/SecretValue.test.tsx": "d17eb9ef372a7c12ac25e372b13eaa33ebd8f0e4",
+    "ui/components/SecretValue.tsx": "d17eb9ef372a7c12ac25e372b13eaa33ebd8f0e4",
+    "ui/env.d.ts": "4576bed4f9b280a421002dd6fa8ce5e44a7c9b9b",
+    "ui/format.ts": "4576bed4f9b280a421002dd6fa8ce5e44a7c9b9b",
+    "ui/screens/EnvEditor.test.tsx": "64f30ccded9263ae970cbf2ab552dd40c1a64ad8",
+    "ui/screens/EnvEditor.tsx": "64f30ccded9263ae970cbf2ab552dd40c1a64ad8",
+    "ui/screens/ManageFlow.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/ManageFlow.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/state.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/styles.css": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/test-setup.ts": "2b72f4a1974077a8a59db94f8a5910edade8369b"
+  },
+  "shell.md": {
+    "package.json": "2a952d8a384ae8660ebf62554710f6fc3c3ba559",
+    "tsconfig.json": "1c1500f0dcd0679debced048c43e570e85081a3b",
+    "ui/index.html": "1c1500f0dcd0679debced048c43e570e85081a3b",
+    "ui/ipc.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/main.tsx": "4576bed4f9b280a421002dd6fa8ce5e44a7c9b9b",
+    "vite.config.ts": "4576bed4f9b280a421002dd6fa8ce5e44a7c9b9b"
+  },
+  "unlock.md": {
+    "ui/components/SealMark.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/Unlock.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/Unlock.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/sandShield.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/styles.css": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  }
+}

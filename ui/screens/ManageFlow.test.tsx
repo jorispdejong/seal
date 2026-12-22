@@ -252,11 +252,19 @@ describe("ManageFlow", () => {
     expect(document.querySelectorAll('.tree__row[data-unwalked="true"]')).toHaveLength(2);
   });
 
-  it("says nothing about a partial scan when nothing was skipped", () => {
+  it("says nothing about a partial scan when nothing was skipped", async () => {
+    const user = userEvent.setup();
     setup({
       tree: [directory("src", [file("src/.env", { confidence: "secret" })])],
     });
-    expect(document.querySelector(".manage__partial")).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "What managing these files does" }),
+    );
+
+    expect(screen.getByText(/does not encrypt anything/i)).toBeInTheDocument();
+    expect(screen.queryByText(/did not search/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("not searched")).not.toBeInTheDocument();
   });
 
   it("explains why the skipped folders were skipped, where the fuller account lives", async () => {

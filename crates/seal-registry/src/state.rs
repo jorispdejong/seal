@@ -116,12 +116,6 @@ impl Repo {
             unknown: BTreeMap::new(),
         }
     }
-
-    pub fn file(&self, relative_path: &Path) -> Option<&ManagedFile> {
-        self.files
-            .iter()
-            .find(|file| file.relative_path == relative_path)
-    }
 }
 
 impl ManagedFile {

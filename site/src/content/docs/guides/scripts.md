@@ -20,7 +20,7 @@ eval "$payload"
 set +a
 ```
 
-Use this rather than `source <(seal resolve .env.production)`, which looks equivalent but **silently produces empty variables** on the version of bash that ships with macOS. The process substitution and the password prompt contend for the terminal, and the failure is quiet — your script runs with empty credentials rather than stopping.
+Use this rather than `source <(seal resolve .env.production)`, which looks equivalent but **silently produces empty variables** on the version of bash that ships with macOS. That shell does not support reading a script from a process substitution, and the failure is quiet — your script runs with empty credentials rather than stopping.
 
 ## Exit codes
 

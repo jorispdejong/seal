@@ -1,6 +1,3 @@
-/* The site resolves the application's own palette. The two surfaces are one
-   product, so a value that differs here is a defect rather than a variation. */
-
 @font-face {
   font-family: "Geist";
   font-style: normal;
@@ -33,11 +30,6 @@
   src: url("/seal/fonts/geist-mono-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
-
-/* Starlight is dark-first: bare `:root` is dark and `[data-theme="light"]`
-   overrides it. The application is light-first. Fighting that inversion means
-   rewriting the generator's own cascade, so the structure stays Starlight's and
-   only the values are the application's. */
 
 :root {
   --sl-color-accent-low: #1c2a28;
@@ -106,7 +98,6 @@
   color-scheme: light;
 }
 
-/* One scale, named by role. A literal radius anywhere below is a defect. */
 :root {
   --seal-radius-sm: 2px;
   --seal-radius: 3px;
@@ -121,8 +112,6 @@
 
   --pagefind-ui-border-radius: var(--seal-radius);
 }
-
-/* ---------- type ---------- */
 
 :root {
   --sl-font: "Geist", ui-sans-serif, -apple-system, system-ui, sans-serif;
@@ -170,27 +159,12 @@ h1.site-title,
   letter-spacing: -0.02em;
 }
 
-/* A small-caps label is mono at the application's label tracking. The locked
-   screen's 0.42em belongs to its wordmark alone and is not this. */
-.seal-label {
-  font-family: var(--sl-font-mono);
-  font-size: var(--sl-text-xs);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--sl-color-gray-3);
-}
-
-/* ---------- shell ---------- */
-
 :root {
   --sl-nav-height: 3.5rem;
   --sl-sidebar-width: 15.25rem;
   --sl-content-width: 45rem;
 }
 
-/* Starlight pads `header.header` on the block axis, so an inner box sized to
-   100% fills the padded area and every child lands below the header's centre.
-   The padding is dropped and the inner grid takes the full height instead. */
 .header {
   padding-block: 0;
   padding-inline: 0.75rem;
@@ -203,16 +177,9 @@ h1.site-title,
   background: var(--sl-color-bg-sidebar);
 }
 
-/* The prose column holds its measure regardless of viewport width. The measure
-   is a reading constraint on the documentation body, so the landing page — which
-   Starlight marks with `data-has-hero` and lays out in a container half again as
-   wide — is exempt: clamping it there strands the whole page against the left
-   edge of a container that is itself centred. */
 :root:not([data-has-hero]) .sl-markdown-content {
   max-width: 40rem;
 }
-
-/* ---------- code ---------- */
 
 .sl-markdown-content .expressive-code pre,
 .sl-markdown-content pre:not(.specimen__body) {
@@ -238,9 +205,6 @@ h1.site-title,
   font-size: 0.9em;
 }
 
-/* ---------- the header's search ---------- */
-
-/* The search control is the header's centrepiece rather than a trailing one. */
 site-search button[data-open-modal] {
   width: 100%;
   justify-content: space-between;
@@ -275,8 +239,6 @@ site-search button[data-open-modal] > kbd {
   opacity: 1;
 }
 
-/* ---------- search modal ---------- */
-
 site-search dialog {
   border-radius: var(--seal-radius);
   border: 1px solid var(--sl-color-white);
@@ -308,10 +270,6 @@ site-search .pagefind-ui__result-link:focus-visible {
   border-radius: var(--seal-radius-sm);
 }
 
-/* The zero-results state is designed rather than left as a bare line of bold
-   text. Pagefind always renders the results list, so the empty list is the
-   hook: when it holds nothing, the message becomes the whole surface and
-   carries the way out of it. */
 site-search .pagefind-ui__results-area:has(.pagefind-ui__results:empty) .pagefind-ui__message {
   display: block;
   margin: 0;
@@ -335,22 +293,6 @@ site-search
   line-height: 1.5;
 }
 
-site-search .search-fallback {
-  display: block;
-  padding: 1.25rem 1rem;
-  color: var(--sl-color-gray-3);
-  font-size: var(--sl-text-body-sm);
-  text-align: center;
-}
-
-/* ---------- the state bar ---------- */
-
-/* The application carries a file's condition on a 3px bar in a lane of its own
-   at the far left of the row. The site reuses that lane for "where you are":
-   the current page in the sidebar and the current heading in the contents. It
-   is the same mark meaning the same thing — this one — so the two surfaces do
-   not need a second vocabulary for it. */
-
 .right-sidebar-panel a {
   border-inline-start: var(--seal-bar) solid transparent;
   border-radius: 0;
@@ -373,13 +315,6 @@ site-search .search-fallback {
   color: var(--sl-color-gray-3);
 }
 
-/* ---------- landing page ---------- */
-
-/* The landing page has no hero image, and Starlight's hero reserves a `7fr 4fr`
-   grid for one anyway — so the copy is confined to the left 63% of a container
-   that is itself centred, which reads as the whole page being pushed left. With
-   the image column dropped the hero spans its container like every other block
-   on the page. */
 .hero {
   grid-template-columns: 1fr;
   padding-block: 4.5rem 1rem;
@@ -414,8 +349,6 @@ site-search .search-fallback {
   color: var(--sl-color-gray-3);
 }
 
-/* The landing column is narrower than the container Starlight gives a hero page,
-   because 67.5rem of prose is wider than anything on the page wants to be. */
 :root[data-has-hero] .sl-container {
   max-width: 57.5rem;
   margin-inline: auto;
@@ -425,11 +358,6 @@ site-search .search-fallback {
   border-top: 0;
 }
 
-/* ---------- actions ---------- */
-
-/* One filled control per view. The primary is ink, not accent: the accent is
-   reserved to the sealed condition and spending it on a button would make the
-   site say "protected" in the colour the product spends on a fact. */
 a.sl-link-button.primary,
 .hero .action.primary {
   background: var(--sl-color-white);
@@ -454,37 +382,10 @@ a.sl-link-button.minimal,
   padding: 0.6rem 1.15rem;
 }
 
-/* ---------- tiles ---------- */
-
-/* Information sits on the page rather than inside a box. A tile is separated
-   from its neighbours by space and by the rule above the group, not by a border
-   drawn around each one. */
-.card,
-.tile {
-  border: 0;
-  background: none;
-  padding: 0;
-  border-radius: 0;
-}
-
 .card-grid {
   gap: 2.5rem 2.75rem;
 }
 
-.card .title,
-.tile__title {
-  color: var(--sl-color-white);
-  font-size: var(--sl-text-h3);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-/* Starlight tints each card icon from its own hue palette by position, which
-   puts amber, green and red on a page whose colours are the application's. The
-   frame is what makes the glyph read as deliberate rather than as a loose mark
-   beside text — the same treatment the page-actions menu gives its icons. */
-.card-grid .card .icon,
-.card .icon,
 .tile__icon {
   border: 1px solid var(--sl-color-hairline);
   background: none;
@@ -499,13 +400,6 @@ a.sl-link-button.minimal,
   height: 100%;
 }
 
-/* ---------- the limits ---------- */
-
-/* The two absolute limits wear the application's broken-seal treatment: a red
-   bar flush to the surface edge on the danger wash. It is the same mark the
-   product uses for the one condition a user must act on, which is what this
-   block is. Relegating it to a bordered note would be the softening the site
-   plan's fourth rule forbids. */
 .seal-limits {
   border: 0;
   border-inline-start: var(--seal-bar) solid var(--seal-danger);
@@ -530,10 +424,6 @@ a.sl-link-button.minimal,
   margin-bottom: 0;
 }
 
-/* ---------- asides ---------- */
-
-/* Starlight's asides get the same flush bar, so a caution on a page and the
-   limits block on the landing page are one treatment rather than two. */
 .sl-markdown-content .starlight-aside {
   border-inline-start-width: var(--seal-bar);
   border-radius: var(--seal-radius);
@@ -559,8 +449,6 @@ a.sl-link-button.minimal,
   color: var(--seal-danger);
 }
 
-/* ---------- the numbered path ---------- */
-
 .seal-steps {
   counter-reset: seal-step;
   list-style: none;
@@ -575,8 +463,6 @@ a.sl-link-button.minimal,
   margin-block: 0.85rem;
 }
 
-/* The numeral is mono and accent, drawn as a figure rather than boxed in a
-   circle: a step in a sequence is a label, not a control. */
 .seal-steps li::before {
   content: "0" counter(seal-step);
   position: absolute;
@@ -587,8 +473,6 @@ a.sl-link-button.minimal,
   font-variant-numeric: tabular-nums;
   color: var(--sl-color-accent);
 }
-
-/* ---------- motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -601,10 +485,6 @@ a.sl-link-button.minimal,
   }
 }
 
-/* Expressive Code draws a terminal frame with macOS window dots on every shell
-   block. The dots are a different product's chrome and the title bar they sit
-   in is empty, so a block with nothing to name loses the bar entirely; one
-   given a `title` keeps it and the title is what fills it. */
 .expressive-code .frame.is-terminal:not(:has(.title:not(:empty))) .header {
   display: none;
 }

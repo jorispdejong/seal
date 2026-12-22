@@ -293,22 +293,10 @@ pub async fn release_repo(
             .map_err(CommandError::from)
             .and_then(|passphrase| lifecycle::release(&mut registry, &path, how, &passphrase));
 
-        let outcome = match released {
-            Ok(()) => {
-                session.close(&path).ok();
-                SealOutcome {
-                    path,
-                    ok: true,
-                    reason: None,
-                }
-            }
-            Err(error) => SealOutcome {
-                path,
-                ok: false,
-                reason: Some(error.kind),
-            },
-        };
-        outcomes.push(outcome);
+        if released.is_ok() {
+            session.close(&path).ok();
+        }
+        outcomes.push(SealOutcome::of(path, released));
     }
 
     held.persist(&registry)?;

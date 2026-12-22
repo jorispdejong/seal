@@ -1,0 +1,457 @@
+{
+  "q-0b45": {
+    "path": "_rusu/plans/desktop/ui/repo-layer/adopting.md",
+    "header": "Folders with files Seal already protects",
+    "problem": "When you scan a repository again, the checkbox of a folder also counts files that Seal already protects, although you cannot select those. A folder with one protected file and one new secret always looks half selected, and its checkbox cannot clear the new file. A folder with only protected files shows a checkbox that does nothing.",
+    "question": "How should a folder count the files that Seal already protects?",
+    "options": [
+      {
+        "label": "Leave them out",
+        "description": "The checkbox is about new files only. A folder with nothing new has no checkbox."
+      },
+      {
+        "label": "Count them as selected",
+        "description": "A folder with only protected files looks full. The checkbox changes only the new files."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-108f": {
+    "path": "_rusu/plans",
+    "header": "A password for one repository",
+    "problem": "The website says a repository can have its own password instead of the master password. The inner parts of Seal can handle that, but no screen lets you set one. So today every file uses the master password, and the website promises something that is not there.",
+    "question": "Should a user be able to give one repository its own password?",
+    "options": [
+      {
+        "label": "Build it",
+        "description": "Seal gets a way to set, enter, change and remove a password for one repository. This is new work in the application."
+      },
+      {
+        "label": "Drop it",
+        "description": "The promise leaves the website, and the unused parts leave the code. One master password covers everything."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-13dd": {
+    "path": "_rusu/plans/desktop/ui/password-change.md",
+    "header": "Forgetting a half-finished password change",
+    "problem": "A password change can stop halfway. Some files then open with the new password and others with the old one, and Seal keeps a list of which is which. The button Forget this run deletes that list without asking, and nothing else holds it.",
+    "question": "What should the button Forget this run do?",
+    "options": [
+      {
+        "label": "Ask first",
+        "description": "Seal names the files that still need the old password, and deletes the list only after you confirm."
+      },
+      {
+        "label": "Remove the button",
+        "description": "A half-finished change can only be finished. The list stays until then."
+      },
+      {
+        "label": "Keep it",
+        "description": "One press deletes the list, as it does now."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-1612": {
+    "path": "_rusu/plans/desktop/file-operations.md",
+    "header": "Folders the interface may ask for",
+    "problem": "You choose a folder in the window of the operating system, but the inner part of Seal accepts any folder the interface names. If the interface were ever compromised, it could add a file you never chose and then read it.",
+    "question": "Should Seal accept only folders you chose yourself?",
+    "options": [
+      {
+        "label": "Only chosen folders",
+        "description": "Seal remembers what you picked and refuses every other folder that it does not already manage."
+      },
+      {
+        "label": "Accept the risk",
+        "description": "It stays as it is, and the plan says so."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-16c3": {
+    "path": "_rusu/plans/desktop/ui/password-change.md",
+    "header": "A backup before a password change",
+    "problem": "A password change rewrites every protected file. Seal does not mention a backup before it starts.",
+    "question": "Should Seal bring up a backup before a password change?",
+    "options": [
+      {
+        "label": "Ask, and wait for an answer",
+        "description": "The change starts only after you say that you have a backup."
+      },
+      {
+        "label": "Mention it",
+        "description": "The screen advises a backup, and you can start right away."
+      },
+      {
+        "label": "Leave it out",
+        "description": "The screen stays as it is."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-1aef": {
+    "path": "_rusu/plans/desktop/ui/navigation/editing/model.md",
+    "header": "Which variable names are valid",
+    "problem": "Seal accepts almost any text as a variable name. So a comment that holds a link, such as # https://example.com/?page=2, looks to Seal like a variable that is switched off, and you can switch it on.",
+    "question": "Which names should Seal accept?",
+    "options": [
+      {
+        "label": "Letters, digits and underscores",
+        "description": "This is what most tools accept, and it settles the case of the link. An existing file with an unusual name shows that line as broken."
+      },
+      {
+        "label": "Also dots and dashes",
+        "description": "The same, but the unusual names that some tools use still work."
+      },
+      {
+        "label": "Almost anything",
+        "description": "Names stay as free as they are. A comment with a link can still look like a variable."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-21d6": {
+    "path": "_rusu/plans/cli/resolve.md",
+    "header": "Secrets printed on the screen",
+    "problem": "The command seal resolve prints the contents of a protected file, so that a script can use them. If you run it by hand, the secret appears in your terminal and stays in its history of text. Seal says nothing about that. None of the comparable tools refuses it.",
+    "question": "What should seal resolve do when its output goes to your screen?",
+    "options": [
+      {
+        "label": "Refuse",
+        "description": "The command stops and explains why. An extra option on the command still prints the secret."
+      },
+      {
+        "label": "Print and warn",
+        "description": "The secret appears, with a warning beside it."
+      },
+      {
+        "label": "Just print",
+        "description": "The secret appears without a warning, as it does now."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:57:16Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-2b44": {
+    "header": "Ready-made conventions for TypeScript",
+    "problem": "Rusu has a library with conventions for TypeScript, its tests and React. Seal is partly written in those, and it has no conventions of its own for them. A convention tells every agent how to write that code.",
+    "question": "Which of these conventions should this project take?",
+    "options": [
+      {
+        "label": "TypeScript",
+        "description": "How TypeScript code is written."
+      },
+      {
+        "label": "TypeScript tests",
+        "description": "How its unit tests are written."
+      },
+      {
+        "label": "React",
+        "description": "How components are written."
+      },
+      {
+        "label": "None",
+        "description": "The project goes on without them."
+      }
+    ],
+    "multiSelect": true,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-53e5": {
+    "path": "_rusu/plans/desktop/lifecycle.md",
+    "header": "Readable secrets in a Git repository",
+    "problem": "When you make a file readable, Git may be tracking it. The next commit then contains the secret. Seal does not look at Git at all.",
+    "question": "Should Seal warn you when it makes a file readable that Git tracks?",
+    "options": [
+      {
+        "label": "Warn",
+        "description": "Seal checks whether Git tracks the file and says so before it makes the file readable."
+      },
+      {
+        "label": "Leave Git alone",
+        "description": "Seal does not look at Git, and the user watches the commit."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-7ec1": {
+    "path": "_rusu/plans/registry",
+    "header": "Tracking a file by more than its contents",
+    "problem": "Seal can record a fingerprint of each protected file, such as its size and place on the disk. That tells it whether another program replaced the file. It can also update its records from what it finds on the disk. Both are built and tested, but the application uses neither. It already notices the case that matters, a protected file that became readable, without them.",
+    "question": "Should Seal use these two abilities, or lose them?",
+    "options": [
+      {
+        "label": "Use them",
+        "description": "Seal records fingerprints and keeps its records in step with the disk. This is new work in the application."
+      },
+      {
+        "label": "Remove them",
+        "description": "There is less code to maintain. Seal keeps noticing files that became readable."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:57:16Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-8c9c": {
+    "path": "_rusu/plans/desktop/commands.md",
+    "header": "Abilities that no screen uses",
+    "problem": "The application can do four things that no screen offers: make several files readable at once, list the open files, stop protecting a file while it stays encrypted, and report that a file was changed moments ago. They are tested and cost little, but every extra ability is something a fault in the interface could reach.",
+    "question": "Which of these should stay?",
+    "options": [
+      {
+        "label": "Several files readable at once",
+        "description": "Useful if a screen ever offers it. The interface deliberately does not today."
+      },
+      {
+        "label": "The list of open files",
+        "description": "Nothing shows it today."
+      },
+      {
+        "label": "Stop protecting, stay encrypted",
+        "description": "A file leaves Seal's list and still needs the password."
+      },
+      {
+        "label": "The recent change report",
+        "description": "You decided earlier that sealing does not warn about this."
+      }
+    ],
+    "multiSelect": true,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-a0db": {
+    "path": "_rusu/plans/engine/operations.md",
+    "header": "Writing a readable file firmly to disk",
+    "problem": "When Seal makes a file readable again, it makes sure the text is really on the disk before it goes on. That protects the file if the power fails at that moment. It also makes the secret harder to erase from the disk afterwards.",
+    "question": "Should Seal keep forcing readable text onto the disk?",
+    "options": [
+      {
+        "label": "Keep forcing it",
+        "description": "A power failure cannot lose your only copy. A trace of the secret is more likely to stay on the disk."
+      },
+      {
+        "label": "Stop forcing it",
+        "description": "Less of the secret may reach the disk. A power failure right after the change can lose the file."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-a1f3": {
+    "path": "_rusu/plans/desktop/ui/navigation/file.md",
+    "header": "Edits you have not saved",
+    "problem": "Only the Discard button asks before it throws away edits. If you leave a file through the path at the top, through its menu or by locking Seal, your unsaved edits are gone without a question. The same happens when Seal locks itself while you save.",
+    "question": "What should happen to unsaved edits when you leave a file another way?",
+    "options": [
+      {
+        "label": "Ask first",
+        "description": "Seal asks before you leave with unsaved edits. When Seal locks itself nobody can be asked, so those edits are still lost."
+      },
+      {
+        "label": "Keep them",
+        "description": "Seal holds the edits in memory and shows them again when you return or unlock. Secrets you typed then stay in memory longer."
+      },
+      {
+        "label": "Accept the loss",
+        "description": "Leaving a file drops its edits, as it does now."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-afcf": {
+    "path": "_rusu/plans/desktop/ui",
+    "header": "Two plan folders about the same screens",
+    "problem": "The plans describe the screen that adds a repository, and the screen that shows its files, in two folders: navigation and repo-layer. A change to either screen means checking both. This is about the plans only. The application does not change.",
+    "question": "Should each of these screens have one plan?",
+    "options": [
+      {
+        "label": "Merge them",
+        "description": "The folder repo-layer goes, and its plans move into navigation."
+      },
+      {
+        "label": "Keep both",
+        "description": "repo-layer holds the reasons and the behaviour, and navigation holds the layout."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-b3c5": {
+    "path": "_rusu/plans/desktop/ui/navigation/manage-surface.md",
+    "header": "What a click on a folder does",
+    "problem": "When you add a repository, Seal shows its files as a tree. A click on a folder that holds secret files selects those files, so they are protected when you confirm. A click on any other folder opens it. So the same click does two things. A wide row is also easy to hit by accident. Git tools such as GitHub Desktop open a folder on a click and select only through the checkbox.",
+    "question": "Should a click on a folder that holds secret files still select them?",
+    "options": [
+      {
+        "label": "Keep selecting",
+        "description": "One click selects every secret file in the folder. It is fast, and it can happen by accident."
+      },
+      {
+        "label": "Only open the folder",
+        "description": "A click opens or closes any folder, and only the checkbox selects. It is harder to do by accident, and it takes a smaller target."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T07:51:10Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-c2a4": {
+    "path": "_rusu/plans/desktop/ui",
+    "header": "Sentences on the screen",
+    "problem": "The rule for the interface allows full sentences in two places: behind an info button, and in a confirmation before something is destroyed. Error messages, the lock screen, the password change and some notices also use sentences.",
+    "question": "Which sentences may the interface show?",
+    "options": [
+      {
+        "label": "Also messages about what happened",
+        "description": "Errors and warnings may be sentences. Other explanations on the screen are shortened or go."
+      },
+      {
+        "label": "Only the two places",
+        "description": "The other screens are redesigned until they need no sentences."
+      },
+      {
+        "label": "Drop the rule",
+        "description": "Each screen decides for itself."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-dc51": {
+    "path": "_rusu/plans/publishing/site.md",
+    "header": "Screens to show strangers",
+    "problem": "The README and the documentation site have no pictures of the application, although its argument is that it is easier than a command-line tool. An agent can make the pictures from the real application. What it cannot know is what you want a stranger to see first.",
+    "question": "Which screens should the README and the site show?",
+    "options": [
+      {
+        "label": "The list of repositories",
+        "description": "Every repository on the machine, with a mark for each protected file."
+      },
+      {
+        "label": "Adding a repository",
+        "description": "The tree in which Seal marks the secret files it found."
+      },
+      {
+        "label": "The variable editor",
+        "description": "One protected file, with its values hidden until they are asked for."
+      },
+      {
+        "label": "No pictures",
+        "description": "The README and the site stay text only, and the step leaves the plan."
+      }
+    ],
+    "multiSelect": true,
+    "createdAt": "2026-12-22T07:51:10Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-dfce": {
+    "path": "_rusu/plans/publishing/packaging.md",
+    "header": "Installing a download that was not checked",
+    "problem": "The install script compares the download with a published checksum. If the checksum is missing, or the machine has no tool to compare it, the script gives a warning and installs anyway. In the second case it then also prints that the checksum was verified, which is false.",
+    "question": "What should the install script do when it cannot check the download?",
+    "options": [
+      {
+        "label": "Refuse to install",
+        "description": "The script stops and says why. Some machines then need an extra tool first."
+      },
+      {
+        "label": "Install with a warning",
+        "description": "The script still installs, and the false message goes."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-f2e8": {
+    "path": "_rusu/plans/desktop/dotenv.md",
+    "header": "Secrets that span several lines",
+    "problem": "Some secrets, such as a private key, span several lines inside quotes. Seal reads only the first line as the value. It takes most of the other lines for broken lines and shows them as they are. So part of the key is on the screen as soon as you open the file.",
+    "question": "How should Seal treat a value that spans several lines?",
+    "options": [
+      {
+        "label": "Read it as one value",
+        "description": "The whole key becomes one hidden value that you can reveal and edit. This is the most work."
+      },
+      {
+        "label": "Hide broken lines",
+        "description": "Lines Seal cannot read stay hidden until you reveal them. Editing such a key stays awkward."
+      },
+      {
+        "label": "Leave it",
+        "description": "Part of such a key stays visible when the file is open."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-f72d": {
+    "path": "_rusu/plans/desktop/session.md",
+    "header": "What locking itself means",
+    "problem": "Seal forgets the contents of an open file after fifteen minutes. If you then use that file, the lock screen appears and says that Seal locked itself. In fact only the screen is locked. The master password and any other open file stay in memory until their own time runs out.",
+    "question": "What should happen when the contents of an open file have run out?",
+    "options": [
+      {
+        "label": "Really lock",
+        "description": "Seal forgets the master password and every open file at that moment, so the message is true."
+      },
+      {
+        "label": "Ask only for that file again",
+        "description": "Seal stays unlocked and opens the file again by itself. No lock screen appears."
+      },
+      {
+        "label": "Keep it, change the words",
+        "description": "The lock screen still appears, and it no longer says that Seal is locked."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  }
+}

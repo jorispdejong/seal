@@ -81,7 +81,6 @@ const { markdownUrl } = Astro.props;
     flex-shrink: 0;
   }
 
-  /* `display` on the rules below would otherwise defeat the attribute. */
   .page-menu [hidden] {
     display: none !important;
   }
@@ -102,7 +101,6 @@ const { markdownUrl } = Astro.props;
     cursor: pointer;
   }
 
-  /* The anchor is what a reader without JavaScript gets, so it stands alone. */
   .page-menu__fallback {
     padding-inline: 0.75rem;
     border-radius: var(--seal-radius);
@@ -137,7 +135,6 @@ const { markdownUrl } = Astro.props;
     outline-offset: var(--seal-focus-offset);
   }
 
-  /* The ghost label reserves the widest string so the button never resizes. */
   .page-menu__label {
     display: grid;
   }
@@ -184,9 +181,6 @@ const { markdownUrl } = Astro.props;
     background: var(--sl-color-gray-6);
     color: var(--sl-color-white);
   }
-  /* The icon is framed rather than left loose beside the text: at the size a
-     menu row wants, a bare glyph reads as a stray mark, and the frame is what
-     gives it the same weight as the two lines it sits against. */
   .page-menu__frame {
     display: grid;
     place-items: center;
@@ -215,8 +209,6 @@ const { markdownUrl } = Astro.props;
     font-weight: 500;
   }
 
-  /* Both items open a new tab, which the label says rather than leaving the
-     reader to discover it. */
   .page-menu__out {
     flex-shrink: 0;
     color: var(--sl-color-gray-3);
@@ -241,7 +233,6 @@ const { markdownUrl } = Astro.props;
       const copyIcon = this.querySelector('[data-icon="copy"]');
       const doneIcon = this.querySelector('[data-icon="done"]');
 
-      // The split button replaces the plain anchor only once it can actually work.
       fallback.hidden = true;
       copy.hidden = false;
       more.hidden = false;
@@ -250,8 +241,6 @@ const { markdownUrl } = Astro.props;
 
       const items = () => Array.from(panel.querySelectorAll('[role="menuitem"]'));
 
-      // Focus returns to the trigger, so a keyboard reader is never dropped at
-      // the top of the document after dismissing the menu.
       const close = (returnFocus) => {
         if (panel.hidden) return;
         panel.hidden = true;
@@ -324,7 +313,6 @@ const { markdownUrl } = Astro.props;
           copyIcon.hidden = true;
           doneIcon.hidden = false;
         } catch {
-          // A refused clipboard must say so rather than look like a dead button.
           label.textContent = "Opened instead";
           window.open(markdownUrl, "_blank", "noopener");
         }

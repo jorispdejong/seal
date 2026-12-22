@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, resolve, dirname, relative } from "node:path";
+import { execFileSync } from "node:child_process";
 
 const root = resolve(new URL("../", import.meta.url).pathname);
 const dist = join(root, "site", "dist");
@@ -67,8 +68,7 @@ for (const page of builtPages) {
     const target = stripFragment(raw);
     if (target === "" || target === "/") continue;
     if (!target.startsWith("/")) continue;
-    const normalised = target.endsWith("/") ? target : target;
-    if (builtPaths.has(normalised) || builtPaths.has(normalised.replace(/\/$/, ""))) continue;
+    if (builtPaths.has(target) || builtPaths.has(target.replace(/\/$/, ""))) continue;
     fail(
       "built site",
       source,
@@ -80,9 +80,18 @@ for (const page of builtPages) {
 
 const MD_LINK = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 
-const repoMarkdown = walk(root, (p) => p.endsWith(".md"))
-  .filter((p) => !p.includes("/site/"))
-  .filter((p) => !p.includes("/target/"));
+const PLANNING_MANUAL = "_rusu/docs/recursive-planning/";
+const PER_USER_FILE = join(root, "_rusu", "USER.md");
+
+const repoMarkdown = execFileSync(
+  "git",
+  ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "*.md"],
+  { cwd: root, encoding: "utf8" },
+)
+  .split("\0")
+  .filter((p) => p !== "" && !p.startsWith("site/") && !p.startsWith(PLANNING_MANUAL))
+  .map((p) => join(root, p))
+  .filter((p) => existsSync(p));
 
 const stripCode = (text: string) =>
   text.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
@@ -97,7 +106,7 @@ for (const file of repoMarkdown) {
     const resolved = target.startsWith("/")
       ? join(root, target)
       : resolve(dirname(file), target);
-    if (existsSync(resolved)) continue;
+    if (existsSync(resolved) || resolved === PER_USER_FILE) continue;
     fail(
       "repository markdown",
       source,

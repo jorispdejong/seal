@@ -17,10 +17,10 @@ use crate::commands::Held;
 pub const SWEEP_INTERVAL: Duration = Duration::from_secs(30);
 
 fn registry_directory() -> Option<std::path::PathBuf> {
-    dirs_home().map(|home| home.join(".config").join("seal"))
+    home_directory().map(|home| home.join(".config").join("seal"))
 }
 
-fn dirs_home() -> Option<std::path::PathBuf> {
+fn home_directory() -> Option<std::path::PathBuf> {
     std::env::var_os("HOME").map(std::path::PathBuf::from)
 }
 

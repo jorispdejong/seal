@@ -1,0 +1,41 @@
+{
+  "adopting.md": {
+    "e2e/journeys/first-run.e2e.ts": "2a952d8a384ae8660ebf62554710f6fc3c3ba559",
+    "ui/App.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/App.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/components/FileTree.test.tsx": "396f54c89636e9917866cb2254d109ac65e7088b",
+    "ui/components/FileTree.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/ManageFlow.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/ManageFlow.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/styles.css": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  },
+  "managed-view.md": {
+    "ui/App.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/App.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/managedTree.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/RepoDetail.test.tsx": "c3dd34063b70f62e0969664db8dcf77f96fa5c9e",
+    "ui/screens/RepoDetail.tsx": "c3dd34063b70f62e0969664db8dcf77f96fa5c9e",
+    "ui/styles.css": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  },
+  "scan-shape.md": {
+    "crates/seal-registry/src/scan.rs": "8b079b85339621deaa93c046211fdefb6ddd2ced",
+    "crates/seal-registry/tests/scan.rs": "8bc270e38be09fb7e8bfa77d8ce9858025ffae5e",
+    "src-tauri/src/lifecycle.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/tests/lifecycle.rs": "8bc270e38be09fb7e8bfa77d8ce9858025ffae5e",
+    "ui/ipc.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  },
+  "vocabulary.md": {
+    "e2e/journeys/first-run.e2e.ts": "2a952d8a384ae8660ebf62554710f6fc3c3ba559",
+    "e2e/journeys/return-and-use.e2e.ts": "c04effbde838939f561afcba2823f297fe7583dc",
+    "src-tauri/src/commands.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/src/lib.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/src/lifecycle.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "src-tauri/tests/lifecycle.rs": "8bc270e38be09fb7e8bfa77d8ce9858025ffae5e",
+    "ui/App.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/App.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/ipc.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/ManageFlow.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/ManageFlow.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/styles.css": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+  }
+}
