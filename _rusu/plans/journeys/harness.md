@@ -1,45 +1,40 @@
 # The demonstration harness
 
-Journeys are satisfied by driving the real application, and this plan states what that takes. Without a harness the journeys are documents nobody runs. Read [the convention for journeys](../../conventions/journeys.md) for what a demonstration proves.
+## What & why
 
-This plan is the specification. [journey-harness.md](../desktop/journey-harness.md) holds how the harness is built, and its coverage.
+A journey is satisfied only by driving the real application. A journey that nothing drives is a document nobody checks.
 
-# What it must do
+This plan states what a run must do and what must fail it. [journey-harness.md](../desktop/journey-harness.md) holds how the harness is built. [The convention for journeys](../../conventions/journeys.md) says what a demonstration proves, and why unit tests cannot stand in for it.
 
-Launch the **actual built application** — the same binary a user would install, not a component in a test environment — and drive it the way a person does: find controls by what they are called on screen, click them, type into them, and assert what appears.
+## Approach
 
-The rule it exists to enforce: **a control that does nothing must fail the run.** The defect that motivated this axis was a button wired to a browser API that silently no-ops inside the application's webview. It passed every unit test, because the test environment implements that API and the real one does not. A harness that cannot catch that is not worth building.
+### Driving the application
 
-# The platform requirement, and what follows from it
+The harness launches the built application. It is the program a user installs, with the addition of the bridge that lets it be driven. The harness drives it the way a person does. It finds controls by what they are called on screen, clicks them, types into them and asserts what appears.
 
-**The harness must drive the application on macOS first.** macOS is the primary development platform, and a harness that cannot run where the product is actually developed and used degrades into documents nobody runs. The framework's stock WebDriver path has no macOS driver, so meeting this requirement is the central technology problem the implementation plan solves.
+**A control that does nothing fails the run.** A harness that cannot catch an inert control is not worth building.
 
-Beyond macOS-first, the choice is governed by **long-term stability, maintainability, and robustness** — a bespoke harness nobody maintains is worse than none, so whatever is chosen must be something a stranger can keep alive.
+### The platform
 
-- **Automated journeys gate in continuous integration** on every platform the chosen technology supports, macOS included.
-- **Anything a platform's run cannot cover gets its own explicit note** in the journey.
+- **macOS comes first.** The product is developed and used there, so a harness that cannot run on macOS is one nobody runs.
+- **Beyond that, stability, maintainability and robustness decide the technology.** A stranger must be able to keep the harness alive.
+- **The journeys gate in continuous integration** on every platform the chosen technology supports. A broken journey fails the build.
+- **What a platform's run cannot cover is noted in the journey** it belongs to.
 
-# What a journey run looks like
+### A run
 
-One runnable scenario per journey, named for the journey. Each drives the path in order and asserts what the journey's **What good looks like** section says must be true. The assertions are written from that section rather than invented, so the journey document stays the specification and the run stays its check.
+Every journey is driven by at least one scenario, and one scenario may carry steps of several journeys. A scenario drives its steps in order. Its assertions come from the **What good looks like** section of the journey. So the journey stays the specification, and the run stays its check.
 
-A run must fail loudly on:
+A run fails loudly on each of these:
 
 - a control that is present but inert
 - a screen with no path forward
 - an expected element that never appears
-- an unhandled error surfacing to the user
+- an unhandled error that reaches the user
 - a step that hangs with no indication of progress
 
-# The first-run scenario
+Adding a scenario for a new journey is simple enough that nobody is tempted to skip it.
 
-`first-run`, driven against a **fresh profile with no existing state** — which is the condition that exposed the original defect and the one most likely to be skipped, since a developer's machine always has state on it.
+### The first run
 
-The run must start from genuinely nothing: no registry, no password, no repositories. Whatever the harness has to do to guarantee that is part of building it.
-
-# Definition of done for this harness
-
-- A scenario can launch the real application and drive it.
-- It runs in continuous integration on Linux and fails the build when a journey breaks.
-- It provably catches an inert control — demonstrated by wiring one deliberately and watching the run fail, then removing it. The same non-vacuity bar the rest of this repository holds.
-- Adding a scenario for a new journey is straightforward enough that nobody is tempted to skip it.
+The `first-run` scenario starts from genuinely nothing, which means no registry, no password and no repositories. A developer's machine always holds state, so this condition is the one most easily skipped. The harness guarantees the empty start.
