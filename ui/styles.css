@@ -193,8 +193,6 @@ input:focus { border-color: var(--text); }
   top: 0; left: 0;
 }
 
-/* ---------- shell ---------- */
-
 .shell {
   display: grid;
   grid-template-rows: 2.875rem 1fr;
@@ -233,8 +231,6 @@ input:focus { border-color: var(--text); }
 }
 .shell__rekey span { flex: 1; font-size: var(--text-note); line-height: 16px; }
 .shell__rekey button { padding: 7px 14px; font-size: 12.5px; line-height: 16px; }
-
-/* ---------- breadcrumbs ---------- */
 
 .crumbs { display: flex; align-items: center; gap: 3px; min-width: 0; }
 .crumbs__list {
@@ -344,8 +340,6 @@ input:focus { border-color: var(--text); }
   margin: 0; padding: 11px 12px; color: var(--muted); font-size: var(--text-note);
 }
 
-/* ---------- title bar controls ---------- */
-
 .exposure-pill {
   display: inline-flex; align-items: center; gap: 6px;
   border-radius: var(--radius-md); border: 1px solid var(--danger);
@@ -353,8 +347,6 @@ input:focus { border-color: var(--text); }
   font-size: var(--text-note); font-weight: 500; padding: 4px 10px;
 }
 .exposure-pill:hover:not(:disabled) { background: var(--danger-surface); filter: brightness(0.97); }
-
-/* ---------- the surface, and the repositories list ---------- */
 
 .surface { padding: 24px var(--gutter); width: 100%; }
 
@@ -483,8 +475,6 @@ input:focus { border-color: var(--text); }
 .surface__replaced-title { margin: 0; font-size: var(--text-md); font-weight: 500; line-height: 22px; }
 .surface__replaced-note { margin: 0; color: var(--muted); line-height: var(--leading-body); }
 
-/* ---------- the repository, and the file line ---------- */
-
 .toolbar--repo { gap: 12px; padding-bottom: 16px; }
 .toolbar__path {
   flex: 1; min-width: 0; margin: 0;
@@ -587,8 +577,6 @@ input:focus { border-color: var(--text); }
 .outcomes__path { font-family: var(--font-mono); }
 .outcomes__reason { color: var(--muted); flex: 2; }
 
-/* ---------- the file, and the variable line ---------- */
-
 .file-head {
   display: flex; align-items: center; gap: 10px;
   padding-bottom: 16px;
@@ -629,8 +617,6 @@ input:focus { border-color: var(--text); }
 .secret-value__button:hover .secret-value__eye,
 .secret-value__button:focus-visible .secret-value__eye { opacity: 1; }
 
-/* ---------- disclosures ---------- */
-
 .toggletip, .overflow { position: relative; display: inline-flex; }
 .toggletip__trigger, .overflow__trigger {
   display: inline-flex; align-items: center; justify-content: center;
@@ -658,8 +644,6 @@ input:focus { border-color: var(--text); }
 .overflow__menu button { border: 0; background: none; text-align: left; white-space: nowrap; border-radius: var(--radius-md); }
 .overflow__menu button:hover:not(:disabled) { background: var(--hover); border-color: transparent; }
 .overflow__danger { color: var(--danger); }
-
-/* ---------- shared surfaces ---------- */
 
 .env-editor, .opaque { padding: 20px var(--gutter); width: 100%; }
 

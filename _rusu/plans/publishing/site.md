@@ -135,7 +135,7 @@ The check fails rather than skips when `site/dist` is absent, exiting non-zero w
 - [x] Realign the identity to the application's v2 language, and put the palette under the claim check so the next divergence fails rather than ships.
 - [x] The link check over the built site and the repository's Markdown.
 - [x] The page shell matched to Bun's, and the Markdown route the page actions are built on.
-- [ ] Screenshots, now that the interface work they waited on has landed.
+- [!] Screenshots of the application, generated from the journey harness. Awaiting answer to q-dc51
 - [x] Publish the site on GitHub Pages, with **Source: GitHub Actions**.
 
 # Open threads

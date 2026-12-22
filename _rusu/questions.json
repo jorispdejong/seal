@@ -1,0 +1,50 @@
+{
+  "q-b3c5": {
+    "path": "_rusu/plans/desktop/ui/navigation/manage-surface.md",
+    "header": "What a click on a folder does",
+    "problem": "When you add a repository, Seal shows its files as a tree. A click on a folder that holds secret files selects those files, so they are protected when you confirm. A click on any other folder opens it. So the same click does two things. A wide row is also easy to hit by accident. Git tools such as GitHub Desktop open a folder on a click and select only through the checkbox.",
+    "question": "Should a click on a folder that holds secret files still select them?",
+    "options": [
+      {
+        "label": "Keep selecting",
+        "description": "One click selects every secret file in the folder. It is fast, and it can happen by accident."
+      },
+      {
+        "label": "Only open the folder",
+        "description": "A click opens or closes any folder, and only the checkbox selects. It is harder to do by accident, and it takes a smaller target."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T07:51:10Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-dc51": {
+    "path": "_rusu/plans/publishing/site.md",
+    "header": "Screens to show strangers",
+    "problem": "The README and the documentation site have no pictures of the application, although its argument is that it is easier than a command-line tool. An agent can make the pictures from the real application. What it cannot know is what you want a stranger to see first.",
+    "question": "Which screens should the README and the site show?",
+    "options": [
+      {
+        "label": "The list of repositories",
+        "description": "Every repository on the machine, with a mark for each protected file."
+      },
+      {
+        "label": "Adding a repository",
+        "description": "The tree in which Seal marks the secret files it found."
+      },
+      {
+        "label": "The variable editor",
+        "description": "One protected file, with its values hidden until they are asked for."
+      },
+      {
+        "label": "No pictures",
+        "description": "The README and the site stay text only, and the step leaves the plan."
+      }
+    ],
+    "multiSelect": true,
+    "createdAt": "2026-12-22T07:51:10Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  }
+}

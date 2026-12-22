@@ -23,11 +23,11 @@ Everything the documentation claims is verified rather than believed: the README
 - [x] [packaging.md](packaging.md) -> bundling, distribution, and the release process
 - [x] [tooling.md](tooling.md) -> the build scripts that encode the procedures a rebuild must follow
 - [x] [formatting.md](formatting.md) -> the pre-commit hook that formats the files of a commit
-- [~] [site.md](site.md) -> the hosted documentation site
+- [!] [site.md](site.md) -> the hosted documentation site
 
 # Cursor
 
-The screenshots in [site.md](site.md) are next. The README lacks them too, so both are closed together.
+The screenshots in [site.md](site.md) wait for the answer to q-dc51. They serve the README and the site.
 
 # Open threads
 

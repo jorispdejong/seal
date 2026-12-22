@@ -1,7 +1,6 @@
 {
   "include": [
     ".github",
-    ".github/workflows/site.yml",
     "CONTRIBUTING.md",
     "Cargo.toml",
     "LICENSE-APACHE",
@@ -10,11 +9,11 @@
     "SECURITY.md",
     "bun.lock",
     "crates",
-    "docs/RELEASING.md",
+    "docs",
     "e2e",
     "package.json",
+    "rust-toolchain.toml",
     "scripts",
-    "scripts/check-site-claims.ts",
     "site",
     "src-tauri",
     "tsconfig.json",
