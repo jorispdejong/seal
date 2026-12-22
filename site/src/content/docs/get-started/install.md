@@ -36,12 +36,13 @@ git clone https://github.com/jorispdejong/seal
 cd seal
 bun install
 bun run build
+./scripts/build-sidecar.sh
 cargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol
 ```
 
 That produces `target/release/seal-desktop`, which you can run directly. The `--features custom-protocol` is not optional: without it the binary looks for a development server and shows a blank window.
 
-If you also build the command-line tool from the same checkout — `cargo build --release -p seal-cli` — then `./target/release/seal open` launches this build, because `seal open` prefers the application sitting beside it over any other installation.
+`./scripts/build-sidecar.sh` builds the command-line tool, which the application bundles and does not compile without. It also leaves the tool beside the application, so `./target/release/seal open` launches this build, because `seal open` prefers the application sitting beside it over any other installation.
 
 ## What unsigned means for you
 

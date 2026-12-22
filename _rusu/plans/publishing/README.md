@@ -27,7 +27,7 @@ This concern is done when someone who has never seen the repository can install 
 
 # Cursor
 
-[site.md](site.md) is next, with the dates of its pages and the source build on its install page. Its screenshots wait for the answer to q-dc51, and they also serve the README.
+[site.md](site.md) is next, with the date on the pages rendered from the repository. Its screenshots wait for the answer to q-dc51, and they also serve the README.
 
 # Open threads
 

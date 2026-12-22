@@ -4,7 +4,7 @@
 
 A repository makes claims that quietly stop being true. Its code compiles on both platforms, its tests pass, its files open in other tools, its dependencies carry no known vulnerability. A check that a person has to remember is skipped, and a test that skips itself reports green while proving nothing.
 
-This plan ends at the checks on the code and on the install route. The release artefacts and the route itself are in [packaging.md](packaging.md). The checks on the README and the site are in [published-claims.md](published-claims.md). Driving the journeys is in [the harness plan](../desktop/journey-harness.md).
+This plan ends at the checks on the code and on the install route. The release artefacts and the route itself are in [packaging.md](packaging.md). The checks on the README and the site are in [published-claims.md](published-claims.md). Driving the journeys is in [the harness plan](../desktop/journey-harness/README.md).
 
 ## Approach
 

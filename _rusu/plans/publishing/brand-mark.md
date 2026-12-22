@@ -4,7 +4,7 @@
 
 The mark is the seal, the namesake of the product. It appears on a dock, in a browser tab and in the header of the site, and each place puts something else behind it. One drawing that serves all of them disappears in at least one.
 
-This plan ends at the desktop icon and the site. The mark on the locked screen belongs to [the screens of the application](../desktop/ui/screens.md).
+This plan ends at the desktop icon and the site. The mark on the locked screen belongs to [the unlock shield](../desktop/ui/unlock.md).
 
 ## Approach
 

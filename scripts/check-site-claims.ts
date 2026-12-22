@@ -21,7 +21,7 @@ const siteStyles = read("site/src/styles/seal.css");
 const INSTALL_COMMANDS = [
   "brew install jorispdejong/tap/seal",
   "curl -fsSL https://raw.githubusercontent.com/jorispdejong/seal/main/scripts/install.sh | sh",
-  "cargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol",
+  "bun run build\n./scripts/build-sidecar.sh\ncargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol",
 ];
 
 for (const command of INSTALL_COMMANDS) {

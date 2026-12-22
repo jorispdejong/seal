@@ -12,7 +12,7 @@ Two scripts hold the published surfaces to their source. One checks claims, and 
 
 ### The claims
 
-- **The install commands are the same everywhere.** The check holds the commands in one list, and requires each of them in the README and on the install page. It also requires the installer script to exist at the path that both surfaces publish.
+- **The install commands are the same everywhere.** The check holds the commands in one list, and requires each of them in the README and on the install page. The build steps of the application are held as one block, so a step that is missing or out of order fails. It also requires the installer script to exist at the path that both surfaces publish.
 - **Both absolute limits are stated on every surface that states them.** Those are the landing page, the README, `SECURITY.md` and the threat-model page. Each surface words a limit in its own way, so the check looks for the phrase that surface must carry.
 - **The landing page links to the threat model.**
 - **No page claims a protection Seal does not have.** Phrases such as "military-grade" and "unbreakable" are refused on the landing page, the install page, the threat-model page and *How it works*.

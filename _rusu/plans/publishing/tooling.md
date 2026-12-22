@@ -9,7 +9,7 @@ Two facts make an unaided rebuild of Seal unreliable, and a developer sees neith
 
 Both present as "my change did nothing".
 
-This plan holds the script that encodes the procedures and not the procedures themselves. When to use it is in [RUNNING.md](../../../docs/RUNNING.md). The search of the launcher is in [the CLI plan](../cli.md).
+This plan holds the script that encodes the procedures and not the procedures themselves. When to use it is in [RUNNING.md](../../../docs/RUNNING.md). The search of the launcher is in [open.md](../cli/open.md).
 
 ## Approach
 

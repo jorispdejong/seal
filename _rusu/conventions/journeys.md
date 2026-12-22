@@ -30,7 +30,7 @@ Unit tests cannot see that a button is dead, that a screen is unreachable or tha
 - **Automated is the default.** The journey harness launches the built application and drives it as a user would, in continuous integration. An automated demonstration proves the present, and a manual one only the past.
 - **By hand is the exception,** for what the harness cannot do. The Demonstration names the build, the steps and what was seen.
 
-The harness is code, so its plan is [journey-harness.md](../plans/desktop/journey-harness.md), which holds its coverage. What a run must do and what must fail it is in [harness.md](../plans/journeys/harness.md).
+The harness is code, so its plan is [journey-harness/](../plans/desktop/journey-harness/README.md), which holds its coverage. What a run must do and what must fail it is in [harness.md](../plans/journeys/harness.md).
 
 ## Working a journey
 
