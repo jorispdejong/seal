@@ -8,15 +8,25 @@ This plan holds `seal resolve`, `seal status` and the exit codes of the whole bi
 
 ## Approach
 
+### Commands
+
+`seal resolve <path>` writes the plaintext of a sealed file to stdout. It asks for the password before it looks at the file, and the file stays sealed at its path. The prompt names the file. Resolving holds [the lock of the engine](../engine/lock.md), so it needs permission to create the lock file beside the sealed file, and it leaves that file there.
+
+`seal status <path>` prints `sealed`, `plaintext` or `absent`, and exits `0`, `5` or `4` to match. It needs no password, so a script can branch without prompting. It takes no lock.
+
+Both work on any path, whether or not the file is registered in the desktop application. Requiring registration would make a deploy script depend on the state of that application, for no security benefit.
+
 ### The contract a script depends on
 
-**Plaintext goes to stdout and nothing else ever does.** No progress, no warnings, no framing — a script capturing the output receives exactly the file's bytes. Diagnostics and the password prompt go elsewhere, so `value=$(seal resolve .env.production)` is safe by construction.
+**The stdout of `seal resolve` carries the plaintext and nothing else.** So `value=$(seal resolve .env.production)` is safe by construction.
 
-**The output is byte-exact.** No trailing newline is added and none is stripped: what was sealed is what emerges. This follows the file-oriented tools rather than the secret-lookup ones, which append a newline for readability and then need a flag to undo it. Seal resolves whole files, where a fabricated byte is a corruption rather than a nicety, and command substitution strips trailing newlines anyway.
+**The output is byte-exact.** What was sealed is what emerges, with no trailing newline added or stripped. Seal resolves whole files, so an added byte is a corruption. Tools that look up a single secret append a newline for readability, and then need a flag to undo it. A script loses nothing by its absence, because command substitution strips trailing newlines.
 
-**The prompt is written to the terminal directly, not to standard error.** Both keep stdout clean, but a prompt on standard error disappears under the `2>/dev/null` that deploy scripts routinely apply, leaving the command blocked on input with nothing on screen to explain why. Writing to the controlling terminal is immune to every redirection of the three standard streams. Measured: this works inside command substitution, inside pipelines, when stdin is redirected from elsewhere, and inside process substitution — the terminal is reached independently of the standard streams.
+**Output counts only when the exit code is `0`.** A file damaged after its beginning fails with part of its plaintext already on stdout, as [format.md](../engine/format.md) says. A wrong password writes nothing.
 
-**Exit codes distinguish what a script would act on differently.** A wrong password is retryable and must be distinguishable from a missing file, a file that is not sealed, and a cancelled prompt. One of the reference tools returns the same code for a wrong passphrase, a missing file and malformed input, which makes a retry loop impossible to write correctly. Scripts depend on the numbers, so a code never changes its meaning.
+The prompt is written to the controlling terminal, so it appears wherever the three standard streams are redirected. That holds inside command substitution, pipelines and process substitution, and when stdin comes from elsewhere.
+
+**An exit code never changes its meaning,** because scripts depend on the numbers. A wrong password can be retried and a missing file cannot, so each has its own.
 
 - `0` is success.
 - `1` is any failure without a code of its own.
@@ -30,39 +40,33 @@ This plan holds `seal resolve`, `seal status` and the exit codes of the whole bi
 - `9` is no application found to open.
 - `130` is a cancelled prompt, or one that ended without a password.
 
-**A broken pipe is a clean exit, not a crash.** A consumer that stops reading early — the common `--env-file -` shape, or any `head`-like truncation — must not produce a stack trace or a failure the script has to special-case.
+A broken pipe is a clean exit. A consumer may stop reading early, as `head` does. A program that takes its `--env-file` from a pipe may do the same. The script then sees success and no diagnostic.
 
-**Every diagnostic is one plain message on standard error,** and it never carries the password or the contents of the file.
+Every diagnostic of the binary is one plain message on standard error. **It never carries the password or the contents of the file.**
 
-### Commands
+### Loading a whole env file
 
-`seal resolve <path>` writes the plaintext of a sealed file to stdout. It asks for the password before it looks at the file, and the file stays sealed at its path.
-
-`seal status <path>` prints `sealed`, `plaintext` or `absent` without needing a password, so a script can branch without prompting. It exits `0`, `5` or `4` to match.
-
-Both operate on any sealed file the password opens, whether or not it is registered: the CLI is a resolver, not a manager, and requiring registration would make a deploy script depend on the desktop application's state for no security benefit.
+The supported idiom is capture-then-evaluate. The script captures the output of `seal resolve` in a variable. It then evaluates that variable with `set -a` in effect. It works on the stock shell of macOS. The published guide on scripts teaches it, as [site.md](../publishing/site.md) says. The shorter `source <(seal resolve ...)` fails there, for the reason in [MEMORY.md](MEMORY.md).
 
 ### Automation without a terminal
 
-Where there is no controlling terminal — continuous integration, a detached process — the prompt cannot work, and Seal fails closed with a clear message rather than hanging. For deliberate automation the password may be supplied on a numbered file descriptor with `--passphrase-fd`, which keeps it out of the process table, out of the environment, and off disk. Everything on the descriptor is the password, without the line endings at its end. This works on Unix platforms, and elsewhere the flag is refused as a failure. An environment variable is not offered: it is the leakiest of the available mechanisms, readable from the process table on some systems and routinely captured by continuous-integration logs.
+Continuous integration and detached processes have no controlling terminal. There `seal resolve` ends at once with exit code `8` and a message that names `--passphrase-fd`.
 
-### What the documentation must say
-
-The idiom for loading a whole env file is capture-then-evaluate, because the more obvious `source <(seal resolve ...)` **silently produces empty variables on the stock macOS shell** — a defect in that shell's handling of process substitution with `source`, unrelated to Seal, and one that would otherwise be reported as a Seal bug.
+`--passphrase-fd` reads the password from a numbered file descriptor. That keeps the password out of the process table, out of the environment and off disk. Everything on the descriptor is the password, without the line endings at its end. This works on Unix platforms, and elsewhere the flag is refused with exit code `1`.
 
 ## Steps
 
-- [x] Implement the resolver over the engine: terminal prompt, byte-exact stdout and distinguished exit codes.
-- [ ] Exit cleanly when the consumer closes the pipe early. The engine meets the closed pipe while it streams, so the resolver reports a failure and exits `1`. The test of this reads the exit code of the wrong process in its pipeline and passes regardless.
+- [x] Implement the resolver over the engine, with the terminal prompt, byte-exact stdout and an exit code per outcome.
+- [ ] Exit cleanly when the consumer closes the pipe early. The engine meets the closed pipe while it streams, so the resolver reports a failure and exits `1`. The test of this step passes regardless, because it reads the exit code of the wrong process in its pipeline.
+- [ ] Exit `4` from `seal resolve` when the folder of the path does not exist. The engine cannot create its lock file there, so the resolver exits `1` while `seal status` exits `4`.
 - [x] Implement the status command, which needs no password.
-- [x] Implement the file-descriptor password path for automation, and the fail-closed message when no terminal is available.
+- [x] Implement the file-descriptor password path for automation, and the failure with its message when no terminal is available.
 - [x] Test the stdout contract byte for byte, with empty, unterminated, trailing-blank and multibyte content.
 - [x] Test that a wrong password, a missing file and a file that is not sealed each have a code of their own.
 - [x] Test the shell idioms on the stock shell, which are command substitution and capture-then-evaluate.
 - [x] Test under a real pseudo-terminal that the prompt reaches the terminal while redirected stdout carries only the secret. The root [MEMORY.md](../MEMORY.md) holds when this test may skip.
-- [x] Document the shell idioms in the published documentation, including the capture-then-evaluate substitute and why it exists.
 - [x] Drive the resolver from a real shell script against a file the desktop application sealed. [The journey](../journeys/use-a-secret-in-a-script.md) holds what that run shows.
 
 ## Open threads
 
-- Whether to refuse or merely warn when stdout is a terminal, which would put a secret in the user's scrollback. No surveyed tool refuses, so this would be a deliberate improvement rather than an inherited convention.
+- `seal resolve` with stdout on a terminal puts the secret in the user's scrollback. Whether to refuse or to warn waits for the answer to q-21d6. None of the surveyed tools refuses.

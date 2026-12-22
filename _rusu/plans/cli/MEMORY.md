@@ -1,13 +1,29 @@
 # Memory
 
-## `seal open` launches the binary beside itself before any installed one
+## `seal open` tries the application beside itself before the platform's lookup
 
-The launcher's search checks for the application beside the running `seal` binary first, and only then asks the platform for an installed one. **Why:** the command-line tool ships inside the application bundle, so a `seal` run from within an installation must open the application it belongs to rather than a different copy the platform happens to have registered. In a source tree this same rule means `target/release/seal` opens `target/release/seal-desktop` — the build you just made — while a `seal` from elsewhere opens whatever is installed in `/Applications`, which may be far older. **Mistake it prevents:** "simplifying" the search to ask the platform first, which silently makes every `seal open` in a development tree launch the stale installed application instead of the current build, with no visible sign that it did.
+**Why:** the platform's lookup returns whichever copy it has registered, and that can be far older than the build the running `seal` belongs to. **Mistake it prevents:** asking the platform first to simplify the search. Every `seal open` in a source tree then launches the installed application instead of the current build, with no visible sign that it did.
 
-## `seal open` resolves its own path before looking beside it
+## `seal open` resolves its own path before it looks beside it
 
-The launcher canonicalizes `current_exe` before deriving the directory it searches. **Why:** the idiomatic way to put `seal` on a path is a symbolic link into `~/.local/bin`, and an uncanonicalized `current_exe` leaves the search rooted at the link's directory rather than the build it points at. Measured: through such a link the search ends in `target/release/bundle/macos/Seal.app`, a bundle that only refreshes on `tauri build`. After a plain `cargo build`, `seal open` then launches a stale application while the binary beside the real target is current. **Mistake it prevents:** dropping the canonicalization as redundant, which makes the application open in an old version for exactly the developers most likely to hit it.
+**Why:** the usual way to put a build of `seal` on the path is a symbolic link into `~/.local/bin`. The operating system can report the path of the link, and no application sits beside a link. The search then falls through to the platform's lookup, which can find `target/release/bundle/macos/Seal.app`. Only `tauri build` refreshes that bundle, so it is stale after a plain `cargo build`. **Mistake it prevents:** dropping the canonicalization of `current_exe` as redundant, which opens an old version for the developers who use such a link.
 
-## A failed launch of a located application is not "not found"
+## The output of the macOS opener is discarded
 
-`seal open` distinguishes an application it located but could not start (exit 1) from finding none at all (exit 9), and it silences the platform opener's own stderr rather than letting it through. **Why:** the macOS opener writes raw launch-services diagnostics to standard error and returns a non-zero status for both cases, so passing its failure through unmapped both leaks internal error text and tells a user whose application sits right beside `seal` that it is missing. **Mistake it prevents:** collapsing the two outcomes into one, or dropping the stdio redirection because the opener "does not print anything" — it does, exactly when something has gone wrong.
+**Why:** the opener writes raw launch-services diagnostics to standard error, and only when something has gone wrong. It also returns a failing status both for an application that is missing and for one that does not start. **Mistake it prevents:** dropping the redirection because the opener seems to print nothing, which leaks internal error text to the user. It also prevents mapping every refusal of the opener to one code, which tells a user that an application right beside `seal` is missing.
+
+## `SEAL_IGNORE_INSTALLED_APP` keeps the not-found test hermetic
+
+**Why:** the platform's lookup finds an application registered anywhere on the machine, and no `PATH` or `HOME` that a test sets can hide it. **Mistake it prevents:** removing the variable because only the tests set it. The not-found test then passes on a machine without Seal and fails on one with it.
+
+## The password prompt bypasses standard error
+
+**Why:** deploy scripts routinely apply `2>/dev/null`. A prompt on standard error disappears under it, and the command blocks on input with nothing on screen to explain why. **Mistake it prevents:** moving the prompt to standard error, which keeps stdout clean and so looks equivalent.
+
+## A password is never read from an environment variable
+
+**Why:** the environment leaks more than any other mechanism available. Some systems expose it in the process table, and continuous-integration logs routinely capture it. **Mistake it prevents:** adding such a variable for automation because it is more convenient than `--passphrase-fd`.
+
+## `source <(seal resolve ...)` gives empty variables on the stock macOS shell
+
+**Why:** that shell mishandles process substitution under `source`, and it does so silently. The defect is in the shell. **Mistake it prevents:** documenting or scripting the shorter form in place of capture-then-evaluate, or looking for the fault in the resolver.

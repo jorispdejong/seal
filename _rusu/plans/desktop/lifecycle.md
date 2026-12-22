@@ -14,7 +14,7 @@ This plan is the commands that move a file or a repository into and out of manag
 
 A repository enters by pointing at a folder. Seal scans it and proposes the likely secret files, and the files the user confirms become that repository's managed files. [scan.md](../registry/scan.md) holds how a file is classified, [scan-shape.md](ui/repo-layer/scan-shape.md) what the scan returns, and [adopting.md](ui/repo-layer/adopting.md) how the user selects.
 
-Confirming refuses a root that is not a directory, and any path that is absolute or climbs out of the root. Each added file is recorded in the state it is found in on disk. One that cannot be read is recorded as missing.
+Confirming refuses a root that is not a directory, and any path that is absolute or climbs out of the root. Each added file is recorded in the state it is found in on disk. One that cannot be read is recorded as missing. A repository is recorded without a passphrase override, and a file without a fingerprint.
 
 Pointing Seal at a folder that is already registered merges into it. Files already managed keep their recorded state, and only new paths are added.
 

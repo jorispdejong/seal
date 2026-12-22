@@ -2,41 +2,123 @@
 
 ## What & why
 
-A journey that nothing drives is a document nobody checks. Each scenario here drives the steps of one or more [journeys](../../journeys/README.md) against the real application and the real disk.
+A [journey](../../journeys/README.md) promises things that show only in the running application and on the real disk. A file sealed in place is one, and a password change that survives a crash is another. A check that stops at the screen can pass while the file on disk says otherwise.
 
-How a run launches the application, and the rules a scenario follows, belong to [runner.md](runner.md). The scenarios that belong to no journey are in [surface-scenarios.md](surface-scenarios.md).
+This plan is the scenarios that drive the steps of the journeys. How a run launches the application, and the rules a scenario follows, belong to [runner.md](runner.md). The scenarios that belong to no journey are in [surface-scenarios.md](surface-scenarios.md).
 
 ## Approach
 
-**`first-run`** drives the install experience end to end: choosing the password with the typo caught and unrecoverability stated, the sealed sentinel proven on disk, adding through the picker with conservative preselection, the acknowledgement gate on the first seal, the sealed file proven armored in place, and lock followed by a plainly-refused wrong password.
+### `first-run`
 
-**`return-and-use`** opens against the same home: the returning shield, unlock, masked structure with no value in the page, reveal and conceal, an edit saved with the file still sealed on disk, a staged exposure surfaced by the insistent alert, sealing it back from beside the problem with no confirmation in the way, and a supervised password change after which the old password no longer opens Seal.
+`bun run e2e` drives the install experience from start to end.
 
-**`interrupted-rekey`** runs against its own scratch home, because it establishes a vault of six managed files in order to have a rotation long enough to interrupt. It seals them, starts a password change, force-kills the application the moment a file's ciphertext on disk is observed to change, relaunches, and drives the resume: the unprompted banner, the screen naming which files still need the old password, the retry that finishes the job, and the old password refused afterwards.
+- The user chooses the password. The screen says that it cannot be recovered, and a mistyped confirmation is caught and sets nothing.
+- The password check file on disk is sealed and does not contain the password.
+- The add action is offered from the empty screen and from the trail.
+- The user adds a repository through the picker. A real secret is preselected and a template is not.
+- The first seal waits for the typed acknowledgement, and the file is then armored in place on disk.
+- After a lock, a wrong password is refused in plain words, and the right one opens Seal again.
 
-**`living-with-it`** runs against its own scratch home and drives the second-week texture rather than a feature: an exposure staged on disk, surfaced by name and cleared from beside the problem; a managed file deleted outside Seal, which must read as not found with its open control dead rather than as still sealed; the whole repository directory removed while the application is open, which must leave a way forward and no fault text in the interface; and a mid-session force-kill the application returns from. It locks and unlocks to make the interface look at disk at a known moment, and leaves noticing without any action to `freshness`.
+### `return-and-use`
 
-**`plaintext-expiry`** has its own runner configuration (`bun run e2e:expiry`), because it needs the application launched *differently* rather than driven differently. The lifetime seam [commands.md](../commands.md) owns is read once when the application constructs its held state, so the value has to be in the environment before the process starts. A configuration is the only place that is true: the runner reads `process.env` in both the launcher and the worker, so the same module sets the variable for the spawned application and exposes it to the spec that asserts on it.
+`bun run e2e:extended` opens against the home that `first-run` leaves behind. The scenario runs as a second worker against the same live application, so it locks first when it arrives unlocked. When it finds no vault, it builds one before its first check.
 
-The scenario seals one file and measures that a revealed value is served while the user is working, that the plaintext is gone once the lifetime elapses, that Seal then locks and says why, that the file is sealed on disk throughout, and that opening it again works. **It asserts the refusal's mechanism rather than the screen**: it invokes `reveal` across the boundary and requires the error kind to be `notOpen`, because a reveal can fail for several reasons and only that one means the deadline did it. A scenario that merely checked "the value is no longer displayed" would pass against a locked session, a closed file, or a broken bridge.
+- The locked shield greets the user, and the password unlocks it.
+- The file opens as masked structure, with no value in the page. A value is revealed and concealed again.
+- An edit is saved, and the file stays sealed on disk.
+- An exposure is staged on disk, and the row of the file raises it after the next unlock. Its explanation says that the file was readable on disk and that an exposed credential needs rotating. The user seals the file from beside the problem, and no confirmation stands in the way.
+- The user changes the master password under supervision. The old password then no longer opens Seal.
 
-The spec reads the lifetime from the environment and throws if it is absent or not a positive integer, naming the configuration to use. Without that guard it would become vacuous when run through the ordinary configuration, because a fifteen-minute lifetime never expires inside a wait of a few seconds.
+### `interrupted-rekey`
 
-**`resume-after-expiry`** (`bun run e2e:resume`) uses the same seam to drive the return. The application locks itself when the plaintext has gone, unlocking comes back to the same file and the same row, revealed rather than being edited, and the row can then be edited with the file still sealed.
+`bun run e2e:interrupted` runs against its own scratch home. It needs a vault of six managed files, so that a rotation lasts long enough to interrupt.
 
-**`settling-in`** (`bun run e2e:settling`) drives a managed non-env file's treatment, and returning to a known repository to add a file that was missed. It seals both an env file and a `.tfvars`, then measures that opening the non-env one yields no editable row, no value input and no save control, and that the surface says both why it cannot be edited and that the bytes are stored as they were written. It then writes a new file into the repository, rescans from the repository's own overflow control, and requires every already-managed row to be inert **and annotated** while the new file stays selectable. An inert row that says nothing about why reads as broken rather than as safe. Confirming the rescan is checked against disk rather than against the screen: the already-sealed files must be byte-identical afterwards.
+The scenario seals the files with one press and starts a password change. It force-kills the application the moment the ciphertext of a file changes on disk. The manifest it finds must be partial.
 
-It ends by taking a **second repository** alongside the first, which is why it is also where [the trail's jump menu](../ui/navigation/file-jump.md) is driven. Standing inside the first repository, the run opens the menu, arrows to the *other* one, opens its files with `ArrowRight` and presses `Enter`. The file altitude that arrives is proved to be the second repository's by the variable inside it rather than by the trail alone. The keyboard is the path driven because the harness cannot produce hover at all.
+It then relaunches the application and drives the resume.
 
-**The second repository is added across the boundary, because the folder-pick seam yields one folder per process.** The seam returns whatever `SEAL_E2E_PICK_FOLDER` names, and the application reads it from the environment it was launched with. The scenario therefore invokes `scan_folder` and `manage` directly for the second repository. An add performed outside the interface appears only at the next re-read, which [freshness.md](../ui/navigation/freshness.md) owns. The scenario locks and unlocks to force one, so what it demonstrates is that the product holds two repositories side by side.
+- A banner reports the interrupted change unprompted.
+- The screen names each file that still needs the old password, and no file that already moved.
+- The resumed run finishes the job, and the old password is refused afterwards.
 
-**`deploy-script`** (`bun run e2e:deploy`) drives both binaries, because [use-a-secret-in-a-script](../../journeys/use-a-secret-in-a-script.md) is about a deploy script rather than a screen. The desktop application seals a file through its own interface, and then a real shell script, checked in at `e2e/cli/deploy-script.sh` and using the capture-then-evaluate idiom [resolve.md](../../cli/resolve.md) documents, runs the built `seal` binary against that same file. **The seam is the whole point:** every test in the CLI's own suite seals through the engine library, so only this scenario shows that the command line reads what the application writes. It measures the script's success, byte-exact standard output, the file still sealed afterwards, the exit codes a retry loop depends on being distinct, a diagnosis on standard error that names the password without leaking a fault, `status` answering without a password, and an unsealed file refused with its own code. Byte-exactness is a check of its own, because command substitution strips a trailing newline and the script alone would pass against a binary that adds one.
+### `living-with-it`
 
-The CLI half runs as ordinary child processes rather than through WebDriver. The password reaches the binary on a numbered file descriptor, the automation path the CLI specifies, because no pseudo-terminal is available to a scenario.
+`bun run e2e:living` runs against its own scratch home and drives what goes wrong in the weeks after the first.
 
-**`bad-day`** (`bun run e2e:badday`) drives ceremony in both directions. The first seal's typed acknowledgement gate is present and its confirm control genuinely inert until the phrase is typed, and releasing a file is confirmed and says the contents become readable. The other direction asserts that **nothing** appears: opening a file, revealing a value, hiding it, navigating with nothing unsaved, sealing a file modified a moment ago, and locking must all complete with no dialog, and releasing a file must *not* demand a typed phrase. It also overwrites a sealed file as an editor would, and requires the report to appear with no user action.
+- An exposure staged on disk is surfaced by name and cleared from beside the problem.
+- A managed file deleted outside Seal reads as not found, and its open control is disabled.
+- The whole repository directory is removed while the application is open. The interface keeps a way forward and shows no fault text.
+- The application is force-killed in the middle of a session, and the user gets back in.
 
-**`freshness`** (`bun run e2e:freshness`) drives the world changing underneath an open window. It stages an exposure by overwriting a sealed file in the clear while the window sits open, and waits for the row and the alert to follow **with no user action at all**. It also stages a deletion, checks that no positive assurance is drawn anywhere, and seals from the alert to watch it clear. The harness window frequently reports `document.hidden` as true because it is not the front window, which is exactly what a real user's window does while they work in their editor. [MEMORY.md](../MEMORY.md) owns the rule that follows for the product's timer.
+The scenario locks and unlocks to make the interface look at the disk at a known moment. Noticing a change without any action belongs to `freshness`.
+
+### `plaintext-expiry`
+
+`bun run e2e:expiry` has its own runner configuration, which asks for the shortened plaintext lifetime of [runner.md](runner.md). The scenario seals one file and measures these things.
+
+- A revealed value is served while the user is working.
+- The plaintext is gone once the lifetime elapses. Seal then locks and says why.
+- The file is still sealed on disk after the expiry, and opening it again works.
+
+The scenario asserts the mechanism of the refusal. It invokes `reveal` after the deadline and requires the error kind to be `notOpen`. A reveal can fail for several reasons, and only that kind means the deadline caused it. A check that the value is no longer displayed would also pass against a locked session, a closed file or a broken bridge.
+
+The spec reads the lifetime from the environment. When the value is absent or not a positive integer, the spec throws and names the configuration to use. The default lifetime outlasts a wait of a few seconds, so under the ordinary configuration the scenario would prove nothing.
+
+### `resume-after-expiry`
+
+`bun run e2e:resume` runs with the same shortened lifetime and the same guard, and drives the return. The application locks itself when the plaintext has gone. Unlocking comes back to the same file and the same row, with the value revealed and not in edit. The row can then be edited, and the file stays sealed.
+
+### `editing`
+
+`bun run e2e:editing` drives the whole edit vocabulary through one save and compares the file on disk with what the interface promised. The save carries a correction, a rename, an uncommented variable, an addition and a deletion. Its confirmation names what it deletes.
+
+The scenario also covers prose that contains an equals sign, a malformed line that `Correct` refuses, and a readable file that stays readable.
+
+### `settling-in`
+
+`bun run e2e:settling` seals an env file and a `.tfvars` file, and drives a repository the user already knows.
+
+- **A file that is not an env file.** Opening it shows no editable row, no value input and no save control. The surface says why the file cannot be edited, and that its bytes are stored as they were written.
+- **A rescan.** The scenario writes a new file into the repository and rescans from the repository's own overflow control. The surface says that it is a scan for more files. Every managed row is inert and says that it is already managed, because an inert row without a reason reads as broken. The new file stays selectable. After the rescan is confirmed, the sealed files are byte-identical on disk.
+- **A second repository.** The scenario adds one and requires both to appear in the one list.
+- **[The trail's jump menu](../ui/navigation/file-jump.md).** From inside the first repository, the run opens the menu and arrows to the other one. It opens the files of that repository with `ArrowRight` and presses `Enter`. The trail names the second repository, and a variable inside the opened file proves that the file is the right one. The run takes the keyboard path because the harness cannot produce hover ([MEMORY.md](MEMORY.md)).
+
+The scenario adds the second repository by invoking `scan_folder` and `manage` directly, because the folder pick returns one folder for each process ([MEMORY.md](MEMORY.md)). An add made outside the interface appears at the next re-read, which [freshness.md](../ui/navigation/freshness.md) owns. The scenario locks and unlocks to force one. So it demonstrates that the product holds two repositories side by side, and not that the interface can add a second one.
+
+### `deploy-script`
+
+`bun run e2e:deploy` drives both binaries, because [use-a-secret-in-a-script](../../journeys/use-a-secret-in-a-script.md) is about a deploy script and not about a screen. The desktop application seals a file through its own interface. A real shell script, `e2e/cli/deploy-script.sh`, then runs the built `seal` binary against that file. The script captures the output and then evaluates it, as [resolve.md](../../cli/resolve.md) documents.
+
+The CLI's own suite seals through the engine library. So only this scenario shows that the command line reads what the application writes. It measures these things.
+
+- The script succeeds, and the file is still sealed afterwards.
+- Standard output is byte-exact. This is a check of its own, because command substitution strips a trailing newline. The script alone would pass against a binary that adds one.
+- A wrong password and a missing file exit with different codes, which a retry loop depends on.
+- The diagnosis on standard error names the password and leaks no fault.
+- `status` answers without a password.
+- A file that is not sealed is refused with a code of its own.
+
+The CLI half runs as ordinary child processes, outside WebDriver. The password reaches the binary on a numbered file descriptor, which is the path the CLI specifies for automation. A scenario has no pseudo-terminal to type it into.
+
+### `bad-day`
+
+`bun run e2e:badday` checks that ceremony appears where it belongs and nowhere else.
+
+- The first seal asks for a typed acknowledgement, and its confirm control is inert until the phrase is typed. A second seal does not ask again.
+- Releasing a file asks for a confirmation without a typed phrase. The confirmation says that the contents become readable.
+- Opening a file, revealing a value, hiding it, navigating with nothing unsaved, sealing a file modified a moment ago and locking all complete with no dialog.
+- A sealed file is overwritten as an editor would do it, and the report appears with no user action.
+
+### `freshness`
+
+`bun run e2e:freshness` drives the world changing underneath an open window.
+
+- A sealed file is overwritten in the clear while the window sits open. The row of the file raises the exposure and offers its explanation, with no user action at all.
+- A managed file is deleted. Its row follows in the same way, and its open control is disabled.
+- The interface nowhere says that everything is protected.
+- The exposed file is sealed from its own row, and the row stops raising it.
+
+The harness window reports `document.hidden` as true ([MEMORY.md](MEMORY.md)). The window of a real user does the same while they work in their editor. So the run also proves the rule for the product's timer in [the desktop memory](../MEMORY.md).
 
 ## Steps
 
@@ -45,4 +127,4 @@ The CLI half runs as ordinary child processes rather than through WebDriver. The
 
 ## Open threads
 
-- **A scenario that reaches past the screen and invokes a command directly is coupled to that command's argument shape, and nothing type-checks it.** The probe runs inside `browser.execute`, so the page's own typed `ipc.ts` wrapper is not in scope. A changed argument makes it fail on an argument error rather than prove anything. Whether these direct probes should route through a shared, typed helper is worth deciding before there are more of them.
+- Whether the scenarios that invoke a command directly should go through a shared, typed helper. Such a probe runs inside `browser.execute`, where the typed `ipc.ts` wrapper of the page is out of scope. Nothing type-checks the arguments it passes. When a command changes its arguments, the probe fails on an argument error and proves nothing.

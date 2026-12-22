@@ -42,7 +42,7 @@ The outcome carries a path and an error kind only, so it satisfies the secret-fr
 
 ### The overview
 
-**The overview reports each file as the disk has it.** The cross-repository view reconciles every managed file against the disk as it is built, and reports the state that the reconciliation observed. So a file that was deleted, sealed or unsealed outside Seal reads as it actually is. The recorded state is the fallback for a file on which the reconciliation reports nothing.
+**The overview reports each file as the disk has it.** The cross-repository view reconciles every managed file against the disk as it is built, and reports the state that the reconciliation observed. So a file that was deleted, sealed or unsealed outside Seal reads as it actually is. The recorded state is the fallback for a file on which the reconciliation reports nothing. Building the view leaves the record as it is.
 
 The exposure alert is a separate flag on top of that. "Recorded sealed, found readable" is another claim than the state itself, and it is the one case the registry deliberately refuses to absorb.
 

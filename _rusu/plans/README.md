@@ -73,7 +73,7 @@ The product is done when every journey in [journeys/](journeys/README.md) is sat
 
 # Cursor
 
-The largest open piece is bulk entry in the variable editor, reached through [desktop/](desktop/README.md). [cli/](cli/README.md) and [registry/](registry/README.md) each lead to one defect to fix. [engine/](engine/README.md) leads to the open steps of the single-file operations. [publishing/](publishing/README.md) leads to the site, whose screenshots wait for the answer to q-dc51.
+The largest open piece is bulk entry in the variable editor, reached through [desktop/](desktop/README.md). [cli/](cli/README.md) and [registry/](registry/README.md) lead to small defects to fix. [engine/](engine/README.md) leads to the open steps of the single-file operations. [publishing/](publishing/README.md) leads to the site, whose screenshots wait for the answer to q-dc51.
 
 # Open threads
 

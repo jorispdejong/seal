@@ -2,31 +2,37 @@
 
 ## What & why
 
-The terminal is where a user of this product already is — editing a repo, running a deploy script — so the application needs an entry point that does not require leaving it to find an icon.
+A user of Seal is often already in the terminal, editing a repository or running a deploy script. Reaching the desktop application from there means leaving the terminal to find an icon.
 
 This plan holds `seal open`. [resolve.md](resolve.md) holds the other commands and the table of exit codes.
 
 ## Approach
 
-`seal` is that entry point because it is the binary already on the user's path: a subcommand costs nothing to discover next to the two commands they know, whereas a second launcher binary would be one more thing to install and to explain.
+The entry point is a subcommand of `seal`, because that binary is already on the user's path. A separate launcher would be one more thing to install and to explain.
 
-**Launching is one-way and stateless.** `seal open` starts the application and exits without waiting for it, holding no handle on it and passing it nothing. The CLI's independence is a property of the design — it holds no session and depends on nothing running — and launching must not weaken it: `open` knows how to *start* the application and nothing else about it. Consequently a second `seal open` while the application is already running is the platform's business, not the CLI's. On macOS the platform's opener raises the running instance of an application bundle. A bare desktop binary, as a source tree has it, starts once more.
+`seal open` starts the application and exits without waiting for it. It keeps no handle on the application and passes it nothing. The platform decides what happens when the application is already running. On macOS the opener raises the running instance of an application bundle. A bare desktop binary, as a source tree has it, starts once more.
 
-**The application is found, never configured.** No path to it is stored or set, and nothing is written to disk — the search runs fresh on each invocation, in this order:
+The application is found by a search that runs fresh on each invocation and stores nothing. The search takes the first match in this order.
 
-1. **A sibling of the running `seal` binary**, found after resolving that binary's own path to its real location. The command-line tool ships inside the application bundle ([packaging.md](../publishing/packaging.md)), so a `seal` invoked from within an installation has the application it belongs to right beside it. Checking this first means the copy a user is running always opens its own application rather than a different installed one. Resolving the path is what makes that hold for a `seal` reached through a symbolic link — the ordinary way a developer puts a build on their path — where searching beside the link instead of beside its target finds a different, and typically staler, application.
-2. **The platform's own application lookup**, which is what makes the command work for an ordinary installed application wherever it was put: the launch-services opener by application name on macOS, and the desktop binary on `PATH` elsewhere.
-3. **The conventional install locations** for the platform, as the last resort. On macOS the search never gets here, because the opener takes the application by name and its refusal ends the search.
+1. **The application the running `seal` belongs to.** `seal` first resolves its own path to its real location, so a symbolic link leads to the build it points at. On macOS a `seal` inside an application bundle opens that bundle. Otherwise it opens the desktop binary, `seal-desktop`, in its own directory. The command-line tool ships inside the application, as [packaging.md](../publishing/packaging.md) says, so an installed copy always opens its own application.
+2. **The platform's own lookup.** This is the opener by application name on macOS, and the desktop binary on `PATH` elsewhere. It finds an application wherever the user installed it, which a hard-coded path cannot.
+3. **The conventional install locations of the platform.** These are `/usr/local/bin`, `/usr/bin` and `/opt/seal/bin`, in that order. On macOS the search ends before this, because the opener takes the application by name and its refusal is final.
 
-The search deliberately reaches for the platform's opener before any hard-coded path, because a hard-coded path is wrong the moment a user installs somewhere else, while the opener is the same mechanism the desktop uses.
+When `SEAL_IGNORE_INSTALLED_APP` is set, the search ends after the first place.
 
-**The search past the sibling can be switched off.** Setting `SEAL_IGNORE_INSTALLED_APP` stops the search after the sibling check, so nothing installed on the machine is consulted. This exists because the platform's own lookup finds an application registered anywhere, which no environment a test controls can hide: without the switch, the test asserting the not-found path passes only on a machine where Seal happens not to be installed, and starts failing the moment a developer installs it. The switch makes that test hermetic rather than accidentally passing.
+A launch that starts nothing is a reported failure. The user is looking at an unchanged screen at that moment, and an exit code of zero would mislead them.
 
-**Not finding it is a reported failure, never a silent one.** When no application is found the command exits `9` with a message naming what it looked for and pointing at the install instructions. This follows the contract the rest of the CLI already holds — an outcome a script would act on differently gets its own exit code — and matters more here than elsewhere: a launcher that exits zero having launched nothing is indistinguishable from success at the moment the user is staring at an unchanged screen. An application that was located and does not start exits `1`. On macOS a refusal of the lookup by name counts as not found, because the opener reports both the same way. `seal open` does not build the application from source, and does not offer to: the CLI knows nothing of a toolchain or a source tree, and a launcher that starts a multi-minute compile is not what the user asked for.
+- Finding no application exits `9`. The message names the application, gives the command that builds it from a checkout, and points at the install instructions.
+- An application that was located and does not start exits `1`, with the reason.
+- On macOS a refusal of the lookup by name counts as not found, because the opener reports both the same way.
 
-**Launch diagnostics go to standard error, and stdout stays empty.** The stdout-is-only-plaintext contract is a property of the whole binary rather than of `resolve` alone, so `open` writes nothing to stdout at all.
+Building the application stays with the user. The command-line tool knows nothing of a toolchain or a source tree. A user who asks to open the application does not expect a long compile.
+
+Stdout stays empty. Whatever the opener or the started application prints is discarded, so the user reads only the message of `seal`.
 
 ## Steps
 
-- [x] Implement `seal open`: the ordered search for the installed application, a one-way launch that does not wait, and the reported failure when nothing is found.
-- [x] Test the launcher against a stub application: beside the binary, beside the target of a symbolic link, and absent.
+- [x] Implement `seal open`, with the ordered search, the launch that does not wait, and the reported failure when nothing is found.
+- [ ] Give a build command that works in the message for a missing application. The message names `cargo build --release`, which omits the `custom-protocol` feature, so the application it builds shows a blank window. [RUNNING.md](../../../docs/RUNNING.md) holds the working procedure.
+- [ ] Delete the macOS install locations from the launcher. The search ends at the opener there, so that code is never reached.
+- [x] Test the launcher against a stub application that is beside the binary, beside the target of a symbolic link, or absent.

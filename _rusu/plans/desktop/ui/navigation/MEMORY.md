@@ -30,7 +30,7 @@ It sits between `--muted` and `--line-strong`. **Why:** what it most often draws
 
 ## Corrupting `registry.json` does not produce the error state of the repositories list
 
-The registry recovers from `registry.json.previous`, so the list loads. **Why:** only an `overview` that rejects reaches the state, and the interface tests produce one. **Mistake it prevents:** corrupting the file to see the error state, and then removing the state as unreachable because the list still appears.
+The application starts with an empty registry when it cannot read the file, so the list loads and shows no repositories. **Why:** only an `overview` that rejects reaches the state, and `overview` answers from memory. The interface tests produce a rejection. **Mistake it prevents:** corrupting the file to see the error state, and then removing the state as unreachable because the list still appears.
 
 ## The drag check fails under the harness whether or not the strip drags
 

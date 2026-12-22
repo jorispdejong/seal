@@ -21,7 +21,7 @@ Given a path and passphrases, it can classify a file, seal it, and unseal it to 
 - **The caller resolves the passphrase.** The engine accepts several candidates, because a repository can override the master password. It stores none of them.
 - **An error tells the user what happened.** A wrong passphrase and a damaged file are distinct errors. No error carries secret material.
 
-The engine reports the identity of each file it writes. [The registry](../registry/README.md) records that identity and finds a sealed file that something else replaced. The unlocked session belongs to [the session of the desktop application](../desktop/session.md), and the prompt in a terminal belongs to [the command-line tool](../cli/README.md).
+The engine reports the identity of each file it writes. [The registry](../registry/README.md) can hold that identity, and it finds a sealed file that something else overwrote. The unlocked session belongs to [the session of the desktop application](../desktop/session.md), and the prompt in a terminal belongs to [the command-line tool](../cli/README.md).
 
 # Plans
 

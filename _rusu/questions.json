@@ -131,6 +131,30 @@
     "provider": "claude-code",
     "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
   },
+  "q-21d6": {
+    "path": "_rusu/plans/cli/resolve.md",
+    "header": "Secrets printed on the screen",
+    "problem": "The command seal resolve prints the contents of a protected file, so that a script can use them. If you run it by hand, the secret appears in your terminal and stays in its history of text. Seal says nothing about that. None of the comparable tools refuses it.",
+    "question": "What should seal resolve do when its output goes to your screen?",
+    "options": [
+      {
+        "label": "Refuse",
+        "description": "The command stops and explains why. An extra option on the command still prints the secret."
+      },
+      {
+        "label": "Print and warn",
+        "description": "The secret appears, with a warning beside it."
+      },
+      {
+        "label": "Just print",
+        "description": "The secret appears without a warning, as it does now."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:57:16Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
   "q-2b44": {
     "header": "Ready-made conventions for TypeScript",
     "problem": "Rusu has a library with conventions for TypeScript, its tests and React. Seal is partly written in those, and it has no conventions of its own for them. A convention tells every agent how to write that code.",
@@ -175,6 +199,26 @@
     ],
     "multiSelect": false,
     "createdAt": "2026-12-22T08:47:59Z",
+    "provider": "claude-code",
+    "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
+  },
+  "q-7ec1": {
+    "path": "_rusu/plans/registry",
+    "header": "Tracking a file by more than its contents",
+    "problem": "Seal can record a fingerprint of each protected file, such as its size and place on the disk. That tells it whether another program replaced the file. It can also update its records from what it finds on the disk. Both are built and tested, but the application uses neither. It already notices the case that matters, a protected file that became readable, without them.",
+    "question": "Should Seal use these two abilities, or lose them?",
+    "options": [
+      {
+        "label": "Use them",
+        "description": "Seal records fingerprints and keeps its records in step with the disk. This is new work in the application."
+      },
+      {
+        "label": "Remove them",
+        "description": "There is less code to maintain. Seal keeps noticing files that became readable."
+      }
+    ],
+    "multiSelect": false,
+    "createdAt": "2026-12-22T08:57:16Z",
     "provider": "claude-code",
     "session": "2566fe6d-098e-4880-a1f9-8e862ac4265a"
   },
