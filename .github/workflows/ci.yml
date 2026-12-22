@@ -198,6 +198,7 @@ jobs:
           cat seal.rb
           brew tap-new seal/citest --no-git
           cp seal.rb "$(brew --repository seal/citest)/Formula/seal.rb"
+          brew trust --formula seal/citest/seal
           HOMEBREW_NO_INSTALL_CLEANUP=1 brew audit --formula seal/citest/seal
 
   interoperability:
