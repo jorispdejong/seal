@@ -24,7 +24,7 @@ The layout holds no sentence, because the toggletip carries the explanation. It 
 
 ### The footer
 
-A tally at the leading edge states the selection, and how many files are already managed and left alone. `Cancel` and the confirm button sit at the trailing edge. The confirm button counts the files it will act on, and it is disabled while nothing is selected. `Escape` cancels when the focus is inside the surface.
+A tally at the leading edge states the selection, and how many files are already managed and left alone. `Cancel` and the confirm button sit at the trailing edge. The confirm button counts the files it will act on, and it is disabled while nothing is selected. Confirming opens the repository, because the next thing to do is there. `Escape` cancels when the focus is inside the surface.
 
 ### The row
 

@@ -1,6 +1,6 @@
 # UX research: breadcrumb navigation, a project grid and an environment-variables surface
 
-The survey behind [the navigation plan](../README.md), made by following [the research procedure](../../../../../conventions/ux-research.md). [shell-research.md](../../_docs/shell-research.md) holds the survey of progressive disclosure that this navigation follows.
+The survey behind [the navigation plan](../README.md), made by following [the research procedure](../../../../../conventions/ux-research.md). [disclosure-research.md](../../_docs/disclosure-research.md) holds the survey of progressive disclosure that this navigation follows.
 
 # Concern
 
@@ -44,7 +44,7 @@ The load-bearing parts are these.
 
 This is the named reference for the file altitude. Variables are rows with the key in monospace and the value masked behind a reveal per row. Edit and delete sit behind a control on the row. Adding a variable is prominent, and one save commits a set of changes.
 
-Its most-copied property is that a value shows its plaintext only when asked, per row. That is the contract [screens.md](../../screens.md) holds.
+Its most-copied property is that a value shows its plaintext only when asked, per row. That is the contract [value-as-button.md](../editing/value-as-button.md) holds.
 
 ## Nielsen Norman Group on breadcrumbs
 
@@ -56,7 +56,7 @@ This source supplies the limits.
 
 ## Progressive disclosure and hover
 
-[shell-research.md](../../_docs/shell-research.md) holds these rules. Every disclosure is a real button with `aria-expanded` that Escape dismisses. Anything revealed on hover is revealed identically on focus, so nothing is reachable by hover alone.
+[disclosure-research.md](../../_docs/disclosure-research.md) holds these rules. Every disclosure is a real button with `aria-expanded` that Escape dismisses. Anything revealed on hover is revealed identically on focus, so nothing is reachable by hover alone.
 
 ## WAI-ARIA on a popover with a search field
 
@@ -88,6 +88,10 @@ Getting this wrong makes the search field unreachable by keyboard and screen rea
 - **Persisting the route, the search text or the view mode of the grid.** The memory-only webview rules it out.
 - **The toggle between grid and list** in Supabase's toolbar. It helps at dozens of projects, and Seal's user has a handful of repositories. A second layout to build and test buys nothing at that scale.
 - **Sort and status filter controls.** The set is small enough to scan, so a sort control over six items is capability without a need.
+- **A persistent sidebar of repositories.** Users of GitHub Desktop ask for one, because its dropdown makes moving between a few repositories awkward. A sidebar spends a permanent column on navigation that is used now and then, and squeezes every altitude into one narrow tree. The trail's menu answers the same need.
+- **Three columns, for repositories, files and one file.** The rows of the variable editor are wide, and a third of the window crushes them.
+- **Tabs for several open repositories.** They help where operations run long and interleave. Seal's operations are immediate.
+- **Pinning, grouping and reordering repositories by hand.** Each needs a stored preference, and the window persists nothing.
 - **A command palette.** The trail's menu covers the one accelerator that matters, which is reaching another repository or file without navigating.
 - **Fuzzy matching in a filter.** The sets are small, and the user already knows the name they are looking for. Substring matching is predictable, which is worth more here than cleverness.
 

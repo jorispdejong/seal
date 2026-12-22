@@ -1,75 +1,63 @@
-Part of [the desktop plan](README.md).
+# Into and out of management
 
-# Scope
+## What & why
 
-The commands that move a file or a repo **into and out of** management, and the safety gates the root intent attaches to them: bringing a repo's files under management from a scan, removing a file from management, warning about a file an editor may be holding before sealing, and the acknowledgements a user must see before sealing anything for the first time. Out of scope: the screens that drive these (`ui/`), and the per-file operations that assume management already exists (`commands.md`).
+Sealing the wrong file breaks a build, and forgetting a sealed one leaves a file that nobody remembers how to open. A user also seals a first file without knowing that a forgotten password loses it for good, or that sealing cannot reach copies that already exist.
 
-# Approach
+An editor adds a hazard of its own. It reads a file and closes it, Seal seals the file, and the user presses save. The editor then writes its in-memory buffer back, and the secret is in the clear on disk again.
 
-## What the pre-seal check can honestly be
+This plan is the commands that move a file or a repository into and out of management, the acknowledgement before the first seal, and what can honestly be said about a file an editor may hold. The screens that drive these belong to [ui/](ui/README.md), and the operations on a file that is already managed to [file-operations.md](file-operations.md).
 
-The root intent asks the application to "notice when a managed file is open in an editor before sealing it." **Research showed the obvious implementation of that does not work, and would be actively misleading.** The design below is what survives measurement.
+## Approach
 
-Measured on this machine: an editor with many source files open in tabs holds **no descriptor on any of them**. Checking every file the running editor held open showed only its own indexes, settings and caches — not one workspace file open in a tab. Modern editors read a file into memory and close it immediately.
+### Bringing a repository under management
 
-The dangerous sequence was then reproduced end to end: an editor reads the file and closes it, Seal seals the file, the user presses save, and the editor writes its in-memory buffer back — leaving the secret in the clear on disk. **A descriptor check reports "safe" at every moment of that sequence.** So a check built on held descriptors would answer confidently and wrongly in exactly the case it exists to catch, which is worse than not asking, because it converts an unknown into a false assurance.
+A repository enters by pointing at a folder. Seal scans it and proposes the likely secret files, and the files the user confirms become that repository's managed files. [scan.md](../registry/scan.md) holds how a file is classified, [scan-shape.md](ui/repo-layer/scan-shape.md) what the scan returns, and [adopting.md](ui/repo-layer/adopting.md) how the user selects.
 
-The check is therefore **not** a descriptor scan, and Seal does not claim to know whether a file is open somewhere. What it does instead:
+Confirming refuses a root that is not a directory, and any path that is absolute or climbs out of the root. Each added file is recorded in the state it is found in on disk. One that cannot be read is recorded as missing.
 
-**Answer on recency, which is a real signal.** A file modified very recently is one somebody is plausibly working in right now. `seal_warning` compares the file's modification time against the moment of asking and reports the gap when it is small. It never refuses, and it does not pretend to certainty it cannot have.
+Pointing Seal at a folder that is already registered merges into it. Files already managed keep their recorded state, and only new paths are added.
 
-**Rely on detection after the fact as the real safety net.** Reconciliation detects a sealed file that became plaintext, and the interface surfaces it as an insistent alert. That is the **primary** defence — this inversion, detection primary and prevention advisory, is forced by the measurement rather than chosen for convenience.
+Adding files never seals anything. Sealing stays an explicit separate action, so pointing Seal at a folder can never encrypt a file the user did not choose.
 
-**The interface no longer asks the question.** The recency answer is advisory by this plan's own reasoning, and the product owner has taken it out of the user's path: sealing proceeds without stopping, and the overwrite is reported when it actually happens rather than warned about when it is merely possible. [ui/navigation/ceremony.md](ui/navigation/ceremony.md) owns that decision and what it rests on. `seal_warning` stays on the command surface, correct and uncalled, because the fact is real even where the dialog was not earning its place.
+### Removing a file from management
 
-## Acknowledgements before a first seal
+Removal takes the file out of the registry and, when the file is sealed, unseals it in place. The repository then keeps a working file. Left sealed, it would be an unreadable file that nothing has a record of. The plaintext is written by the release operation of [the engine](../engine/operations.md).
 
-Two facts the root intent requires the user to have seen before sealing anything, because both are irreversible and neither is recoverable by any later action:
+The command also takes the alternative, which drops the record and leaves the file sealed. A user can want to stop tracking a file without decrypting it. The caller must name which of the two it wants, so nothing decrypts by default. The interface only ever asks to unseal in place.
 
-- A forgotten password means the sealed data is gone permanently. There is no recovery path, no escrow, and no backdoor, and the format forecloses adding one.
-- Sealing cannot reach backwards. A secret that already sat unprotected on disk may persist in snapshots, backups or unallocated blocks, so a previously-exposed credential must be **rotated**, not merely sealed.
+Removing the last file of a repository removes the repository's record too.
 
-These are acknowledged **once per registry**, recorded in the registry itself so the acknowledgement survives restarts, and the seal command refuses until it has been recorded. Refusing rather than merely displaying is deliberate: a warning the interface can forget to show is not a gate, and this one guards the only two consequences in the application that cannot be undone.
+### The acknowledgement before the first seal
 
-The acknowledgement records only that it happened. It is a fact about the installation, not about any file, so it belongs on the registry root rather than on a repo or a file.
+The user acknowledges the two absolute limits of the [root intent](../README.md) before anything is sealed, because no later action can undo either.
 
-## Bringing a repo under management
+- **A forgotten password means the sealed data is gone permanently.**
+- **Sealing cannot reach backwards,** so a credential that was exposed must be rotated.
 
-A repo enters by pointing at a folder. Seal scans it with the registry's existing scan — gitignore deliberately disabled, since secret files are gitignored precisely because they are secret — and returns candidates each classified as a secret, ambiguous, or a template, with only the secrets preselected. The user toggles the selection and confirms; the confirmed files become that repo's managed files.
+The commands that seal and save refuse until the acknowledgement is recorded. Unsealing and releasing go ahead without it. A warning the interface only displays can be forgotten by a bug or a second frontend, and a refusal cannot.
 
-Confirmation writes through the registry's compare-and-retry update, so a concurrent writer is never clobbered. Pointing Seal at a folder that is already a registered repo **merges** into it rather than duplicating it: files already managed keep their recorded state, and only genuinely new paths are added. Adding files never seals anything — it records what is managed, and sealing stays an explicit separate action, so pointing Seal at a folder can never encrypt a file the user did not choose.
+The user acknowledges once per registry, and the record survives restarts. It is a fact about the installation, so it sits on the registry root. A registry without the record counts as not acknowledged.
 
-## Removing a file from management
+### A file an editor may hold
 
-This is the only action in the entire application that legitimately ends with plaintext at a managed path, and it is explicit about being exactly that. Removal takes the file out of the registry and, when the file is sealed, unseals it in place so the repo is left with a working file rather than an unreadable one it no longer has any record of.
+**Seal does not claim to know whether a file is open somewhere.** Modern editors read a file into memory and close it at once, so an editor with many files open in tabs holds no descriptor on any of them. A check built on held descriptors would report "safe" at every moment of the overwrite. That turns an unknown into a false assurance.
 
-The alternative — dropping the record and leaving the file sealed — is offered as well, because a user who wants Seal to stop tracking a file does not necessarily want it decrypted as a side effect. The caller chooses; there is no default that silently decrypts.
+**Detection after the fact is the safety net.** [Reconciliation](../registry/reconcile.md) finds a sealed file that became plaintext, and the interface raises it as an insistent alert.
 
-Removing the last file from a repo removes the repo record too, so the registry does not accumulate empty entries.
+**Recency is the one honest signal beforehand.** `seal_warning` compares the file's modification time with the moment of asking, and reports the gap when it is under 120 seconds. It never refuses.
 
-# What exists
+**The interface does not ask that question.** [ceremony.md](ui/navigation/ceremony.md) holds why sealing proceeds without stopping.
 
-All of the Approach. A repo can now enter the application, files can leave it, and both gates sit on the paths that seal.
+## Steps
 
-Nineteen tests cover it, including the two that matter most for trust: the acknowledgement gate refusing on the **real** seal command rather than only in isolation, and the acknowledgement surviving a store round trip. A registry file written before the acknowledgement field existed loads and defaults to not-acknowledged, so an upgrading user is asked once rather than silently treated as having agreed.
+- [x] Record the acknowledgement in the registry state.
+- [x] Implement the add, from the scan and its candidates to a confirmed selection merged into the registry.
+- [x] Implement removal from management, in both the unseal-in-place and the leave-sealed form.
+- [x] Implement the recency report and the acknowledgement gate on sealing.
+- [x] Test that a fresh registry gains a repository through the add, and that adding twice merges.
+- [x] Test that a removed file gets its plaintext back, that sealing refuses until acknowledged, and that a recently modified file is reported.
 
-Guards confirmed non-vacuous by breaking each and watching the matching tests fail: a gate that always passes fails 2, an add that never merges fails 1, a release that ignores the caller's choice fails 1, a warning that never fires fails 1, and dropping the path-traversal guard fails 1.
+## Open threads
 
-The engine gained one operation for this: releasing a sealed file back to plaintext through the same locked, atomic, metadata-preserving replacement that sealing uses, rather than a plain write.
-
-# What is missing
-
-Nothing on this plan. The interface that drives these flows is `ui/`.
-
-# Steps
-
-- [x] Research what can actually be detected about a file being open elsewhere. Settled: descriptor checks do not work for the case that matters, and the check becomes a recency warning with detection-after-the-fact as the real safety net.
-- [x] Add the acknowledgement record to the registry state, forward-compatibly.
-- [x] Implement the add: scan, candidates, confirm a selection, merge into the registry.
-- [x] Implement removal from management, in both the unseal-in-place and leave-sealed forms.
-- [x] Implement the recency warning and the acknowledgement gate on sealing.
-- [x] Tests: a fresh registry gains a repo through the add; adding twice merges rather than duplicates; a removed file is released with its plaintext restored deliberately; sealing refuses until acknowledged; a recently-modified file warns; and each guard confirmed non-vacuous.
-
-# Open threads
-
-- What recency threshold is meaningful. It wants a value chosen against real editing behaviour rather than a guess; the interface will show how often it fires.
+- Whether 120 seconds is a meaningful recency threshold. It wants a value judged against real editing behaviour.

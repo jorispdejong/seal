@@ -9,10 +9,10 @@ A variable that Seal cannot change is a variable the user changes in a text edit
 A user stops reaching for the editor only when Seal can express everything the file can express. These guarantees of the product hold for every one of those changes.
 
 - **Byte-exactness**, held by [dotenv.md](../../../dotenv.md). An untouched file round-trips byte-identical. An edited one differs only where the user changed something.
-- **Revealing a value is never an edit**, held by [screens.md](../../screens.md).
-- **A save preserves the file's on-disk state**, held by [screens.md](../../screens.md).
+- **Revealing a value is never an edit**, held by [value-as-button.md](value-as-button.md).
+- **A save preserves the file's on-disk state**, held by [file-operations.md](../../../file-operations.md).
 
-The concern spans the surface at the file altitude ([file.md](../file.md)), the editor's own rules ([screens.md](../../screens.md)), the boundary ([commands.md](../../../commands.md)) and the line model ([dotenv.md](../../../dotenv.md)). Every verb has to hold in all of these layers.
+The concern spans the surface at the file altitude ([file.md](../file.md)), the operations on a managed file ([file-operations.md](../../../file-operations.md)), the boundary ([commands.md](../../../commands.md)) and the line model ([dotenv.md](../../../dotenv.md)). Every verb has to hold in all of these layers.
 
 The concern is done when a user manages environment variables entirely in Seal, and every state the surface can occupy is designed.
 

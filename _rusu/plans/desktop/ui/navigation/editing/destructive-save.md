@@ -22,7 +22,7 @@ The body lists what will be removed, so a user can check it against what they me
 
 The body also states that Seal keeps no history and no backup, so the values cannot be recovered.
 
-The dialog is a plain confirm-and-cancel. The typed phrase belongs to [the acknowledgement gate](../../screens.md), which a user meets once.
+The dialog is a plain confirm-and-cancel. The typed phrase belongs to [the acknowledgement gate](../../dialogs.md), which a user meets once.
 
 The confirming control names the outcome, *Delete and save*. The declining one is *Keep editing*.
 

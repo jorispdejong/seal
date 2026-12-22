@@ -14,7 +14,7 @@ The editor holds a **draft**, which is the rows as the user has arranged them. I
 
 The edit list is derived from the difference between the draft and the view it started from. It is never accumulated as the user works. So undoing is a change of the draft and not a compensating operation, and a change made and taken back leaves nothing to send.
 
-A reveal stays outside the draft, in the editor's own state. Only the draft feeds the change count and the save. [screens.md](../../screens.md) holds the rule that revealing is never an edit.
+A reveal stays outside the draft, in the editor's own state. Only the draft feeds the change count and the save. [value-as-button.md](value-as-button.md) holds the rule that revealing is never an edit.
 
 A new view replaces the draft. That happens after every save, because the save returns the reparsed file.
 

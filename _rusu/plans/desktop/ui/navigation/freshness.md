@@ -4,7 +4,7 @@
 
 [Living with it](../../../journeys/living-with-it.md) asks one thing, which is whether everything that should be protected actually is. A user leaves Seal open all afternoon while their editor writes files behind it. An answer computed when they unlocked is then a confident false statement, and the exposure alert is computed from the same observation.
 
-This plan is when the product looks at the disk again, and what it says about what it saw. What a divergence is and how it is detected belong to [registry.md](../../../registry.md), how the command reports it to [commands.md](../../commands.md), and how a row draws a state to [repositories.md](repositories.md) and [files.md](files.md).
+This plan is when the product looks at the disk again, and what it says about what it saw. What a divergence is and how it is detected belong to [reconcile.md](../../../registry/reconcile.md), how the command reports it to [file-operations.md](../../file-operations.md), and how a row draws a state to [repositories.md](repositories.md) and [files.md](files.md).
 
 ## Approach
 

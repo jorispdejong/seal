@@ -4,7 +4,7 @@
 
 A person opens a file to read or change what is in it. Arriving takes time, a file can hold hundreds of variables, and the plaintext a session holds expires on its own while the user is away. The surface has to stay usable in each of those cases.
 
-This plan is the frame around the contents of a file, its header and footer, every state it can occupy, and the resume after the application locked itself. The rows of the editor, masking, reveal and save belong to [screens.md](../screens.md) and [editing/](editing/README.md).
+This plan is the frame around the contents of a file, its header and footer, every state it can occupy, and the resume after the application locked itself. The rows of the editor, masking, reveal and save belong to [editing/](editing/README.md).
 
 ## Approach
 
@@ -22,7 +22,7 @@ The footer is about the edit in progress, while the header is about the file.
 
 - **A tally** says how many changes are unsaved. [editing/surface.md](editing/surface.md) holds what counts as one.
 - **Discard** is there only while something is pending. It asks first, naming how many changes would be lost and stating that the file itself is not changed. Then it leaves the file.
-- **Save** is enabled only when something changed and every name is valid. It says what it will do, which is `Save and seal` on a sealed file and `Save` on a readable one. [screens.md](../screens.md) holds why a save keeps the file's state.
+- **Save** is enabled only when something changed and every name is valid. It says what it will do, which is `Save and seal` on a sealed file and `Save` on a readable one. [file-operations.md](../../file-operations.md) holds why a save keeps the file's state.
 
 ### The notices
 

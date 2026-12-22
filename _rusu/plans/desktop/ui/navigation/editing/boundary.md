@@ -10,7 +10,7 @@ This plan is the view an open returns, the edit list `save` carries, and how `re
 
 ### The view carries rows
 
-Opening an env file returns its variables, its malformed lines and its duplicate keys.
+Opening an env file returns its path, its variables, its malformed lines and its duplicate keys. The path lets the interface tie the view to the file.
 
 - **A variable** carries its `id`, its key, a fixed mask, whether its value is empty, and whether it is disabled. The value itself never crosses.
 - **A malformed line** carries its `id` and its raw text. That text is shown and edited as it stands, so it crosses unmasked.
@@ -25,7 +25,7 @@ A duplicate key is one that more than one variable holds. A commented-out variab
 
 `save` takes the edit list, serialized as a union tagged by `kind`. The boundary owns that wire type and converts it to the model's operations. So [the model's crate](../../../dotenv.md) carries no serialization and stays testable in isolation.
 
-Ids hold for one view only. So `save` answers with a fresh view, and [commands.md](../../../commands.md) holds what a save writes and returns.
+Ids hold for one view only. So `save` answers with a fresh view, and [file-operations.md](../../../file-operations.md) holds what a save writes and returns.
 
 ### What the boundary refuses
 

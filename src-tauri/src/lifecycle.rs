@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
+use seal_engine::format::Classification;
 use seal_engine::operations;
 use seal_registry::scan;
 use seal_registry::state::{ManagedFile, Repo, SealedState, State};
@@ -180,7 +181,7 @@ pub fn release(
     let (root, relative) = locate(state, path)?;
 
     if how == Release::RestorePlaintext {
-        if let Ok(seal_engine::format::Classification::Sealed { .. }) = operations::classify(path) {
+        if let Ok(Classification::Sealed { .. }) = operations::classify(path) {
             operations::release_to_plaintext(path, std::slice::from_ref(passphrase))?;
         }
     }
@@ -234,7 +235,7 @@ fn locate(state: &State, path: &Path) -> Result<(PathBuf, PathBuf), CommandError
 
 fn observe(path: &Path) -> SealedState {
     match operations::classify(path) {
-        Ok(seal_engine::format::Classification::Sealed { .. }) => SealedState::Sealed,
+        Ok(Classification::Sealed { .. }) => SealedState::Sealed,
         Ok(_) => SealedState::Plaintext,
         Err(_) => SealedState::Missing,
     }

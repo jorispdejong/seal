@@ -2,7 +2,7 @@ Part of [the repo-layer plan](README.md).
 
 # Scope
 
-What the scan hands the interface. That is the walk that produces the repository's structure, the shape that crosses the boundary, and the classification carried on the rows that have one. [adopting.md](adopting.md) owns how it is drawn. [The registry](../../../registry.md) owns the classification rules.
+What the scan hands the interface. That is the walk that produces the repository's structure, the shape that crosses the boundary, and the classification carried on the rows that have one. [adopting.md](adopting.md) owns how it is drawn. [scan.md](../../../registry/scan.md) owns the classification rules.
 
 # What & why
 
@@ -32,7 +32,7 @@ The marker is a property of the node. An empty directory and an unwalked one are
 
 ## The walk does not respect gitignore
 
-The root [MEMORY.md](../../../MEMORY.md) records why. The tree walk reads directories directly, so this path has no ignore machinery that could be enabled by accident. A file's ignored status may be displayed and never bounds the walk.
+[The registry memory](../../../registry/MEMORY.md) records why. The tree walk reads directories directly, so this path has no ignore machinery that could be enabled by accident. A file's ignored status may be displayed and never bounds the walk.
 
 Pruning matches a directory's own name during the walk and uses no include-globs. The same file records the reason.
 

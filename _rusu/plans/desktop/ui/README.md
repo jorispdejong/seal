@@ -2,81 +2,70 @@
 
 ## What & why
 
-The interface itself: everything the user sees and does. The cross-repo view of registered repos and their managed files with sealed or unsealed state, the manage flow that scans a folder and presents candidates for confirmation, the environment-variables editor for env files, and the two flows whose behaviour the [desktop Approach](../README.md) fixes because they carry more weight than their screens suggest — the alert when a file that should be sealed is found in the clear, and the supervised master-password change. It is done when a user can do everything the root intent promises without needing to know that a command line exists.
+The product's promise is only as good as what a person can see and do. Seal seals files in place across every repository on a machine, and none of that is visible in a file manager or an editor. A user has to see what is protected and what is not, bring files under Seal, change the variables in them, and change the password they all depend on.
+
+Some of what they meet carries more weight than its screen suggests. A sealed file found readable is a secret exposed right now. A password change that stops halfway can lose data.
 
 ## Approach
 
-Built from [the UX research](_docs/ux-research.md), which surveyed the environment-variable editors, repo lists, folder-scan flows and vault-lock surfaces this interface will be judged against, and tiered every affordance against Seal's constraints. That document is the design input; this Approach states what follows from it.
+A user does everything the [root intent](../../README.md) promises in this interface, without needing to know that a command line exists.
 
 ### One visual language, established here
 
-This is the first surface in the product, so there is no existing family to mirror — the family is set here. That makes internal consistency across the three surfaces the thing to hold, which is why the behavioural rules below are fixed once rather than per screen.
+This interface is where the visual language of the product is set. The rules that several surfaces share are therefore fixed once. [screens.md](screens.md) holds what is said about a file, [shape.md](navigation/shape.md) the look and [disclosure.md](disclosure.md) what is shown and what collapses.
 
-### The three surfaces
+### The surfaces
 
-**The cross-repo view** is home: every managed repository as a tile in a grid, over a search field and the add action ([navigation/repositories.md](navigation/repositories.md)). With nothing added it is the same grid holding a single **add tile**, rather than a different screen that happens to appear when the list is short — the application can do nothing else until a repo exists, and the tile is that one act in the grid's own language.
+- **The repositories** are home. Every managed repository is a row, with the state of its files ([repositories.md](navigation/repositories.md)).
+- **One repository** draws its managed files in its own directories ([files.md](navigation/files.md)).
+- **One file** is the environment-variables editor for an env file. Any other file opens as a plain statement of what it is, with nothing to edit ([file.md](navigation/file.md)).
+- **Managing files** draws the whole repository, with what Seal proposes to cover marked on it ([repo-layer/](repo-layer/README.md)).
 
-**The manage flow** is a folder picker then a candidate list grouped by classification with counts — secret, ambiguous, template — with only secrets preselected, per-group select-all, and a confirmation that states plainly that confirming encrypts nothing and that files stay where they are. Preselecting conservatively is not timidity: over-inclusion encrypts a file that was meant to stay readable and breaks the user's build.
-
-**The environment-variables editor** is a per-variable row list: name, masked value, reveal, copy once revealed, edit, delete. Duplicate keys appear as the distinct lines they are rather than being collapsed. A managed file that is not an env file opens as a plain statement of what it is, with no editing surface at all.
+The unlock shield stands before all of them ([unlock.md](unlock.md)), and the password change is a screen of its own ([password-change.md](password-change.md)).
 
 ### The alert is resolved, never dismissed
 
-A file recorded as sealed but found in the clear means a secret is exposed right now. It has no close control; it disappears when the file is sealed, because its exit condition is the fix. It carries that fix inline — a seal action inside the alert itself — since an insistent alert with no adjacent remedy is what users experience as obnoxious.
+A file recorded as sealed and found readable means a secret is exposed now. Its alert has no close control, and it disappears when the file is sealed. [screens.md](screens.md) holds what raises it and what it carries.
 
-Two proportionality rules keep insistence from becoming wallpaper. The treatment is reserved for the genuine regression only, never for a missing file or one the user deliberately never sealed. And the chrome scales to the count including to zero: no exposed files means no banner at all.
+### Friction is spent deliberately
 
-### Friction is spent deliberately, and only twice
+A confirmation fails by habituation, so few acts stop to ask. [ceremony.md](navigation/ceremony.md) holds which ones do, and [dialogs.md](dialogs.md) what the dialogs guarantee and where a phrase has to be typed.
 
-Confirmation dialogs fail by habituation, so this interface spends real friction exactly twice: the first-seal acknowledgement of the two irreversible facts, and the master-password change. Everywhere else a confirmation names its objects and labels its buttons with outcomes rather than Yes and No. Adding a repository gets no confirmation at all — it encrypts nothing and is fully reversible, so a dialog there would train users to click through the two that matter.
+### Prose is a last resort
 
-Removing a file from management never touches the disk as a side effect, and the on-disk consequence is stated in the dialog rather than defaulted.
+This rule is the product owner's, and it applies to every surface. **If the interface needs a sentence to explain itself, the interface is insufficient.** A subtitle, a helper text or an explanatory paragraph in the layout is evidence that the arrangement, the labels or the controls failed. The fix is the surface and not the sentence.
 
-### The session, and the operation that must not be left half-done
+A full sentence is allowed in exactly two places.
 
-Unlock is the sand shield: coal-fine grains over a lit ground, parted by the pointer and closing at once, with the master password typed directly — into a real but visually hidden field, so the label, the masking, and the autocomplete opt-outs survive — and Enter as the single verb. Each keystroke answers with a brief glow somewhere in the shield, a visible working state runs while the key derivation runs, since several hundred milliseconds of nothing reads as a hang, and a failed attempt clears itself so Enter after retyping always submits a fresh attempt. The same shield carries establishing a password that does not yet exist — choosing language, unrecoverability stated, and a double entry that catches the typo — per [first-open.md](../first-open.md).
+- **Behind an info control the user chose to open.**
+- **In a confirmation of a destructive act,** where it states the consequence the user is about to accept.
 
-The master-password change plans before applying, keeps a **durable per-item record on disk from the moment the plan is committed**, retries transient failures automatically, and offers scoped retry of only what failed. The record is durable because a crash mid-run would otherwise leave a repo with some files on each password and no record of which are which — and that is the dangerous state the whole operation is designed to avoid. Its completion answers the user's actual question, which files are on which password and what they need now, never a bare count of failures.
+### What the interface never does
 
-### Prose is a last resort, not a layout element
-
-Stated by the product owner and binding on every surface here: **if the interface needs a sentence to explain itself, the interface is insufficient.** Subtitles, ledes, helper text and explanatory paragraphs sitting in the layout are not allowed — their presence is evidence that the arrangement, the labels, or the affordances failed, and the fix is the surface rather than the sentence.
-
-Full sentences are permitted in exactly two places. Inside an **info affordance the user chose to open**, where an explanation or a description belongs. And in a **confirmation for a destructive act**, where the sentence states the consequence or the constraint the user is about to accept.
-
-This tightens the disclosure architecture by one notch rather than restating it. Disclosure says explanation always collapses; this says the collapsed thing must be genuinely explanatory rather than a paragraph that survived by being relocated, and that a surface with nothing worth collapsing should simply be quiet.
-
-### What the interface may never do
-
-Reveal is not an edit and must never mark a file dirty — a demonstrated failure mode in a product with this exact feature combination. The interface holds no secret beyond the row being displayed and persists nothing. Reveal controls are buttons carrying their state in `aria-pressed` with a constant accessible name that names the variable, because every row has one and an identical name on all of them leaves a screen-reader user unable to tell which field they are toggling. Secret inputs opt out of spellcheck, autocapitalisation and autocomplete.
-
-# Supporting docs
-
-- Before designing or changing any screen, follow [_docs/ux-research.md](_docs/ux-research.md) — it holds the tiered findings, the behavioural rules, and the out-of-scope decisions with their reasons.
-- Before changing the shell, the navigation between screens, or anything about what is shown versus collapsed, follow [_docs/shell-research.md](_docs/shell-research.md) — it holds the disclosure rules and where disclosure stops.
-- When placing an operation on any surface, follow [_docs/shell-operations.md](_docs/shell-operations.md) — it assigns every operation a scope, a home, and a disclosure posture.
-- Before changing navigation, the themes, or the title bar, follow [navigation/_docs/navigation-research.md](navigation/_docs/navigation-research.md) — it holds the prior-art survey behind the breadcrumb model and the rules it fixes.
-- **Before building any surface, enumerate the states it can occupy** — empty, one, populated, excessive, loading, error, degraded, unavailable — and design each one, per [ux-research.md](../../../conventions/ux-research.md) (**Step 5**). A surface built only for its populated case is unfinished however well that case works, and the empty state is both the first thing a new user sees and the one most often reduced to a heading and a button in a language the rest of the product does not use.
-- **When a screenshot or a named product is supplied, it is specification** — follow **Building against a reference** in [ux-research.md](../../../conventions/ux-research.md). Account for every element, match the affordance rather than its position, and raise a deviation as a question instead of resolving it quietly in the build.
-- **Before calling any interface change done, drive it** — [RUNNING.md](../../../../docs/RUNNING.md) has the procedure, and `bun run e2e:build && bun run e2e` is the check. This is not belt-and-braces: this plan group has now twice shipped a defect that every unit test on both sides passed and only the running application revealed, the second being a boundary casing mismatch that selected every file in a tree while the interface's fixtures and the Rust's own assertions both stayed green. A frontend change reaches a real binary only by rebuilding both, so a surface that "looks unchanged" after a rebuild is a stale `dist/`, not a working change.
+It holds no secret beyond what the user is looking at or typing. It persists nothing itself, so the one preference that outlives a restart, the theme, is kept by Rust ([theme.md](navigation/theme.md)). [value-as-button.md](navigation/editing/value-as-button.md) holds the rules of a reveal.
 
 # Plans
 
 - [x] [shell.md](shell.md) -> the page the webview loads, the build that produces it, and the typed command module
-- [x] [screens.md](screens.md) -> the screens and the shared primitives that carry the behavioural rules
-- [x] [password-change.md](password-change.md) -> the supervised change of the master password, whose danger is the half-done state
-- [x] [errors.md](errors.md) -> how a command failure reaches the user in plain language, and the re-lock on an ended session
-- [x] [shell-layout.md](shell-layout.md) -> the disclosure architecture, sealing a chosen set of files, and removal
+- [~] [unlock.md](unlock.md) -> the shield of the locked window, where a password is chosen or entered
+- [~] [screens.md](screens.md) -> the rules every screen shares: the state of a file, the exposure alert, and the fields that take a secret
+- [~] [dialogs.md](dialogs.md) -> the confirmation, the dialogs that stop management, and the acknowledgement before the first seal
+- [~] [password-change.md](password-change.md) -> the supervised change of the master password, and its unfinished state
+- [x] [errors.md](errors.md) -> how a failure reaches the user in plain language, and the lock on an ended session
+- [x] [disclosure.md](disclosure.md) -> what collapses and what never does, with the toggletip and the overflow menu
 - [~] [repo-layer/](repo-layer/README.md) -> making the product read as a layer over a repository the user still owns
 - [~] [navigation/](navigation/README.md) -> breadcrumb routing over three full-width altitudes, the themes, and the title bar
 
 # Cursor
 
-[repo-layer/](repo-layer/README.md) and [navigation/](navigation/README.md) lead to the open work.
+[password-change.md](password-change.md) is next, because a change cannot finish while any managed file is readable or gone, and finishing one later can put files on a third password. [navigation/](navigation/README.md) follows with the largest open work, then [repo-layer/](repo-layer/README.md). The single steps of [unlock.md](unlock.md), [dialogs.md](dialogs.md) and [screens.md](screens.md) come last.
 
 # Open threads
 
-- Whether a bulk paste of variables is offered at all. Settled in the research as out of the first build: the shapes the hosted platforms use all force every value across the boundary at once. If it returns, the only acceptable form is parse-and-preview applied in Rust, never round-tripping existing values through the interface.
-- The clipboard timer's duration. Ninety seconds is the only concrete reference found; whether it suits a desktop editing session wants observation.
-- Whether the exposed-file count belongs in the window frame from the first build, or only once several repos are common. The row-level alert carries the weight regardless.
-- **Surfaces still carrying prose the rule above disallows.** The rule was stated after most screens were built, so it has only been applied to the surfaces `repo-layer/` and `navigation/` touched. The repositories grid's two-sentence paragraph is gone — the product owner settled it, and the empty state is now an add tile inside the grid with no explanatory copy at all. Known remaining: the acknowledgement's explanatory copy, which may well be legitimate, since it is a destructive-act confirmation stating a consequence, which the rule permits. This wants a deliberate sweep judging each surface against the two allowed cases, not a blanket deletion.
+- What the interface offers for a repository whose folder has moved. Its files read as gone from disk, and the only way forward is to stop managing it and add it again.
+- The rule on prose is not met everywhere. The password change opens with a paragraph, a file that is not an env file explains itself in one, and the notices of the editor and of a failed read are sentences. Each wants judging against the rule, and not a blanket deletion.
+
+# Supporting docs
+
+- Before designing or changing a screen, read [ux-research.md](_docs/ux-research.md). It holds the tiered findings, the rules, and what is out of scope with the reasons.
+- Before changing what is shown and what collapses, read [disclosure-research.md](_docs/disclosure-research.md). It holds the prior art behind the toggletip and the limits of hover.

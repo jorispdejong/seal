@@ -4,6 +4,8 @@ use seal_dotenv::{ApplyError, EnvFile, Line, Op, RowId};
 use seal_registry::state::SealedState;
 use serde::{Deserialize, Serialize};
 
+use crate::error::{CommandError, Kind};
+
 pub const MASK: &str = "••••••••";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -68,7 +70,18 @@ pub enum OpenedFile {
 pub struct SealOutcome {
     pub path: PathBuf,
     pub ok: bool,
-    pub reason: Option<crate::error::Kind>,
+    pub reason: Option<Kind>,
+}
+
+impl SealOutcome {
+    pub fn of(path: PathBuf, result: Result<(), CommandError>) -> Self {
+        let reason = result.err().map(|error| error.kind);
+        Self {
+            path,
+            ok: reason.is_none(),
+            reason,
+        }
+    }
 }
 
 pub fn is_editable(path: &Path) -> bool {

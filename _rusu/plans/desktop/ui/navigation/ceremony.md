@@ -4,7 +4,7 @@
 
 Every single warning looks prudent, and the sum of them is a product whose users click through all of them, including the one that mattered. [The bad-day step](../../../journeys/living-with-it.md) asks that irreversible acts are ceremonious and that routine reversible ones are free of ceremony.
 
-This plan is which acts the interface stops to confirm, and which it performs. What a dialog says belongs to the plan that owns the act. The one-time acknowledgement before the first seal belongs to [screens.md](../screens.md).
+This plan is which acts the interface stops to confirm, and which it performs. What a dialog says belongs to the plan that owns the act. The one-time acknowledgement before the first seal belongs to [dialogs.md](../dialogs.md).
 
 ## Approach
 

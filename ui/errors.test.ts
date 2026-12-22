@@ -17,11 +17,6 @@ describe("explain", () => {
     expect(message).toMatch(/Nothing was changed/);
   });
 
-  it("explains a refused unknown key as protection, not as a fault", () => {
-    const message = explain("save the changes", { kind: "unknownKey", path: null });
-    expect(message).toMatch(/refused rather than silently adding/);
-  });
-
   it("covers every error kind the boundary can produce", () => {
     const kinds = [
       "locked",
@@ -34,7 +29,6 @@ describe("explain", () => {
       "busy",
       "damaged",
       "symlinkTarget",
-      "unknownKey",
       "unknownRow",
       "invalidKey",
       "stillMalformed",

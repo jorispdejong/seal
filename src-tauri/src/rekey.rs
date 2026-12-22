@@ -79,16 +79,26 @@ impl Manifest {
 
     fn record(&mut self, report: &reseal::Report) {
         for converted in &report.converted {
-            if let Some(entry) = self.entry_mut(&converted.path) {
-                entry.standing = Standing::Converted;
-                entry.reason = None;
-            }
+            self.settle(&reseal::Settled::Converted(converted));
         }
         for unfinished in &report.unfinished {
-            if let Some(entry) = self.entry_mut(&unfinished.path) {
-                entry.standing = Standing::Failed;
-                entry.reason = Some(format!("{:?}", CommandError::kind_of(&unfinished.reason)));
+            self.settle(&reseal::Settled::Unfinished(unfinished));
+        }
+    }
+
+    fn settle(&mut self, settled: &reseal::Settled<'_>) {
+        match settled {
+            reseal::Settled::Converted(converted) => self.convert(&converted.path),
+            reseal::Settled::Unfinished(unfinished) => {
+                self.fail(&unfinished.path, CommandError::kind_of(&unfinished.reason))
             }
+        }
+    }
+
+    fn convert(&mut self, path: &Path) {
+        if let Some(entry) = self.entry_mut(path) {
+            entry.standing = Standing::Converted;
+            entry.reason = None;
         }
     }
 
@@ -177,20 +187,7 @@ pub fn run(
 
     let mut progress = manifest.clone();
     let checkpoint = |settled: reseal::Settled<'_>| {
-        match settled {
-            reseal::Settled::Converted(converted) => {
-                if let Some(entry) = progress.entry_mut(&converted.path) {
-                    entry.standing = Standing::Converted;
-                    entry.reason = None;
-                }
-            }
-            reseal::Settled::Unfinished(unfinished) => {
-                if let Some(entry) = progress.entry_mut(&unfinished.path) {
-                    entry.standing = Standing::Failed;
-                    entry.reason = Some(format!("{:?}", CommandError::kind_of(&unfinished.reason)));
-                }
-            }
-        }
+        progress.settle(&settled);
         let _ = ledger.write(&progress);
     };
 

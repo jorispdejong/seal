@@ -6,7 +6,7 @@ A repository that was just added holds nothing sealed. Sealing it file by file c
 
 A control that names everything is also where a user in a hurry acts without reading. It has to be clear about what it covers and honest when it did not cover it.
 
-This plan is sealing every unsealed file of a repository in one action. Sealing one file belongs to [files.md](files.md), and the batch command beneath to [commands.md](../../commands.md).
+This plan is sealing every unsealed file of a repository in one action. Sealing one file belongs to [files.md](files.md), and the batch command beneath to [file-operations.md](../../file-operations.md).
 
 ## Approach
 

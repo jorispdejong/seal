@@ -79,7 +79,7 @@ async function openRepository(user: ReturnType<typeof userEvent.setup>, name: st
 }
 
 describe("the application shell", () => {
-  it("lands on the repositories list, with no sidebar anywhere", async () => {
+  it("lands on the repositories list, with no tree beside it", async () => {
     await openApp();
     expect(document.querySelector(".repos")).toBeInTheDocument();
     expect(screen.queryByRole("tree")).not.toBeInTheDocument();
@@ -138,7 +138,7 @@ describe("the application shell", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("navigates into a repository from its tile, and the trail says where you are", async () => {
+  it("navigates into a repository from its row, and the trail says where you are", async () => {
     const user = userEvent.setup();
     await openApp();
 
@@ -172,7 +172,7 @@ describe("the application shell", () => {
     expect(await screen.findByLabelText("Search repositories")).toBeInTheDocument();
   });
 
-  it("switches repository from the breadcrumb without passing through the grid", async () => {
+  it("switches repository from the breadcrumb without passing through the repositories list", async () => {
     const user = userEvent.setup();
     await openApp();
     await openRepository(user, "app");
@@ -398,7 +398,7 @@ describe("the application shell", () => {
     expect(screen.queryByText("API_KEY")).not.toBeInTheDocument();
   });
 
-  it("falls back to the grid when the whole repository disappears", async () => {
+  it("falls back to the repositories list when the whole repository disappears", async () => {
     const user = userEvent.setup();
     mocked.sealFiles.mockResolvedValue([]);
     await openApp();
@@ -521,7 +521,7 @@ describe("the theme control", () => {
     await openApp();
     await openRepository(user, "app");
 
-    expect(document.querySelector(".surface__count")).toBeNull();
+    expect(screen.queryByText(/^\d+ (managed )?files?$/)).toBeNull();
     expect(document.querySelectorAll(".line")).toHaveLength(2);
   });
 
@@ -709,7 +709,6 @@ describe("the theme control", () => {
     await user.click(screen.getByRole("button", { name: "Open .env" }));
 
     await screen.findByText("API_KEY");
-    expect(document.querySelector(".env-editor .surface__count")).toBeNull();
     expect(screen.queryByText(/^\d+ variables?$/)).toBeNull();
   });
 

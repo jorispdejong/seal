@@ -16,6 +16,8 @@ The route is the only navigation state. A file is open exactly when the route na
 
 **Leaving a file closes it.** Navigating up, sideways or to another file sends the same explicit close, so the session releases the plaintext it holds and does not merely hide it.
 
+Sealing, unsealing and saving leave the route where it is.
+
 A route that names something gone falls back to its parent altitude. A repository that is no longer managed falls back to the repositories, and a file that is no longer managed falls back to its repository. A file that is still managed and gone from disk keeps its route.
 
 ### The trail

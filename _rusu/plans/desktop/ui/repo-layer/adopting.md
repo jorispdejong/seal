@@ -30,7 +30,7 @@ An undetected file is dimmed and still selectable. Dimming is about attention an
 
 A detected file carries the scan's reason for proposing it on its own row, where the scan gives one.
 
-Preselection is conservative. Only files the scan classified as genuinely secret, and that Seal does not already manage, are checked on arrival, as [screens.md](../screens.md) requires. Ambiguous and template files are visible and unchecked.
+Preselection is conservative. Only files the scan classified as genuinely secret, and that Seal does not already manage, are checked on arrival. [MEMORY.md](MEMORY.md) holds why it is this narrow. Ambiguous and template files are visible and unchecked.
 
 An already managed file is marked as such and cannot be selected or cleared. A rescan only ever adds.
 

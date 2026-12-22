@@ -36,7 +36,7 @@ The bar and the wash say the condition, and the line never writes it in words.
 
 The name opens the file, except when the file is gone from disk. A file that is readable on disk opens and edits exactly as a sealed one does, because the product is meant to be the one place these files are managed.
 
-`Seal` sits in the actions lane of a file that is not sealed or whose seal broke. It is drawn at rest and not on hover. It is the most-used action of the product. A control revealed on hover serves only a pointer, and [the harness cannot produce hover](../../MEMORY.md).
+`Seal` sits in the actions lane of a file that is not sealed or whose seal broke. It is drawn at rest and not on hover. It is the most-used action of the product. A control revealed on hover serves only a pointer, and [the harness cannot produce hover](../../journey-harness/MEMORY.md).
 
 `Unseal` is in the overflow menu of a sealed file. `Stop managing this file` is in the overflow menu of every file.
 
@@ -58,7 +58,7 @@ A batch reports its outcome above the tree until it is dismissed. It states how 
 
 Reading is a different operation. Opening a file holds its plaintext in memory and never touches the disk ([the root intent](../../../README.md)), so nobody has to unseal a file to look inside it. That removes the accident unsealing would invite, which is to decrypt for a look, get interrupted, and leave a production secret readable.
 
-A deliberately unsealed file raises no exposure alert. The alert means recorded sealed and found readable, which is the file changing behind the user's back. [commands.md](../../commands.md) holds what unsealing records.
+A deliberately unsealed file raises no exposure alert. The alert means recorded sealed and found readable, which is the file changing behind the user's back. [file-operations.md](../../file-operations.md) holds what unsealing records.
 
 **Unsealing is always per file.** One press that makes every secret in a repository readable is the one dangerous shape of this operation.
 

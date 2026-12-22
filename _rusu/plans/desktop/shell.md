@@ -1,84 +1,51 @@
-Part of [the desktop plan](README.md).
+# The shell
 
-# Scope
+## What & why
 
-The Tauri shell: the application's managed state, the lifetimes of the secrets it holds, the points at which they are cleared, and the window and webview configuration that keeps the interface from persisting or leaking them. Out of scope: the command surface (`commands.md`) and anything the interface renders (`ui/`).
+The session, the registry and the commands are libraries until a process holds them. A webview keeps storage, caches and history by default, and a process that quits runs no cleanup of its own. So the application around the interface can leak what the rest of Seal protects.
 
-# Approach
+This plan is the Tauri process. It covers the state on disk it opens, the moments it wipes and sweeps the session, and the configuration of the window. How long a secret is held belongs to [session.md](session.md), the operations the interface may invoke to [commands.md](commands.md), and everything the webview draws to [ui/](ui/README.md).
 
-## The two lifetimes
+## Approach
 
-The session and the files it holds open have **different** lifetimes, and conflating them is the mistake this design exists to avoid.
+### The state on disk
 
-The **session** holds the master password and any per-file password overrides. It lasts from unlock until it is explicitly ended — by the seal action, by quitting, or by anything that cannot establish the time. It carries **no** deadline of its own: a session that expired on a timer would lock a user out mid-edit for no security gain, since what actually needs bounding is how long decrypted *plaintext* survives.
+Seal's own state lives in `$HOME/.config/seal`. Without a `HOME` the application exits before it opens a window.
 
-An **open file** holds decrypted plaintext and does carry a deadline: fifteen minutes by default. Reading a file's plaintext **refreshes** its deadline, so the bound is on idleness rather than on total time open — a user editing a file continuously keeps it, and a file left untouched expires whether or not the application is in the foreground.
+The registry is loaded once at the start, before the window opens. One that cannot be read starts the application with an empty list. The file itself stays as it is, because every later write reads it again first and fails.
 
-A file expiring never ends the session; ending the session always drops every open file.
+### When the session is wiped and swept
 
-## Expiry is a comparison on access, never a timer
+The session is Tauri managed state. The shell wipes it on both the application-level exit request and the exit event. The normal quit path terminates the process without running destructors, so the wipe is an explicit step. [MEMORY.md](MEMORY.md) holds why it does not hang off a window closing.
 
-Every held deadline is a **pair**: one wall-clock and one monotonic. A deadline has passed when **either** component has passed. Both are necessary and each covers the other's blind spot: the monotonic clock does not advance while the machine sleeps, and the wall clock can be moved backwards by a clock correction or deliberately by someone hoping to extend a secret's life.
+A force-quit or a power loss runs nothing at all. What was held stays in memory until the operating system reclaims it. No engineering removes that bound, and it is the strongest argument for a short expiry.
 
-The check happens **on the read path**, so plaintext is never handed out after its deadline regardless of whether any timer ran. This is what makes it fail-closed; a timer that does not fire is fail-open, which is the wrong posture for a security timeout.
+A background task sweeps the session every 30 seconds.
 
-**Any failure to read the clock is treated as expiry**, not as time remaining. An unreadable clock locks the session outright rather than leaving it open with unknowable age. Deadline arithmetic that would overflow yields no deadline and therefore refuses, rather than silently wrapping to a deadline in the past or the far future.
+### The window
 
-The clock is reached through a seam rather than called directly, which is what makes sleep, a frozen wall clock, a backwards jump, and an unreadable clock all directly testable instead of matters of argument.
+The window opens at 1100 by 720 and cannot be made smaller than 800 by 560.
 
-A coarse **sweep** drops expired files so the interface does not display a file as open after it has expired, and locks the session if the clock has become unreadable. It is a display concern only: correctness never depends on it having run, and every guarantee above holds with the sweep removed entirely.
+The webview persists nothing, because its data store is memory-only. On macOS this resolves to the platform's non-persistent website data store. It takes priority over every other store the webview layer can choose.
 
-## Clearing
+A strict content-security policy bounds the interface to its own origin and the IPC endpoint. It denies framing, form submission and object embedding outright. It allows inline styles and `data:` images.
 
-Wiping is explicit. It drops the master password, every override, and every open file's plaintext, and returns the session to locked. It runs when the session ends, when the application exits, and before a fresh unlock installs a new password — so no material from a previous unlock can survive into the next one.
+Drag-and-drop into the webview is disabled. A dropped file is a path, and the interface never needs one.
 
-Plaintext buffers zero themselves both on an explicit wipe and when dropped. The explicit path is the one that must be relied on: **the normal quit path terminates the process without running destructors**, so drop-based wiping is a backstop for the cases where it genuinely runs, never the mechanism. Correspondingly the wipe hangs off the application-level exit request rather than a window closing, because the platform's quit shortcut can bypass window-close events entirely.
+A release build compiles in neither the developer tools nor the framework's tracing. The tools would open the page to inspection. The tracing records whole response bodies, which here are the secrets themselves.
 
-A force-quit or power loss runs nothing at all. That bound is stated rather than engineered around, and it is the strongest argument for the expiry being short.
+The title bar of the window is an overlay with its title hidden. The platform's own close, minimise and zoom controls stay, and the interface draws beneath them across the full width of the window. So the interface mounts its own controls in the title bar strip and spends no second horizontal band on them, as [title-bar.md](ui/navigation/title-bar.md) says. It reserves the leading inset that the platform controls occupy. The platform does not report that inset, so it is a layout constant.
 
-## The API's shape
+The builder registers the native dialog plugin, which the folder-pick command of [commands.md](commands.md) drives from Rust. Harness builds also register the two plugins of the WebDriver bridge, behind the `e2e` cargo feature. [runner.md](journey-harness/runner.md) holds that bridge.
 
-Access to held material goes through methods that can refuse, never through fields — every read is therefore forced through the expiry check, and no caller can hold a reference across the moment a secret expires. Nothing in the crate's public surface hands out raw secret text: a helper that only unwraps a secret is a leak-shaped API even when its only caller is a test.
+## Steps
 
-# What exists
-
-The session itself, in `seal-session`: the two lifetimes, the dual-clock deadline, fail-closed access, the sweep, and explicit wiping. It is engine-independent and holds no Tauri types, so it is testable without a running application.
-
-Sixteen tests cover it, each load-bearing guard confirmed non-vacuous by breaking it and watching the suite fail:
-
-- monotonic-only expiry — the naive timer-shaped design — fails 4 tests, all sleep-related
-- wall-clock-only expiry fails 2, including the backwards-clock attack
-- treating an unreadable clock as "no time has passed" fails 2
-- a wipe that does nothing fails 1
-
-## The shell around it
-
-The session is held as Tauri-managed state behind a plain mutex. The wipe is called from the application-level exit request **and** from the exit event, since the platform's quit shortcut can bypass window-close events entirely. A background task sweeps on a fixed interval purely so the display stays honest; correctness never depends on it having run.
-
-The window is configured so the webview persists nothing: its data store is memory-only, which on macOS resolves to the platform's non-persistent website data store and takes priority over every other store branch — verified in the webview layer rather than trusted from documentation. A strict content-security policy bounds the interface to its own origin and the IPC endpoint, with framing, form submission and object embedding denied outright. Drag-and-drop into the webview is disabled, since a dropped file is a path the interface never needs.
-
-The window's title bar is an **overlay**: the platform's own close, minimise and zoom controls stay, and the interface draws beneath them across the full window width, with the title itself hidden. That is what lets the shell mount its own controls in the title bar strip rather than spending a second horizontal band on them ([shell-layout.md](ui/shell-layout.md)). The interface reserves the leading inset the platform controls occupy; that inset is a layout constant rather than a value the platform reports.
-
-The builder registers the native dialog plugin, which the folder-pick command drives from Rust (`commands.md`). Harness builds additionally register the embedded WebDriver bridge behind the `e2e` cargo feature, whose capability grant lives in a separate capabilities directory the build script includes only when that feature is on — so a normal build cannot even name the bridge's permission, and continuous integration proves the distributable binary contains none of it (`journey-harness.md`).
-
-# What is missing
-
-Nothing. The remaining desktop work is the interface (`ui/`).
-
-# Steps
-
-- [x] Define the managed state: the session holding the master password and any overrides, and the set of open files each holding plaintext and its deadlines.
-- [x] Implement expiry as a fail-closed check on access, comparing both a wall-clock and a monotonic deadline and treating any error, or a clock that has moved backwards, as expiry.
-- [x] Implement explicit wiping on session end and before re-unlock, with drop-based wiping as a backstop.
-- [x] Add the coarse sweep that keeps the interface honest, explicitly not relied on for correctness.
-- [x] Tests: expiry after sleep, after monotonic time, under a backwards clock, and under an unreadable clock; wiping; and each guard confirmed non-vacuous.
-- [x] Wire the session into Tauri managed state and call the wipe from the application-level exit request.
+- [x] Hold the session as Tauri managed state and call the wipe from the application-level exit request.
 - [x] Run the sweep on a background interval.
-- [x] Configure the window: a memory-only webview data store, a strict content-security policy, and developer tooling absent from release builds.
+- [x] Configure the window with a memory-only webview data store, a strict content-security policy, and release builds without developer tooling.
+- [ ] Report a registry that cannot be read to the user. An empty list reads as a machine on which nothing is managed.
 
-# Open threads
+## Open threads
 
-- Whether to lock the master password's pages against swap. Small and bounded, and the platform encrypts swap by default, so this is defence in depth to settle with measurement.
-- Whether system sleep and screen lock should end the session immediately. The platform publishes the notifications but the framework does not wrap them, so it is custom glue; it strengthens the model but never replaces the deadline check, since a force-quit bypasses it regardless.
-- The sweep interval is fixed. It only affects display latency, so it is worth revisiting once the interface exists to show what a stale entry looks like.
-- The default fifteen-minute lifetime is not yet configurable. Deciding whether it should be is a question for the interface, not for this crate, which already takes it as a parameter.
+- Whether system sleep and screen lock should end the session immediately. The platform publishes the notifications and the framework does not wrap them, so it takes custom glue. It would strengthen the model and never replace the deadline check, because a force-quit bypasses it.
+- Whether the state directory should be the platform's conventional configuration location, where it is now derived from the home directory. Packaging decides it.

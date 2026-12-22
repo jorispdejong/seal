@@ -22,7 +22,7 @@ The filter matches a case-insensitive substring of the repository's name or path
 
 A repository whose seal broke sorts to the top, and nothing else reorders the list. The other repositories keep the registry's order. The sort is derived on every render and has no condition on when it may move, because such a condition would be a case in which the alarm is withheld.
 
-Adding a folder Seal already manages opens that repository, and no scan runs. Bringing in a file Seal missed is `Scan for more files`.
+`Add repository` asks for a folder and then scans it ([manage-surface.md](manage-surface.md)). Cancelling the folder dialog does nothing. Adding a folder Seal already manages opens that repository, and no scan runs. Bringing in a file Seal missed is `Scan for more files`.
 
 ### The row
 

@@ -30,4 +30,4 @@ The caller keeps opening and everything specific to what is disclosed. That incl
 ## Steps
 
 - [x] The hook, and every disclosure on it.
-- [x] Tests that run the same Escape and outside-press checks over every disclosure. [The interface memory](../MEMORY.md) holds how the Escape check has to be set up.
+- [x] Tests that run the same Escape and outside-press checks over every disclosure. [MEMORY.md](MEMORY.md) holds how the Escape check has to be set up.

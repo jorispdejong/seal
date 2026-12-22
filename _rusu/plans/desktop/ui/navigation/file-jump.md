@@ -26,9 +26,9 @@ Both surfaces the menu reaches have a filter, so the menu carries none. A jump c
 
 The pointer opens it by hovering a repository. The keyboard opens it with `ArrowRight` and closes it with `ArrowLeft`, moving focus into and out of the second panel. `ArrowUp` and `ArrowDown` move through a panel and wrap. Moving to another repository closes the second panel. `Enter` and `Space` activate the focused row. `Escape` closes the menu and puts focus back on the chevron.
 
-The menu handles `Enter` and `Space` itself, because a row with `role="menuitem"` does not get them from its native button. [The desktop memory](../../MEMORY.md) holds the reason.
+The menu handles `Enter` and `Space` itself, because a row with `role="menuitem"` does not get them from its native button. [MEMORY.md](MEMORY.md) holds the reason.
 
-The harness cannot produce hover ([the desktop memory](../../MEMORY.md)), so the keyboard path is the one with automated proof. It is the affordance that must not break, and hover is the enhancement.
+The harness cannot produce hover ([its memory](../../journey-harness/MEMORY.md)), so the keyboard path is the one with automated proof. It is the affordance that must not break, and hover is the enhancement.
 
 ## Steps
 

@@ -1,35 +1,52 @@
-Part of [the desktop plan](README.md).
+# Env files
 
-# Scope
+## What & why
 
-Lossless parsing and rendering of env files: reading a file into a structure the editor can present, and writing it back so that an untouched file is byte-identical and an edited one differs only where the user changed something. Pure Rust with no dependency on Tauri, the engine, or the registry, so it is testable in isolation. Out of scope: the editing interface itself, and any decision about which values are shown.
+A managed env file belongs to the user's repository. It is often commented, ordered on purpose and formatted by hand. The available parsing libraries read a file to its values and discard the rest. A save through one of them strips every comment, which is data loss in a tool whose job is to guard that file.
 
-# What exists
+This plan is how the text of a single line is read and written, and what a file keeps through a round trip, in pure Rust with no dependency on Tauri, the engine or the registry. The rows, their identity and the operations on them belong to [model.md](ui/navigation/editing/model.md). Which values cross to the interface belongs to [file-operations.md](file-operations.md), and how they are edited to [navigation/editing/](ui/navigation/editing/README.md).
 
-The line model, the parser and the renderer, implemented and verified.
+## Approach
 
-A file is a sequence of lines — blank, comment, entry, or malformed — each retaining its original text and carrying a **stable row identity**, alongside the file's newline style and whether it ends with one. Rendering emits an untouched line verbatim and re-renders only entries an operation actually touched, so an untouched round trip is byte-identical by construction rather than by care.
+A file is a sequence of lines, and each line retains its original text. The file also keeps its newline style and whether it ends with a newline. Rendering emits an untouched line verbatim and re-renders only the entries an operation touched. So an untouched round trip is byte-identical by construction for a file with one newline style. A file that mixes them is the exception, which [model.md](ui/navigation/editing/model.md) holds.
 
-The model mutates through an **edit list** applied all-or-nothing: set a value, rename a key, enable or disable, insert, remove, replace a malformed line's text, and reorder. A **commented-out assignment is an entry**, disabled, rather than a comment. [ui/navigation/editing/model.md](ui/navigation/editing/model.md) owns that vocabulary in full, including the one bounded departure from byte-exactness — a disabled entry the user toggled renders with a canonical `# ` prefix rather than reproducing the one it was written with.
+### Reading
 
-Parsing covers what real files contain: single quotes taken literally, double quotes with their escapes, the export prefix, full-line and trailing comments, whitespace around the separator, empty values, and values containing a comment character inside quotes. A hash only begins a comment outside quotes and after whitespace, which is the distinction that keeps a URL fragment or a hashed value intact. Duplicate keys are kept as separate entries and reported, since implementations genuinely disagree on whether the first or the last wins and the honest response is to show both.
+Parsing covers these forms, which real files contain.
 
-Editing preserves an entry's quoting style unless the new value forces a change — a single-quoted value that gains an apostrophe becomes double-quoted rather than emitting a broken line — and a value that newly needs quoting gets it.
+- Single quotes, taken literally.
+- Double quotes, with their escapes.
+- The export prefix.
+- Full-line and trailing comments.
+- Whitespace around the separator.
+- Empty values.
+- Values that contain a comment character inside quotes.
 
-Verified by fourteen round-trip tests, which **pass unchanged** across the growth into structural mutation — the strongest available evidence that the guarantee survived it — alongside the twenty-four in the structural suite that [model.md](ui/navigation/editing/model.md) records. The fourteen: byte-exact round trips across eighteen file shapes including empty, no-trailing-newline and Windows line endings; parsed values checked against every quoting form; an edit changing exactly one line with no line added or removed; comments, blank lines, unparseable lines and the export prefix all surviving an edit; and edited values re-parsing to what was set. The guarantee was confirmed non-vacuous by substituting a renderer that discards comments and re-renders every line — what every existing library effectively does — which fails seven of the fourteen.
+A hash begins a comment only outside quotes and after a space that follows the value. That distinction keeps a URL fragment or a hashed value intact.
 
-# What is missing
+A line that cannot be parsed is kept verbatim as a malformed line. Silently deleting what it does not understand is the worst thing an editor of somebody else's file can do.
 
-Nothing for the editor's needs. Multi-line quoted values spanning several physical lines are not supported; see the open thread.
+Inside double quotes a backslash escapes a line feed, a carriage return, a tab, a backslash, either quote and a dollar sign. A backslash before any other character stays in the value.
 
-# Steps
+Duplicate keys are kept as separate entries and reported. Implementations disagree on whether the first or the last wins, so the honest response is to show both.
 
-- [x] Define the line model, retaining each line's original text plus the file's newline style and trailing newline.
+### Writing
+
+Editing preserves the quoting style of an entry unless the new value forces a change. A single-quoted value that gains an apostrophe or a line break becomes double-quoted, because single quotes would break the line. An unquoted value gains double quotes when it is empty, starts or ends with whitespace, or holds a comment character or a line break.
+
+A double-quoted value is written with its double quotes, backslashes, line feeds and carriage returns escaped. Everything else is written as it is.
+
+## Steps
+
+- [x] Define the line model, which retains the original text of each line, the newline style of the file and its trailing newline.
 - [x] Implement parsing across the quoting forms, the export prefix, comments, empty values and duplicate keys.
-- [x] Implement rendering: untouched lines verbatim, edited entries re-rendered with quoting preserved unless the value forces a change.
-- [x] Tests holding it to byte-exactness across real-world shapes, and to changing exactly one line per edit.
+- [x] Implement rendering, with untouched lines verbatim and the quoting of an edited entry preserved unless the value forces a change.
+- [x] Test that the round trip is byte-exact across real-world shapes, and that an edit changes exactly one line.
+- [ ] Quote an unquoted value that starts with a quote character and holds the same one again. Setting `'abc'` writes `KEY='abc'`, which reads back as `abc`.
 
-# Open threads
+## Open threads
 
-- Values are held as text, which covers every realistic file but would reject one containing invalid encoding. A tool guarding somebody else's file arguably should tolerate that; revisit if a real file ever fails to parse, since moving to bytes touches the whole model.
-- A quoted value spanning several physical lines is not parsed as one value: its opening line becomes a malformed line and is preserved verbatim rather than corrupted. It now reaches the interface as an editable row rather than a count, so a user can replace it by hand — but Seal still cannot parse it as one value, and `Correct` will refuse it. Settle whether to support the shape properly now that the surface makes the failure visible.
+- Whether a hash also begins a comment after a tab, or when only whitespace stands between it and the separator. Both read as part of the value.
+- Whether to escape a dollar sign when an entry is written again. Renaming the key of `KEY="\$HOME"` drops the backslash, and a loader that expands variables then reads another value.
+- Whether to hold values as bytes. They are held as text, and [boundary.md](ui/navigation/editing/boundary.md) holds what that does to a file with invalid encoding. The change touches the whole model.
+- Whether to parse a quoted value that spans several physical lines, such as a private key. Its opening line reads as a variable whose value is the text up to the line break. A line inside it that is no assignment becomes a malformed line, so that part of the secret crosses to the interface unmasked. A line that looks like an assignment becomes a variable of its own. A save still leaves every line it did not touch as it was.

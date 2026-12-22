@@ -27,3 +27,11 @@ A revealed value is selectable text, and the operating system's own copy reaches
 ## The value button stays enabled while a reveal is in flight
 
 The button reports `aria-busy` and ignores a second press. **Why:** disabling a focused button blurs it. Escape is heard on that button, so a revealed secret could then not be hidden from the keyboard. **Mistake it prevents:** disabling the button during the reveal, which looks like the ordinary way to stop a double press.
+
+## Revealing a value is not an edit, and the two use separate state
+
+The editor keeps revealed values apart from its draft, and only the draft feeds the change count and the save. **Why:** a comparable product put both in one state when it added click-to-reveal, and looking at a secret then marked its file as changed. **Mistake it prevents:** merging the two because a revealed value and an edited value are both the value of the row.
+
+## The reveal control's state lives in `aria-pressed`, never in its label or icon alone
+
+The control is a `<button>` with `aria-pressed`, its name names its variable, and a live region announces the change. **Why:** a state carried by an icon does not exist for a screen-reader user. A real product shipped that on two clients, and drew the eye glyph inverted between two field types. **Mistake it prevents:** dropping `aria-pressed` because the label already changes with what a press does, or shortening the name until every row has the same one.

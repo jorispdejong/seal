@@ -7,9 +7,6 @@ PASSPHRASE_FILE="${2:?a file holding the password}"
 
 API_KEY=""
 
-# The capture-then-evaluate idiom the CLI plan documents. `source <(...)` is
-# deliberately not used: it silently yields empty variables on the stock macOS
-# shell, which would read as a Seal defect and is not one.
 contents=$("$SEAL" resolve "$SECRET_FILE" --passphrase-fd 3 3<"$PASSPHRASE_FILE")
 eval "$contents"
 

@@ -2,79 +2,59 @@
 
 ## What & why
 
-The desktop application is Seal's face and the reason it is an application at all: a Tauri 2 app with a React + TypeScript (Vite) frontend where all management happens. It spans the Rust shell (window and app lifecycle, the IPC command surface, capability configuration, the unlocked-session state) and the UI (the cross-repo view of repos and managed files with their sealed/unsealed tags, the repo manage flow with its candidate confirmation, seal/unseal actions, the explicit session seal/unseal control, and the dedicated Vercel-style environment-variables editor for env files — the only editing surface, since non-env files are never edited in the app). It consumes the engine and the registry through a thin command layer per the Tauri practices doc. It is done when a user can do everything the root intent promises through the UI, with the session model the root Approach fixes: unlocked by password, ended by quit or the seal action.
+Seal's promise rests on decisions that only a person can make, such as which files are secret, which of them may be readable, and what a variable should say. Making them takes a view over every repository on the machine and a way to act on what it shows.
+
+Acting on a sealed file takes the password and often the plaintext. A process a person works in holds both for much longer than a single operation. In that time a secret can leave through a webview that keeps what it draws, through a machine that sleeps with a file open, or through a quit that runs no cleanup.
 
 ## Approach
 
-The application is the one place where secret material lives in memory for longer than a single operation, so its design is organised around that fact rather than around its screens. Everything below follows from where secrets are, how long they stay, and what crosses the boundary into the webview.
+The desktop application is a Tauri process with a React interface, and all management happens in it. It consumes [the engine](../engine/README.md) and [the registry](../registry/README.md) through a thin layer of commands. It is done when a user can do everything the [root intent](../README.md) promises through the interface.
 
-### The session, and where secrets live
+It is the one place where secret material lives in memory for longer than a single operation. So the design follows from where secrets are, how long they stay, and what crosses into the webview.
 
-Passwords and decrypted plaintext live only in the Rust process, in state the application manages. Nothing secret is written to disk, and nothing secret is held by the frontend beyond what the user is actively looking at.
+### Secrets live in Rust, and for a bounded time
 
-Two kinds of secret material are held, with different lifetimes. The **session** holds the master password and any per-repo overrides, from unlock until the session ends. An **open file** holds its decrypted plaintext, from the moment the user opens it until it expires, is sealed, or the application quits.
+The master password and the plaintext of open files are held in the Rust process only. The session lasts from unlock until the user locks or quits. An open file expires after a while of not being read, and never ends the session. [session.md](session.md) holds both lifetimes and the clocks they are measured by.
 
-**Every held secret carries a deadline, and expiry is decided by checking that deadline on access rather than by a timer firing.** This is not a stylistic choice. The monotonic clock that ordinary timers are built on **stops while the machine sleeps** — the platform's own documentation says so, and it was measured here as losing more than seven hours across a single night. A timer-based expiry would therefore hold plaintext through a closed lid and wake believing a minute had passed, failing in exactly the situation the fifteen-minute expiry exists for.
+Everything held is wiped when the session ends and when the application exits. [shell.md](shell.md) holds when the wipe runs, and what no wipe can reach.
 
-Each held secret carries **both** a wall-clock deadline and a monotonic one, and expires when **either** says it should. Neither alone is sufficient: the monotonic clock misses time spent asleep, and the wall clock can be moved backwards by a clock correction or by someone hoping to extend a secret's life. A check that fails closed on both cannot be defeated by either. Any error reading elapsed time is treated as expiry rather than as time remaining.
+### What reaches the interface has left Seal's control
 
-Expiry is checked on the read path, so a secret is never handed out after its deadline regardless of whether any timer ran. A timer that never fires is a fail-open design; a deadline compared at the moment of access is fail-closed, which is the only acceptable posture for a security timeout.
+Text in a webview cannot be reliably erased. So the design keeps small what crosses.
 
-A coarse background sweep runs alongside, purely so the interface does not display a file as open after it has expired. It is never the mechanism correctness depends on; it only keeps the display honest.
+- **The interface gets the structure of an env file.** Its values stay in Rust. One value crosses at a time, when the user asks for it. A save sends edits back and never the file. [file-operations.md](file-operations.md) holds what each operation returns.
+- **The commands are specific.** None reads an arbitrary path or decrypts arbitrary bytes, and no error can carry a secret. [commands.md](commands.md) holds the surface.
+- **The webview keeps nothing.** [shell.md](shell.md) holds the configuration of the window.
 
-### Clearing, and what cannot be promised
+### A file belongs to the user's repository
 
-Secrets are wiped explicitly when the session ends, when a file is sealed or expires, and when the application exits. The exit case needs its own handling: **the normal quit path terminates the process without running destructors**, so a design that relies on values being wiped when they go out of scope would silently never wipe anything on the ordinary path. The wipe is therefore an explicit step in the exit handler, with scope-based wiping kept only as a backstop for the cases where it genuinely runs.
+An env file is often commented, ordered on purpose and formatted by hand. A save changes only what the user changed, and [dotenv.md](dotenv.md) holds how. Any other file is sealed as it is and never edited.
 
-The wipe hangs off the application-level exit request rather than a window closing, because the platform's quit shortcut can bypass window-close events entirely — cleaning up on a window event would silently do nothing for the most common way a user quits.
-
-What cannot be promised is stated rather than engineered around: a force-quit or a power loss runs nothing, so secrets remain in memory until the operating system reclaims those pages. This is the honest bound of any application of this kind, and it is the strongest argument for the expiry being short.
-
-### The boundary into the interface
-
-**Anything sent to the frontend has left Seal's control permanently.** Text in the webview cannot be reliably erased, so the design minimises what crosses rather than pretending it can be cleaned up afterwards.
-
-Concretely: the full plaintext of a file stays in Rust. The editor receives the *structure* of an env file — the variable names, and each value masked — and receives an actual value only when the user explicitly reveals that one row. Saving sends back the edits, and the file is re-sealed from the plaintext held in Rust, so the whole secret never makes the round trip. This is the pattern password managers converge on, and it is chosen for the same reason: it is the only part of the exposure that can actually be reduced.
-
-The hosted platforms this editor takes its shape from went further and made their most sensitive values **permanently unreadable once written** — no reveal at any price. That is the right answer for a service that stores a secret on your behalf, and the wrong one here: Seal is the editor of a file the user owns, and a value that cannot be read back cannot be corrected, only overwritten blind. Reveal-per-row is therefore a deliberate divergence, not an oversight, and the exposure it opens is bounded by revealing one value at a time rather than a file at a time.
-
-The window is configured so the webview persists nothing at all: its data store is memory-only, so no local storage, database, or cache written by the interface can reach the disk even by accident. A strict content-security policy bounds where the interface may send anything, and fields carrying secrets opt out of spellchecking and autofill. Developer tooling stays compiled out of release builds, which the platform then enforces by refusing inspection of a shipped application.
-
-Values that must cross the boundary are sent as raw bytes rather than as text, which keeps them out of the serialisation path and leaves them in memory the interface can actually overwrite. Detailed request and response tracing is never enabled in a release build, since that machinery records entire response bodies — which for this application means the secrets themselves.
-
-### Editing an env file without destroying it
-
-A managed env file belongs to the user's repository and is very often commented, ordered deliberately, and formatted by hand. **Saving an edit must return a file that differs only where the user changed something.** Every available parsing library parses to values and discards the rest, so round-tripping through one would silently strip every comment the first time a user saved — a data-loss bug in a tool whose whole job is guarding that file.
-
-The file is therefore modelled as a sequence of lines, each retaining its original text. Saving re-renders only the lines whose variable actually changed and emits every other line byte-for-byte as it was read, which makes an untouched round trip exact by construction rather than by care. Lines that cannot be parsed are preserved verbatim rather than dropped, since silently deleting what it does not understand is the worst thing an editor of somebody else's file can do. Duplicate keys are kept as distinct lines rather than collapsed, because implementations genuinely disagree on whether the first or last wins, and the honest response to that ambiguity is to show the user both rather than pick silently. Newline style and whether the file ends with one are preserved too, so saving does not produce a whole-file difference for a colleague on another platform.
-
-### Talking to the engine without freezing
-
-Every command that reaches the engine runs asynchronously and moves the blocking work off the interface thread, because a key derivation takes hundreds of milliseconds and would otherwise visibly hang the window on every unlock. Shared state uses a plain mutex whose guard never crosses an await point, which the compiler enforces rather than leaving to review.
+Seal manages only what the user confirmed, and sealing is always a separate act. [lifecycle.md](lifecycle.md) holds how a file enters and leaves management, and what the user acknowledges before the first seal.
 
 ### What the interface must insist on
 
-Two flows carry more weight than their screens suggest, and their behaviour is fixed here rather than left to interface design.
+These states stay in front of the user until they are resolved, and neither can be dismissed.
 
-**A file found unsealed that Seal recorded as sealed is an alert, not a status.** The registry detects it; the application must surface it prominently and keep surfacing it, because it means a secret is sitting in the clear in a repository — most likely because an editor had the file open when it was sealed and later saved over it.
-
-**Changing the master password is supervised and never left half-done.** Before starting, the interface asks — as a question needing an answer, not a warning to dismiss — whether the user has a backup, and states plainly that both passwords must be remembered until it finishes and that a forgotten old password cannot be rescued by it. During the run it shows real progress. Files that fail transiently are retried by the engine without the user seeing them; what survives retries appears as a persistent banner naming each stuck file, the reason, and a control that retries it. The banner is not dismissible, because a half-converted set left unattended is what turns a recoverable situation into a confusing one months later when only one password is still remembered.
+- **A file recorded as sealed and found readable** is raised as an alert, because a secret sits in the clear in a repository. [ui/](ui/README.md) holds how it is shown.
+- **A password change that stopped halfway** leaves files under two passwords. Left alone, it surfaces months later, when only one password is still remembered. [password-change.md](ui/password-change.md) holds the supervised change.
 
 # Plans
 
-- [x] [shell.md](shell.md) -> the Tauri shell: session state, secret lifetimes and clearing, lifecycle hooks, and window hardening
-- [x] [commands.md](commands.md) -> the command surface: what may cross the boundary, and how blocking work is dispatched
-- [x] [dotenv.md](dotenv.md) -> lossless parsing and rendering of env files, so a save preserves comments, order and formatting
+- [~] [shell.md](shell.md) -> the Tauri process: the state on disk, when the session is wiped and swept, and the configuration of the window
+- [x] [session.md](session.md) -> how long the master password and an open file are held in memory, and how they are wiped
+- [x] [commands.md](commands.md) -> the command surface: which operations exist, what an error may carry, and how blocking work is dispatched
+- [x] [file-operations.md](file-operations.md) -> opening, revealing, saving, sealing and unsealing a managed file, and what each returns and records
+- [~] [dotenv.md](dotenv.md) -> lossless parsing and rendering of env files, so a save preserves comments, order and formatting
 - [x] [lifecycle.md](lifecycle.md) -> bringing files under management, removing them from it, and the irreversibility acknowledgements
 - [~] [ui/](ui/README.md) -> the interface: navigation, the cross-repository view, the manage flow, the variable editor, and the password change
 - [x] [first-open.md](first-open.md) -> establishing the master password on the first open and verifying it on every open after
-- [~] [journey-harness.md](journey-harness.md) -> the harness that drives the built application for the journeys
+- [~] [journey-harness/](journey-harness/README.md) -> the harness that drives the built application for the journeys
 
 # Cursor
 
-[ui/](ui/README.md) leads to bulk entry, the open piece of the variable editor. [journey-harness.md](journey-harness.md) holds an upstream report about a missing page global.
+[ui/](ui/README.md) is next and names its own order. [shell.md](shell.md) and [dotenv.md](dotenv.md) each hold a defect to fix. [journey-harness/](journey-harness/README.md) follows.
 
 # Open threads
 
-- Whether to treat system sleep and screen lock as immediate session-lock triggers. The platform exposes the notifications but the framework does not wrap them, so it is custom platform glue; it would strengthen the model but is an addition to the wall-clock check rather than a replacement, since a force-quit bypasses it either way.
-- Whether to lock the master password's memory pages against being written to swap. It is a small, bounded amount of material, and the platform encrypts swap by default, so this is a defence-in-depth question to settle with measurement rather than assumption.
+No open threads yet.

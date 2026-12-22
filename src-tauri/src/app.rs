@@ -10,7 +10,7 @@ use seal_registry::state::{SealedState, State};
 use seal_session::{Plaintext, Session};
 
 use crate::error::{CommandError, Kind};
-use crate::view::{self, FileView, OpenedFile, RepoView};
+use crate::view::{self, FileView, OpenedFile, RepoView, SealOutcome};
 
 pub const WORK_FACTOR: u8 = 18;
 
@@ -58,11 +58,8 @@ pub fn seal_file(
     crate::lifecycle::require_acknowledgement(state)?;
     let passphrase = session.passphrase_for(path)?;
 
-    match operations::classify(path)? {
-        seal_engine::format::Classification::Sealed { .. } => {}
-        _ => {
-            operations::seal(path, &passphrase, WORK_FACTOR)?;
-        }
+    if !matches!(operations::classify(path)?, Classification::Sealed { .. }) {
+        operations::seal(path, &passphrase, WORK_FACTOR)?;
     }
 
     session.close(path)?;
@@ -91,43 +88,17 @@ pub fn unseal_files(
     session: &mut Session,
     paths: &[PathBuf],
     state: &mut State,
-) -> Vec<view::SealOutcome> {
+) -> Vec<SealOutcome> {
     paths
         .iter()
-        .map(|path| match unseal_file(session, path, state) {
-            Ok(()) => view::SealOutcome {
-                path: path.clone(),
-                ok: true,
-                reason: None,
-            },
-            Err(error) => view::SealOutcome {
-                path: path.clone(),
-                ok: false,
-                reason: Some(error.kind),
-            },
-        })
+        .map(|path| SealOutcome::of(path.clone(), unseal_file(session, path, state)))
         .collect()
 }
 
-pub fn seal_files(
-    session: &mut Session,
-    paths: &[PathBuf],
-    state: &mut State,
-) -> Vec<view::SealOutcome> {
+pub fn seal_files(session: &mut Session, paths: &[PathBuf], state: &mut State) -> Vec<SealOutcome> {
     paths
         .iter()
-        .map(|path| match seal_file(session, path, state) {
-            Ok(()) => view::SealOutcome {
-                path: path.clone(),
-                ok: true,
-                reason: None,
-            },
-            Err(error) => view::SealOutcome {
-                path: path.clone(),
-                ok: false,
-                reason: Some(error.kind),
-            },
-        })
+        .map(|path| SealOutcome::of(path.clone(), seal_file(session, path, state)))
         .collect()
 }
 
@@ -136,7 +107,7 @@ pub fn open_file(
     path: &Path,
     state: &State,
 ) -> Result<OpenedFile, CommandError> {
-    require_managed_ref(state, path)?;
+    require_managed(state, path)?;
     let passphrase = session.passphrase_for(path)?;
 
     let plaintext = match operations::classify(path)? {
@@ -192,10 +163,6 @@ pub fn save(
                 match failure {
                     ApplyError::InvalidKey(_) => Kind::InvalidKey,
                     ApplyError::StillMalformed(_) => Kind::StillMalformed,
-                    ApplyError::UnknownRow(_)
-                    | ApplyError::NotAnEntry(_)
-                    | ApplyError::NotMalformed(_)
-                    | ApplyError::IncompleteOrder => Kind::UnknownRow,
                     _ => Kind::UnknownRow,
                 },
                 path,
@@ -224,11 +191,7 @@ pub fn save(
     Ok(refreshed)
 }
 
-fn require_managed(state: &mut State, path: &Path) -> Result<(), CommandError> {
-    require_managed_ref(state, path)
-}
-
-fn require_managed_ref(state: &State, path: &Path) -> Result<(), CommandError> {
+fn require_managed(state: &State, path: &Path) -> Result<(), CommandError> {
     let known = state.repos.iter().any(|repo| {
         repo.files
             .iter()

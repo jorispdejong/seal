@@ -4,7 +4,7 @@
 
 A row repeats once per variable, so a control beside the value is multiplied by the length of the file. Revealing and editing are both acts on the value.
 
-The reveal contract in [screens.md](../../screens.md) is written for a two-state toggle, and a value has more positions than two. It also holds that revealing a value is never an edit. With both acts on one element they sit a single press apart, which is where that rule is easiest to break.
+Looking at a secret must never count as changing it. With both acts on one element they sit a single press apart, which is where that is easiest to break.
 
 This plan is the value as the row's control. The rest of the row's vocabulary belongs to [row-density.md](row-density.md), and what an edit sends to [draft.md](draft.md). Masking a value again when Seal stops holding the file belongs to [freshness.md](../freshness.md), and coming back to it after unlocking to [file.md](../file.md).
 
@@ -18,12 +18,12 @@ Masked and revealed are one button, which draws the mask or the value. An eye ap
 
 Editing is an input that replaces that button and holds the plaintext. So the element is always either a two-state toggle or a text input.
 
-### The reveal contract in this shape
+### The reveal contract
 
 - **State lives in `aria-pressed`**, and not in a label or a glyph.
-- **The accessible name says what a press does and to which variable.** It is *Reveal value for DATABASE_URL* when masked and *Edit DATABASE_URL* when revealed.
+- **The accessible name says what a press does and to which variable.** It is *Reveal value for DATABASE_URL* when masked and *Edit DATABASE_URL* when revealed. Every row has this control, so a screen-reader user needs the variable to tell them apart.
 - **The state is announced** through a live region that names the variable.
-- **Revealing is never an edit**, because a revealed value is held outside the [draft](draft.md).
+- **Revealing is never an edit**, because a revealed value is held outside the [draft](draft.md). It lives in the state of the editor and nowhere else.
 
 The mask has a fixed length, so it says nothing about the value. A press while a reveal is in flight does nothing, and the button stays enabled for the reason in [MEMORY.md](MEMORY.md).
 

@@ -1,62 +1,72 @@
-Part of [the interface plan](README.md).
+# The master-password change
 
-# Scope
+## What & why
 
-The supervised master-password change: the flow that re-encrypts every managed file across every repo under a new password. Out of scope: the screens (`screens.md`) and the engine operation beneath it, which already exists.
+Changing the master password rewrites every sealed file of every repository, and many files cannot change in one step. A run that stops halfway leaves some files on the old password and some on the new. A user who does not know which is which, and who later remembers only one password, has lost data.
 
-# Approach
+This plan is the supervised change, which is the record of a run, its order, its resumption, and the screen that drives it. The re-sealing itself belongs to [reseal.md](../../engine/reseal.md), and why the password check moves first to [first-open.md](../first-open.md).
 
-Three constraints govern the design, and none is open for redesign.
+## Approach
 
-**The run manifest must be durable on disk from the moment the plan is committed, before the first file is touched.** If progress lives only in interface state, a crash mid-run leaves a repo with some files on the old password and some on the new, and no record of which are which. That is the dangerous state the whole operation exists to avoid, and research into comparable tools found this to be the single most transferable lesson: the durable per-item record *is* the resumability affordance, and the progress display is a view over it rather than the source of truth.
+These constraints govern the design.
 
-**The user is never offered a control that manufactures the half-done state.** Failures arrive from the system and are retried; there is no per-file skip.
+- **The record of a run is on disk before the first file is touched.** Progress that lives only in the interface is gone after a crash, with no record of which file is on which password.
+- **No control skips a file.** Failures come from the system and are retried.
+- **The screen says which files still need the old password.** It never gives a bare count of failures.
 
-**The completion state answers what the user actually needs to know** — which files are on which password and what they must do now — never a bare count of failures. An unfinished run is remembered and resumable from the main surface, not only from a dialog that can be dismissed into oblivion.
+### The manifest
 
-The flow is gated on a typed phrase, the second and last place in the application where that friction is spent. The v2 redesign kept that gate deliberately: [navigation/ceremony.md](navigation/ceremony.md) spends ceremony only on acts that cannot be undone, and this is one of the two.
+Starting a change writes a manifest beside the registry. It lists the password check first and then every managed file, all as pending. Each entry is pending, converted or failed. The manifest also holds the work factor, so a run that is finished later uses the one it started with.
 
-**Progress is drawn as one tick per file, read straight off the manifest.** The durable record is the source of truth for the display as well as for recovery, so what the user watches and what a crash would leave behind are the same thing — a count assembled in interface state could disagree with the disk, and the disagreement would only ever be visible after the crash that matters. The ticks carry the manifest's own three standings and are announced as a sentence for anyone not reading the row. This does not make the view live: it still refreshes when the manifest is re-read, which the open thread below still names.
+An entry is rewritten the moment its file settles, through the observer of [reseal.md](../../engine/reseal.md). [MEMORY.md](MEMORY.md) holds why one write at the end is not enough.
 
-## The manifest
+The manifest is a view for the user, and recovery does not rest on it alone. The engine finds out for itself which password opens a file, so a file that moved without being recorded is recognised on the next run. A write that fails between two files therefore does not stop the run. The write after the last file has to succeed, or the run reports a failure.
 
-Committing a plan writes a manifest listing the password sentinel first and then every managed file as pending, alongside the registry, **before any file is touched**. The sentinel leads because converting it first moves the password that unlocks the application to the new password the moment a run begins — the semantics are [first-open.md](../first-open.md)'s. A completed run deletes it; an unfinished one leaves it, which is how the next launch knows to say so.
+A failed entry stores the kind of the failure and never a message, so no secret can reach the manifest.
 
-**Each entry is rewritten to converted or failed the moment that file settles, not when the run returns.** The engine re-seals a list in one call, so a manifest written only from its final report is still all-pending for the whole time the run is working — and a force-quit in that window leaves a manifest that names nothing as moved even though files on disk already carry the new password. The resume screen then asks for the old password on files that no longer need it, which is the misleading half-done report this whole design exists to prevent. The desktop therefore drives the engine's observed variant and persists after every file, so the durable record tracks the disk rather than trailing it. The engine's own progress stays derived and unrecorded — that contract is [reseal.md](../../engine/reseal.md)'s and is not changed here; the manifest is the desktop's separate, durable view over it.
+### A run
 
-Resuming reads the manifest and retries only entries that have not converted, so a file already on the new password is never attempted again with the old one. Starting a fresh change while a manifest exists is refused outright — that is how a repository ends up spread across three passwords.
+1. A change that starts while a manifest exists is refused. A second change on top of an unfinished one is how files end up across three passwords.
+2. The engine runs the guards of [reseal.md](../../engine/reseal.md) before any file is touched. A listed file that is not sealed stops the run there, and its entry is marked failed.
+3. Each file is converted in turn, with three attempts at a transient failure.
+4. When every entry is converted, the manifest is deleted and the session takes the new password. Until then the session keeps the password it was unlocked with, because most files can still be on it.
 
-A recorded failure stores the **kind** of failure, never an error message, so the manifest cannot accumulate secret material on disk.
+Running again reads the manifest and takes only the entries that have not converted.
 
-The session adopts the new password only when the run completes, so a partially converted set leaves the session on the password that still opens most of it.
+### The screen
 
-# What exists
+It is reached from the overflow menu of the title strip. It asks for the current password, the new one twice, and a typed phrase. It says to keep both passwords until the change finishes, because whatever is still on the old one cannot be opened without it. [dialogs.md](dialogs.md) holds why a phrase is typed here.
 
-All of it: the manifest and its ledger, the commands, and the flow.
+While a run works the fields are disabled, and the screen says not to quit until it finishes. A failure that ends the run keeps the user on this screen and is explained under the fields. That holds for a session that locked too, which everywhere else returns the application to the unlock shield ([errors.md](errors.md)).
 
-Ten Rust tests and twelve interface tests cover it. The durability guarantee is confirmed non-vacuous the hard way — writing the manifest only at the end of the run, which is the shape a purely in-memory progress display would have, fails **eight of the ten** Rust tests.
+Progress is one tick per entry of the manifest, in its three standings. The ticks carry a sentence as their accessible name. What the user watches and what a crash would leave behind are therefore the same record.
 
-One defect was caught by a test during the work: every planning failure was being collapsed into a wrong-password error, so a file deleted between planning and running would have told the user their password was wrong. Plan failures now map to their actual kinds.
+### An unfinished change
 
-# What the driven journey confirmed
+A manifest that is still there after unlocking raises an alert above every altitude. It says that a password change stopped halfway and that some files are on the old password. It cannot be dismissed, and it leads to the screen.
 
-The flow is **driven end to end in the real application** as the last step of the [return-and-use scenario](../journey-harness.md): the settings route in, the screen's statement that both passwords must be remembered, the four fields, the run, and then the proof that matters — locking, being refused by the old password with the plain "did not open your files" notice, and unlocking with the new one to find the file still sealed. The step is confirmed non-vacuous by dropping the sentinel from the manifest `rekey_begin` builds, which is the mutation that would leave the old password still opening Seal: the step fails, and restoring the sentinel makes it pass again.
+The screen then says how many files moved, lists by name every file that still needs the old password, and offers to finish the remaining ones. `Forget this run` deletes the manifest and leaves every file on the password it has.
 
-Note for anyone reading the run: after the change completes the application returns to **the altitude it was already at**, which for this scenario is a repository rather than the repository list. There is no `Repositories` heading to assert on — that heading belongs to the top-level screen alone.
+A completed change returns the user to the altitude they were at.
 
-**The interrupted run is driven too**, by the [interrupted-rekey scenario](../journey-harness.md), and it found the defect above. Six managed files are sealed, a rotation is started, and the application is force-killed the moment a file's ciphertext on disk is seen to change — a real `SIGKILL`, after which the process is relaunched and the driver reconnects. Before the fix the manifest read **0 of 7 converted** while `.env.five` had already moved to the new password, and the resume screen listed that file as still needing the old one; after it the same interruption records **2 of 7** and the screen names only files that genuinely still need the old password. The step is non-vacuous by the mutation that removes the per-file write: the manifest reverts to 0 of 7 and the step fails by name.
+## Steps
 
-Recovery itself was never broken — the engine's derived progress re-opens each file under the new password first, so a resumed run finishes correctly either way. What the interruption broke was the *report*, which is the half of this flow the user actually reads.
+- [x] The manifest, written before the first file and after every file.
+- [x] The commands to read, start, run and forget a change.
+- [x] The screen, with its typed phrase, its ticks and its list of unfinished files.
+- [x] Tests for an interrupted run, a refused second change and a recorded failure that holds no message.
+- [x] The change driven in the real application, both completed and interrupted by a force-quit, as [change-the-password.md](../../journeys/change-the-password.md) describes.
+- [ ] A change while a managed file is not sealed or is gone from disk. The manifest lists every managed file, so one such file stops the whole run before anything moves, and running again stops at the same place.
+- [ ] A wrong current password explained at the fields. The run reports it as a failure of every file, so the screen shows an unfinished change and clears the fields.
+- [ ] The new password checked against the files that already moved when a change is finished later. Nothing compares the two, so another new password leaves the remaining files on a third password.
+- [ ] The reason of a failed file in plain language. The screen shows the internal name of the failure kind, such as `NotSealed`.
+- [ ] A manifest that cannot be read said to the user, with a way past it. A crash during a write can leave one, because the write replaces the file in place. The interface takes it for no unfinished change, so no alert shows, a new change is refused, and `Forget this run` is not offered.
+- [ ] The new password checked when every entry is already converted. A crash between the last write and the deletion leaves such a manifest. Running it then touches no file, and the session takes whatever new password was typed. The next file is sealed under that one.
+- [ ] A way to leave the screen of an unfinished change. `Forget this run` takes the place of `Cancel` there, and only finishing the change closes the screen.
+- [ ] A failed `Forget this run` that says so on the screen. The message goes to the problem banner, which is not drawn while the screen is open.
 
-# Steps
+## Open threads
 
-- [x] Design the flow, including where the manifest lives and how an unfinished run is surfaced on next launch.
-- [x] Add the commands: status, begin, run, and abandon.
-- [x] Build the flow.
-- [x] Tests: a run interrupted partway is resumable and reports honestly which files sit on which password.
-- [x] Drive it in the real application, and prove the drive non-vacuous.
-- [x] Drive an **interrupted** run — kill the application partway through the rotation and reopen it — which is the property the durable manifest exists for and the one a clean run cannot demonstrate. [change-the-password.md](../../journeys/change-the-password.md) requires it.
-
-# Open threads
-
-- The interface still reports progress per pass rather than streaming it per file. The manifest is now per-file accurate on disk, so an unfinished run is reported correctly on the next launch; what remains is a live view during a long run, which matters only once a user has enough files for the run to be slow.
+- The ticks stand still during a run, because the screen reads the manifest only when the run returns. A live view matters once a user has enough files for a run to be slow.
+- Whether a change first asks if the user has a backup.
+- Whether `Forget this run` stays as it is waits for the product owner. It asks nothing, and it deletes the only record of which file is on which password.

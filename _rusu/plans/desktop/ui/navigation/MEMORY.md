@@ -35,3 +35,19 @@ The registry recovers from `registry.json.previous`, so the list loads. **Why:**
 ## The drag check fails under the harness whether or not the strip drags
 
 The drag check in `e2e/journeys/title-bar.e2e.ts` cannot pass there. **Why:** the framework's listener acts only when a press reports a click count of 1 or 2, and a synthesized press reports 0. The check measures the position of the window and not the markup, because markup can look right on a strip that does not drag. **Mistake it prevents:** reading the red check as a broken title bar, or turning it green by asserting on the attribute.
+
+## A disclosure's Escape rule can only be tested by moving focus, never by clicking away
+
+The check that a disclosure closes on Escape from outside itself moves focus with `element.focus()` and asserts that the disclosure is still open before it presses Escape. **Why:** a press outside closes the disclosure by its other rule. A test that clicks away and then presses Escape asserts on something already closed, and passes whether or not Escape works. **Mistake it prevents:** writing the natural click-then-Escape sequence, or dropping the "still open" assertion as redundant.
+
+## A row's height cannot prove its text truncated
+
+A check that a name truncates measures the name's own height against its line height, and asserts that the name is clipped (`scrollWidth > clientWidth`). **Why:** `.tree__row` has a fixed `height`, so a wrapped name overflows the row and the row measures the same. Without the clipped assertion a name that fits its column passes too. **Mistake it prevents:** checking that all rows are the same height, which passes with the truncation deleted.
+
+## A surface that returns before the shell loses the window's height as well as its title bar
+
+`App.tsx` draws one `.shell` in every state, and a surface is always its content. **Why:** `.shell` is the only element that sets `100vh` and the only one that draws the strip. Without it, `height: 100%` resolves to the height of the content. A large surface then scrolls its own controls away and a small one does not fill the window, while its CSS is correct and every unit test passes. **Mistake it prevents:** an early return for a screen that owns the whole window anyway, such as the unlock shield.
+
+## A `role="menuitem"` button handles Enter and Space itself
+
+The rows of the jump menu are real buttons, and they still call `click()` on both keys. **Why:** the `Enter` that the journey harness synthesizes arrives as a `keydown` and does not run the button's own activation. The interface tests do not see it, because the testing library activates a button by clicking it. **Mistake it prevents:** deleting the handler as a copy of native behaviour. A menu that can be walked and not used then fails the keyboard journey, which is the only driven coverage a submenu opened by hover can have ([the harness memory](../../journey-harness/MEMORY.md)).
