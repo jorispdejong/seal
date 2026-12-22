@@ -1,0 +1,12 @@
+{
+  "open.md": {
+    "crates/seal-cli/src/main.rs": "2b0e7de287fff5c1129842edf2ee18e8f5fade12",
+    "crates/seal-cli/src/open.rs": "2b0e7de287fff5c1129842edf2ee18e8f5fade12",
+    "crates/seal-cli/tests/contract.rs": "2b0e7de287fff5c1129842edf2ee18e8f5fade12"
+  },
+  "resolve.md": {
+    "crates/seal-cli/Cargo.toml": "2b0e7de287fff5c1129842edf2ee18e8f5fade12",
+    "crates/seal-cli/src/main.rs": "2b0e7de287fff5c1129842edf2ee18e8f5fade12",
+    "crates/seal-cli/tests/contract.rs": "2b0e7de287fff5c1129842edf2ee18e8f5fade12"
+  }
+}
