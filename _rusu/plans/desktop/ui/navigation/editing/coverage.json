@@ -6,12 +6,12 @@
     "ui/ipc.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
   },
   "destructive-save.md": {
-    "ui/screens/EnvEditor.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+    "ui/screens/EnvEditor.tsx": "64f30ccded9263ae970cbf2ab552dd40c1a64ad8"
   },
   "draft.md": {
     "ui/envDraft.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
-    "ui/screens/EnvEditor.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
-    "ui/screens/EnvEditor.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+    "ui/screens/EnvEditor.test.tsx": "64f30ccded9263ae970cbf2ab552dd40c1a64ad8",
+    "ui/screens/EnvEditor.tsx": "64f30ccded9263ae970cbf2ab552dd40c1a64ad8"
   },
   "model.md": {
     "crates/seal-dotenv/src/lib.rs": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
@@ -19,26 +19,26 @@
   },
   "reordering.md": {
     "ui/envDraft.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
-    "ui/screens/EnvEditor.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+    "ui/screens/EnvEditor.tsx": "64f30ccded9263ae970cbf2ab552dd40c1a64ad8"
   },
   "row-density.md": {
     "e2e/journeys/row-density.e2e.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
     "ui/components/RowToolbar.tsx": "ecb6be27f4e7db65a0bfe68a697d428307ed6162",
-    "ui/screens/EnvEditor.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
-    "ui/screens/EnvEditor.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/EnvEditor.test.tsx": "64f30ccded9263ae970cbf2ab552dd40c1a64ad8",
+    "ui/screens/EnvEditor.tsx": "64f30ccded9263ae970cbf2ab552dd40c1a64ad8",
     "ui/styles.css": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
   },
   "surface.md": {
     "ui/envDraft.ts": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
-    "ui/screens/EnvEditor.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
-    "ui/screens/EnvEditor.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
+    "ui/screens/EnvEditor.test.tsx": "64f30ccded9263ae970cbf2ab552dd40c1a64ad8",
+    "ui/screens/EnvEditor.tsx": "64f30ccded9263ae970cbf2ab552dd40c1a64ad8"
   },
   "value-as-button.md": {
     "ui/App.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
     "ui/components/SecretValue.test.tsx": "d17eb9ef372a7c12ac25e372b13eaa33ebd8f0e4",
     "ui/components/SecretValue.tsx": "d17eb9ef372a7c12ac25e372b13eaa33ebd8f0e4",
-    "ui/screens/EnvEditor.test.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
-    "ui/screens/EnvEditor.tsx": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2",
+    "ui/screens/EnvEditor.test.tsx": "64f30ccded9263ae970cbf2ab552dd40c1a64ad8",
+    "ui/screens/EnvEditor.tsx": "64f30ccded9263ae970cbf2ab552dd40c1a64ad8",
     "ui/styles.css": "989e9dbd4966c5222f47c7714ce6a1aaf4c4e4d2"
   }
 }
