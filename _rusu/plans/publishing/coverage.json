@@ -24,7 +24,7 @@
   "site.md": {
     ".github/workflows/site.yml": "8bc270e38be09fb7e8bfa77d8ce9858025ffae5e",
     "package.json": "2a952d8a384ae8660ebf62554710f6fc3c3ba559",
-    "scripts/check-links.ts": "8bc270e38be09fb7e8bfa77d8ce9858025ffae5e",
+    "scripts/check-links.ts": "8b8973f2d570ef469b74e481e849cddbfd29a341",
     "scripts/check-site-claims.ts": "1b712f49421b8ded26e93723af8c503996364d34",
     "site/astro.config.mjs": "1b712f49421b8ded26e93723af8c503996364d34",
     "site/bun.lock": "a06bd267dcc00e3fb1c267d0dacc1ca99f7bf962",
